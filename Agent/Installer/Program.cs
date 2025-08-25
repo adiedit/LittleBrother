@@ -1,22 +1,22 @@
-﻿using Microsoft.Win32;
-using SystemLibrary;
-using static System.Net.Mime.MediaTypeNames;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
-internal class Program
+namespace Installer
 {
-    private static void SetStartup(string AppName,string path)
+    internal static class Program
     {
-        RegistryKey rk = Registry.LocalMachine.OpenSubKey
-            ("SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", true);
-            
-            rk.SetValue(AppName, path);
-    }
-
-    private static void Main(string[] args)
-    {
-        SystemInfo sysInfo = new SystemInfo();
-        sysInfo.GetApplicationName();
-        Console.WriteLine($"{sysInfo.GetApplicationName()}\n{sysInfo.GetFullDirectory()}");
-        Console.WriteLine("Hello, World!");
+        /// <summary>
+        /// The main entry point for the application.
+        /// </summary>
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
     }
 }

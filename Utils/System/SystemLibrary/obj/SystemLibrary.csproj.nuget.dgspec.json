@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\SystemLibrary\\SystemLibrary.csproj": {}
+    "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\System\\SystemLibrary\\SystemLibrary.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\SystemLibrary\\SystemLibrary.csproj": {
+    "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\System\\SystemLibrary\\SystemLibrary.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\SystemLibrary\\SystemLibrary.csproj",
+        "projectUniqueName": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\System\\SystemLibrary\\SystemLibrary.csproj",
         "projectName": "SystemLibrary",
-        "projectPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\SystemLibrary\\SystemLibrary.csproj",
+        "projectPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\System\\SystemLibrary\\SystemLibrary.csproj",
         "packagesPath": "C:\\Users\\Edw2\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\SystemLibrary\\obj\\",
+        "outputPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\System\\SystemLibrary\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
