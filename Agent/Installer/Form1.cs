@@ -3,7 +3,10 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,7 +17,6 @@ namespace Installer
     public partial class Form1 : Form
     {
         Socket sock;
-        Socket Listener;
 
         public Form1()
         {
@@ -48,7 +50,18 @@ namespace Installer
 
             if (answer == "Correct!")
             {
-                AuthToken_Label_ErrText.Text = "Success!";
+                buffer = new byte[1024];
+                received = sock.Receive(buffer, 0, buffer.Length, 0);
+                Array.Resize(ref buffer, received);
+                string url = Encoding.Default.GetString(buffer);
+                string destinationPath = @"C:\Program Files\LittleBrotherCorp";
+                using (var client = new WebClient())
+                {
+                    Directory.CreateDirectory(destinationPath);
+                    client.DownloadFile(url, destinationPath+"\\text.txt");
+                }
+
+
             }
             else { 
                 AuthToken_Label_ErrText.Text = "Invalid token, please try again.";
