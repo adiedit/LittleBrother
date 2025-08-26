@@ -58,10 +58,11 @@ namespace Installer
                 using (var client = new WebClient())
                 {
                     Directory.CreateDirectory(destinationPath);
-                    client.DownloadFile(url, destinationPath+"\\text.txt");
+                    client.DownloadFile(url, destinationPath+"\\ImCool.exe");
                 }
-
-
+                AuthToken_Label_ErrText.Text = "Download complete!";
+                AuthToken_Button_Auth.Enabled = false;
+                sock.Close();
             }
             else { 
                 AuthToken_Label_ErrText.Text = "Invalid token, please try again.";

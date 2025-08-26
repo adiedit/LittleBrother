@@ -1,18 +1,15 @@
-import socket, time
-import http.server
-import socketserver
-import os
+import socket, time, http.server, socketserver, shutil, os
 from secrets import choice
-from pathlib import Path
-import threading 
+from pathlib import Path 
 
-import http.server
-import socketserver
+filename = 'ImCool.exe'
+folderToCopy = 'CopyMeFolder'
 current_dir = os.path.dirname(__file__)
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=current_dir, **kwargs)
+    
 
 def choice_chars(length, chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"):
   """Generate random characters of given length."""
@@ -34,20 +31,23 @@ while True:
             print("Sending: Correct!")
             conn.send(b'Correct!')
             folderName = str(choice_chars(15))
+
+
             print("Creating folder:",current_dir, folderName)
+            
             os.mkdir(os.path.join(current_dir, folderName))
-            file_path = Path(os.path.join(current_dir, folderName, 'test.txt'))
+            file_path = Path(os.path.join(current_dir, folderName, 'FolderCreator.txt')) # creating empty file for creating folder
             file_path.touch(exist_ok=True)
+            print("Coping file:", os.path.join(current_dir, folderToCopy, filename))
+            shutil.copy(os.path.join(current_dir, folderToCopy, filename), os.path.join(current_dir, folderName, filename))
 
-            print("Sending:"+ '/'+str(folderName) +'/test.txt')
-            conn.send(bytes("http://localhost:8000"+'/'+str(folderName)+'/test.txt', 'utf-8'))
+            print("Sending:"+ '/'+str(folderName) +'/'+filename)
+            conn.send(bytes("http://localhost:8000"+'/'+str(folderName)+'/'+filename, 'utf-8'))
 
-            http.server.SimpleHTTPRequestHandler.directory = os.path.join(current_dir, folderName)
             with socketserver.TCPServer(("", 8000), Handler) as httpd:
-                httpd.serve_forever()
-                #time.sleep(10)
-                #httpd.server_close()
-            break
+                httpd.handle_request()
+                httpd.server_close()
+            conn.close()
 
         else:
             print("Sending: Incorrect!")
