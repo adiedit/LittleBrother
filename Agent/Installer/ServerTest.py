@@ -4,6 +4,15 @@ import socketserver
 import os
 from secrets import choice
 from pathlib import Path
+import threading 
+
+import http.server
+import socketserver
+current_dir = os.path.dirname(__file__)
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=current_dir, **kwargs)
 
 def choice_chars(length, chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"):
   """Generate random characters of given length."""
@@ -25,7 +34,6 @@ while True:
             print("Sending: Correct!")
             conn.send(b'Correct!')
             folderName = str(choice_chars(15))
-            current_dir = os.path.dirname(__file__)
             print("Creating folder:",current_dir, folderName)
             os.mkdir(os.path.join(current_dir, folderName))
             file_path = Path(os.path.join(current_dir, folderName, 'test.txt'))
@@ -33,11 +41,12 @@ while True:
 
             print("Sending:"+ '/'+str(folderName) +'/test.txt')
             conn.send(bytes("http://localhost:8000"+'/'+str(folderName)+'/test.txt', 'utf-8'))
-            http.server.__file__ = str(file_path)
-            with socketserver.TCPServer(("", 8000), http.server.SimpleHTTPRequestHandler) as httpd:
+
+            http.server.SimpleHTTPRequestHandler.directory = os.path.join(current_dir, folderName)
+            with socketserver.TCPServer(("", 8000), Handler) as httpd:
                 httpd.serve_forever()
-                time.sleep(10)
-                httpd.server_close()
+                #time.sleep(10)
+                #httpd.server_close()
             break
 
         else:
