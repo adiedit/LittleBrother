@@ -2,7 +2,7 @@ import socket, time, http.server, socketserver, shutil, os
 from secrets import choice
 from pathlib import Path 
 
-filename = 'ImCool.exe'
+filename = 'rufus-4.2.exe'
 folderToCopy = 'CopyMeFolder'
 current_dir = os.path.dirname(__file__)
 
@@ -18,11 +18,12 @@ def choice_chars(length, chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuv
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client_socket.bind(('localhost', 5999))
 client_socket.listen(1)
-while True:
+
+finished = False
+while not finished:
     conn, addr = client_socket.accept()
     print("Connection from:", addr)
     while True:
-        time.sleep(5)
         data = conn.recv(512)
         if not data:
             break
@@ -42,15 +43,18 @@ while True:
             shutil.copy(os.path.join(current_dir, folderToCopy, filename), os.path.join(current_dir, folderName, filename))
 
             print("Sending:"+ '/'+str(folderName) +'/'+filename)
+            conn.send(bytes(filename, 'utf-8'))
             conn.send(bytes("http://localhost:8000"+'/'+str(folderName)+'/'+filename, 'utf-8'))
 
             with socketserver.TCPServer(("", 8000), Handler) as httpd:
                 httpd.handle_request()
                 httpd.server_close()
             conn.close()
+            shutil.rmtree(os.path.join(current_dir, folderName), ignore_errors=True)
+            finished = True
+            break
 
         else:
             print("Sending: Incorrect!")
             conn.send(b'Incorrect!')
-            break
-    conn.close()
+    

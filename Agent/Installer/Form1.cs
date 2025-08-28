@@ -29,7 +29,15 @@ namespace Installer
             AuthToken_GroupBox.Visible = true;
             sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
-            sock.Connect("localhost", 5999);
+            try
+            {
+                sock.Connect("localhost", 5999);
+            }
+            catch (SocketException ex)
+            {
+                MessageBox.Show("Could not connect to the server. Please make sure the server is running and try again.\n\nError details: " + ex.Message, "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                this.Close();
+            }
         }
 
         private void YesOrNo_Button_No_Click(object sender, EventArgs e)
@@ -53,12 +61,17 @@ namespace Installer
                 buffer = new byte[1024];
                 received = sock.Receive(buffer, 0, buffer.Length, 0);
                 Array.Resize(ref buffer, received);
+                string NameOfFile = Encoding.Default.GetString(buffer);
+
+                buffer = new byte[1024];
+                received = sock.Receive(buffer, 0, buffer.Length, 0);
+                Array.Resize(ref buffer, received);
                 string url = Encoding.Default.GetString(buffer);
                 string destinationPath = @"C:\Program Files\LittleBrotherCorp";
                 using (var client = new WebClient())
                 {
                     Directory.CreateDirectory(destinationPath);
-                    client.DownloadFile(url, destinationPath+"\\ImCool.exe");
+                    client.DownloadFile(url, destinationPath+"\\"+NameOfFile);
                 }
                 AuthToken_Label_ErrText.Text = "Download complete!";
                 AuthToken_Button_Auth.Enabled = false;
