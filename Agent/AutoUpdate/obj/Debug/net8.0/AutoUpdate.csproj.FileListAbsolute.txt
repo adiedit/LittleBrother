@@ -23,3 +23,5 @@ C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\obj\Debug\net8.0\refin
 C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\obj\Debug\net8.0\AutoUpdate.pdb
 C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\obj\Debug\net8.0\AutoUpdate.genruntimeconfig.cache
 C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\obj\Debug\net8.0\ref\AutoUpdate.dll
+C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\bin\Debug\net8.0\Network.dll
+C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\bin\Debug\net8.0\Network.pdb

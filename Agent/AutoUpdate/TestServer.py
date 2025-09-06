@@ -3,6 +3,7 @@ import os
 from time import sleep
 from time import *          
 import time
+from OpenSSL import crypto
 
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -16,6 +17,18 @@ fileName = 'cmd.exe'
 current_dir = os.path.dirname(__file__)
 newestFile = os.path.join(current_dir, "Versions", newestVersion, fileName)
 
+k = crypto.PKey()
+k.generate_key(crypto.TYPE_RSA, 4096)
+
+def CheckIfMessageIsValid(msg):
+    return msg.startswith("|Little->") and msg.endswith("<-Brother|")
+
+def ConvertToReadableMessage(msg):
+    return msg[9:len(msg)-10]
+
+def ConvertToClientReadableMessage(msg):
+    return "|Little->" + msg + "<-Brother|"
+
 isFinished = False
 while not isFinished:
     conn, addr = client_socket.accept()
@@ -27,26 +40,51 @@ while not isFinished:
            break
         msg = data.decode()
         print("Received:", msg)
-        version = msg.split("My Version is ")[1]
-        print(version)
-        if version == newestVersion:
-            conn.send(b"none")
+
+        if not CheckIfMessageIsValid(msg):
+            print("Invalid message format.")
+            conn.send(b"Invalid message format.")
+            break
+        if ConvertToReadableMessage(msg) == "Public:":
+            data = conn.recv(512)
+            msg = data.decode()
+            if not CheckIfMessageIsValid(msg):
+                print("Invalid message format.")
+                conn.send(b"Invalid message format.")
+                break
+            clientPublicKey = ConvertToReadableMessage(msg)
+            print("Client Public Key:", clientPublicKey)
+            ServerPublicKey = crypto.dump_publickey(crypto.FILETYPE_PEM, k)[26:]
+            ServerPublicKey = ServerPublicKey[:len(ServerPublicKey)-26]
+            print("Sending:", ServerPublicKey)
+            ServerPublicKey = ServerPublicKey.replace(b'\n', b'')
+            conn.send(bytes(ConvertToClientReadableMessage(ServerPublicKey.decode()), 'utf-8'))
             isFinished = True
             break
-        else:
-            conn.send(b"update")
-            conn.send(bytes(str(os.path.getsize(newestFile)) + "<|>" + fileName, 'utf-8'))
-            sleep(1)
-        with conn, open(newestFile, "rb") as f:
-            print("Sending file:", newestFile)
-            while chunk := f.read(8192):
-                print(chunk.hex())
-                conn.sendall(chunk)
-            try:
-                print("File sent successfully.")
-                conn.shutdown(socket.SHUT_WR)
-            except OSError:
-                pass
+            #continue
+
+
+        # msg = ConvertToReadableMessage(msg)
+        # version = msg.split("My Version is ")[1]
+        # print(version)
+        # if version == newestVersion:
+        #     conn.send(bytes(ConvertToClientReadableMessage("none"), 'utf-8'))
+        #     isFinished = True
+        #     break
+        # else:
+        #     conn.send(bytes(ConvertToClientReadableMessage("update"), 'utf-8'))
+        #     conn.send(bytes(str(os.path.getsize(newestFile)) + "<|>" + fileName, 'utf-8'))
+        #     sleep(1)
+        # with conn, open(newestFile, "rb") as f:
+        #     print("Sending file:", newestFile)
+        #     while chunk := f.read(8192):
+        #         print(chunk.hex())
+        #         conn.sendall(chunk)
+        #     try:
+        #         print("File sent successfully.")
+        #         conn.shutdown(socket.SHUT_WR)
+        #     except OSError:
+        #         pass
         #with open(newestFile, "rb") as f:
         #    while True:
         #        data = f.read(512)
