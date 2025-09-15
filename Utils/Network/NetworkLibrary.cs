@@ -3,7 +3,7 @@ using System.Reflection;
 
 namespace Network
 {
-    public class Net
+    public class NetworkLibrary
     {
         public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
         {
