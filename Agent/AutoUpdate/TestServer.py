@@ -1,9 +1,18 @@
+import secrets
 import socket
 import os
 from time import sleep
 from time import *          
 import time
 from OpenSSL import crypto
+from string import ascii_letters
+from string import digits
+import rsa
+from Crypto.PublicKey import RSA
+from Crypto.Cipher import PKCS1_v1_5
+from Crypto.Random import get_random_bytes
+from cryptography.fernet import Fernet
+import base64
 
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -17,9 +26,6 @@ fileName = 'cmd.exe'
 current_dir = os.path.dirname(__file__)
 newestFile = os.path.join(current_dir, "Versions", newestVersion, fileName)
 
-k = crypto.PKey()
-k.generate_key(crypto.TYPE_RSA, 4096)
-
 def CheckIfMessageIsValid(msg):
     return msg.startswith("|Little->") and msg.endswith("<-Brother|")
 
@@ -27,8 +33,10 @@ def ConvertToReadableMessage(msg):
     return msg[9:len(msg)-10]
 
 def ConvertToClientReadableMessage(msg):
-    return "|Little->" + msg + "<-Brother|"
-
+    if isinstance(msg, str):
+        return "|Little->" + msg + "<-Brother|"
+    else:
+        return b"|Little->" + msg + b"<-Brother|"
 isFinished = False
 while not isFinished:
     conn, addr = client_socket.accept()
@@ -46,19 +54,39 @@ while not isFinished:
             conn.send(b"Invalid message format.")
             break
         if ConvertToReadableMessage(msg) == "Public:":
-            data = conn.recv(512)
+            data = conn.recv(2048)
             msg = data.decode()
             if not CheckIfMessageIsValid(msg):
                 print("Invalid message format.")
                 conn.send(b"Invalid message format.")
                 break
             clientPublicKey = ConvertToReadableMessage(msg)
-            print("Client Public Key:", clientPublicKey)
-            ServerPublicKey = crypto.dump_publickey(crypto.FILETYPE_PEM, k)[26:]
-            ServerPublicKey = ServerPublicKey[:len(ServerPublicKey)-26]
-            print("Sending:", ServerPublicKey)
-            ServerPublicKey = ServerPublicKey.replace(b'\n', b'')
-            conn.send(bytes(ConvertToClientReadableMessage(ServerPublicKey.decode()), 'utf-8'))
+            print("Client Public Key: ", clientPublicKey)
+            k = RSA.import_key(clientPublicKey.encode('ascii'))
+            Kcipher = PKCS1_v1_5.new(k)
+            symmetricKey = Fernet.generate_key()
+            Sk = Fernet(symmetricKey)
+            encrypted = Kcipher.encrypt(symmetricKey)
+            Test = Sk.encrypt(b"TEST MESSAGE")
+            print("Test Encrypted Message:", Test)
+            print("Test Decrypted Message:", Sk.decrypt(Test))
+
+            print("Generated Symmetric Key:", symmetricKey)
+            print("Encrypted Symmetric Key:", base64.b64encode(encrypted))
+            conn.send(ConvertToClientReadableMessage(base64.b64encode(encrypted).decode()).encode('utf-8'))
+            data = conn.recv(512)
+            msg = data.decode()
+            #if not CheckIfMessageIsValid(msg):
+            #    print("Invalid message format.")
+            #    conn.send(b"Invalid message format.")
+            #    break
+            if Sk.decrypt(ConvertToReadableMessage(str(msg)).encode()) == b'OK!':
+                print("Got OK!")
+                conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"GOT THAT!")).decode('ascii'), 'ascii'))
+
+            else:
+                break
+
             isFinished = True
             break
             #continue

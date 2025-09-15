@@ -1,9 +1,12 @@
 ﻿using Network;
+using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Windows.Forms;
 
 //public static class FileDownloader
 //{
@@ -32,6 +35,9 @@ using System.Text;
 
 internal class Program
 {
+
+    private static UnicodeEncoding encoder = new UnicodeEncoding();
+
     private static string ConvertToServerReadableMessage(string message)
     {
         return "|Little->" + message + "<-Brother|";
@@ -47,39 +53,67 @@ internal class Program
             return true;
         return false;
     }
-    
-    
-    
+    public static byte[] Encrypt(string plainText, RSACryptoServiceProvider rsa)
+    {
+        byte[] plainBytes = System.Text.Encoding.UTF8.GetBytes(plainText);
+        return rsa.Encrypt(plainBytes, false);
+    }
+    public static string Decrypt(byte[] encryptedData, RSA rsa)
+    {
+        byte[] decryptedBytes = rsa.Decrypt(encryptedData, RSAEncryptionPadding.Pkcs1);
+        return System.Text.Encoding.UTF8.GetString(decryptedBytes);
+    }
+
     private static void GetSymmetricKeyFromServer(Socket sock)
     {
         using (var rsa = new RSACryptoServiceProvider(2048))
         {
+
+            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
+            
             // Export the public key
-            string publicKey = Convert.ToBase64String(rsa.ExportCspBlob(false));
-            Console.WriteLine("Public Key: " + publicKey);
-
-            // Export the private key
-            string privateKey = Convert.ToBase64String(rsa.ExportCspBlob(true));
-            Console.WriteLine("Private Key: " + privateKey);
-
+            
+            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
+           
+            //publicKey.Replace("-----END RSA PUBLIC KEY-----", "-----END PUBLIC KEY-----");
+            
             sock.Send(Encoding.UTF8.GetBytes(ConvertToServerReadableMessage("Public:")));
-
             sock.Send(Encoding.UTF8.GetBytes(ConvertToServerReadableMessage(publicKey)));
 
             byte[] buffer = new byte[1028];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
             Array.Resize(ref buffer, received);
-            string ServerPublicKey = Encoding.Default.GetString(buffer);
-            if (CheckIfMessageIsValid(ServerPublicKey))
+            string SymmetricKey = Encoding.UTF8.GetString(buffer);
+            if (CheckIfMessageIsValid(SymmetricKey))
             {
-                ServerPublicKey = ConvertToReadableMessage(ServerPublicKey);
-                Console.WriteLine("Server Public Key: " + ServerPublicKey);
-                byte[] serverKeyBytes = Convert.FromBase64String(ServerPublicKey);
-                using (var rsaServer = RSA.Create())
-                {
-                    rsaServer.ImportRSAPublicKey(serverKeyBytes, out _);
-                    // Now you can use rsaServer to encrypt data that only the server can decrypt with its private key
-                    
+                SymmetricKey = ConvertToReadableMessage(SymmetricKey);
+                byte[] SymmetricKeyBytes = rsa.Decrypt(Convert.FromBase64String(SymmetricKey), RSAEncryptionPadding.Pkcs1);
+                SymmetricKey = Encoding.ASCII.GetString(SymmetricKeyBytes);
+                Console.WriteLine("Got the Symmetric Key!!!");
+
+                
+                sock.Send(Encoding.ASCII.GetBytes(ConvertToServerReadableMessage(Cryptography.Fernet.Encrypt(SymmetricKey, "OK!", false))));
+
+                Console.WriteLine("Sent the confirmation message!!!");
+
+                buffer = new byte[1028];
+                received = sock.Receive(buffer, 0, buffer.Length, 0);
+                Array.Resize(ref buffer, received);
+                string MSG = Encoding.UTF8.GetString(buffer);
+                if (CheckIfMessageIsValid(MSG)) {
+                    MSG = ConvertToReadableMessage(MSG);
+                    MSG = Cryptography.Fernet.Decrypt(SymmetricKey, MSG);
+                    if (MSG == "GOT THAT!")
+                    {
+                        Console.WriteLine("Symmetric Key exchange was successful!");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Invalid Message! 3");
+                    }
+                }
+                else { 
+                    Console.WriteLine("Invalid Message! 2");
                 }
             }
             else
