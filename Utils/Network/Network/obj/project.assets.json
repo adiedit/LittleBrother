@@ -44,14 +44,13 @@
     },
     "Crypto/1.0.0": {
       "type": "project",
-      "path": "../Crypto/Crypto.csproj",
-      "msbuildProject": "../Crypto/Crypto.csproj"
+      "path": "../../Crypto/Crypto.csproj",
+      "msbuildProject": "../../Crypto/Crypto.csproj"
     }
   },
   "projectFileDependencyGroups": {
     "net8.0": [
-      "Crypto >= 1.0.0",
-      "Cryptography.Fernet >= 1.1.1"
+      "Crypto >= 1.0.0"
     ]
   },
   "packageFolders": {
@@ -61,11 +60,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network.csproj",
+      "projectUniqueName": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network\\Network.csproj",
       "projectName": "Network",
-      "projectPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network.csproj",
+      "projectPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network\\Network.csproj",
       "packagesPath": "C:\\Users\\Edw2\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\obj\\",
+      "outputPath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -108,12 +107,6 @@
     "frameworks": {
       "net8.0": {
         "targetAlias": "net8.0",
-        "dependencies": {
-          "Cryptography.Fernet": {
-            "target": "Package",
-            "version": "[1.1.1, )"
-          }
-        },
         "imports": [
           "net461",
           "net462",

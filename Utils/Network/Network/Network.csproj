@@ -7,11 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Cryptography.Fernet" Version="1.1.1" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Crypto\Crypto.csproj" />
+    <ProjectReference Include="..\..\Crypto\Crypto.csproj" />
   </ItemGroup>
 
 </Project>
