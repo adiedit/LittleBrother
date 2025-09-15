@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "WdfV29dskSc=",
+  "dgSpecHash": "7nySvOOUPyA=",
   "success": true,
   "projectFilePath": "C:\\Users\\Edw2\\source\\repos\\LittleBrother\\Utils\\Network\\Network.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\Edw2\\.nuget\\packages\\cryptography.fernet\\1.1.1\\cryptography.fernet.1.1.1.nupkg.sha512"
+  ],
   "logs": []
 }
