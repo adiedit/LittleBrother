@@ -3,7 +3,6 @@ using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
-using Crypto;
 
 namespace Network
 {
@@ -73,8 +72,7 @@ namespace Network
 
     public class ClientRSA
     {
-        RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(2048);
-        
+         RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(2048);
 
         public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsa)
         {
@@ -112,7 +110,6 @@ namespace Network
         {
             Net net = new Net();
             MessageFormating MF = new MessageFormating();
-            
             string publicKey = GetPublicKey();
             string privateKey = GetPrivateKey();
 
@@ -125,11 +122,10 @@ namespace Network
                 SymmetricKey = MF.ConvertToReadableMessage(SymmetricKey);
                 byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKey));
                 SymmetricKey = Encoding.ASCII.GetString(SymmetricKeyBytes);
-                Crypto.SymmetricKey symmetricKey = new SymmetricKey(SymmetricKey);
                 Console.WriteLine("Got the Symmetric Key!!!");
 
 
-                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(symmetricKey.Encrypt("OK!"))));
+                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Cryptography.Fernet.Encrypt(SymmetricKey, "OK!", false))));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -137,7 +133,7 @@ namespace Network
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    MSG = symmetricKey.Decrypt(MSG);
+                    MSG = Cryptography.Fernet.Decrypt(SymmetricKey, MSG);
                     if (MSG == "GOT THAT!")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
