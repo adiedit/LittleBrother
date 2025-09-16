@@ -4,3 +4,7 @@ Utils/Cryto/bin
 Utils/Network/Network/obj
 Utils/Network/Network/bin
 Utils/System/obj
+Agent/AutoUpdate/obj
+Agent/AutoUpdate/bin
+Agent/Installer/obj
+Agent/Installer/bin
