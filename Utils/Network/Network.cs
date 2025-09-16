@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
+using Crypto;
 
 namespace Network
 {
@@ -72,17 +73,24 @@ namespace Network
 
     public class ClientRSA
     {
-         RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(2048);
+              
+        static RSACryptoServiceProvider rsa;
 
-        public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsa)
+        public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsaa)
         {
-            this.rsa = rsa;
+            rsa = rsaa;
+        }
+
+        public ClientRSA()
+        {
+            rsa = new RSACryptoServiceProvider(2048);
         }
 
         public string GetPublicKey()
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
+      
         public string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
@@ -92,40 +100,52 @@ namespace Network
         {
             rsa.ImportFromPem(publickey);
         }
-        public void SetPrivateKey(string privatekey)
+          
+        public static void SetPublicKey(string publickey)
+        {
+            rsa.ImportFromPem(publickey);
+        }
+        public static void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
         }
-
-        public byte[] EncryptData(byte[] data)
+        public static byte[] EncryptData(byte[] data)
         {
             return rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-        public byte[] DecryptData(byte[] data)
+        public static byte[] DecryptData(byte[] data)
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-
         public string GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net();
             MessageFormating MF = new MessageFormating();
             string publicKey = GetPublicKey();
             string privateKey = GetPrivateKey();
+          
+        public static string GetSymmetricKeyFromServer(Socket sock)
+        {
+            Net net = new Net();
+            MessageFormating MF = new MessageFormating();
+            rsa = new RSACryptoServiceProvider(2048);
+            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
+            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage("Public:")));
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(publicKey)));
 
-            string SymmetricKey = net.ReceiveMessageToString(sock);
-            if (MF.CheckIfMessageIsValid(SymmetricKey))
+            
+            string SymmetricKeyText = net.ReceiveMessageToString(sock);
+            if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
-                SymmetricKey = MF.ConvertToReadableMessage(SymmetricKey);
-                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKey));
-                SymmetricKey = Encoding.ASCII.GetString(SymmetricKeyBytes);
+                SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
+                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
+                SymmetricKey Skey = new SymmetricKey(Encoding.ASCII.GetString(SymmetricKeyBytes));
+
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-
-                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Cryptography.Fernet.Encrypt(SymmetricKey, "OK!", false))));
+                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt("OK!"))));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -133,11 +153,11 @@ namespace Network
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    MSG = Cryptography.Fernet.Decrypt(SymmetricKey, MSG);
+                    MSG = Skey.Decrypt(MSG);
                     if (MSG == "GOT THAT!")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
-                        return SymmetricKey;
+                        return SymmetricKeyText;
                     }
                     else
                     {
