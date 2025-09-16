@@ -142,7 +142,8 @@ internal class Program
         {
             Console.WriteLine("Could not connect to the server. Please make sure the server is running and try again.\n\nError details: " + ex.Message);
         }
-        GetSymmetricKeyFromServer(sock);
+        //GetSymmetricKeyFromServer(sock);
+        string SymmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
 
         sock.Send(Encoding.UTF8.GetBytes(ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
 
