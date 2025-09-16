@@ -55,17 +55,18 @@ internal class Program
         }
         //GetSymmetricKeyFromServer(sock);
         string SymmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
-
-        sock.Send(Encoding.UTF8.GetBytes(ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
+        Console.WriteLine("Symmetric Key: " + SymmetricKey);
+        MessageFormating MF = new MessageFormating();
+        sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
 
         byte[] buffer = new byte[1024];
         int received = sock.Receive(buffer, 0, buffer.Length, 0);
         Array.Resize(ref buffer, received);
 
         string answer = Encoding.Default.GetString(buffer);
-        if (CheckIfMessageIsValid(answer))
+        if (MF.CheckIfMessageIsValid(answer))
         {
-            answer = ConvertToReadableMessage(answer);
+            answer = MF.ConvertToReadableMessage(answer);
             if (answer == "update")
             {
                 Console.WriteLine("update");

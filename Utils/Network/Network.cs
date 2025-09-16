@@ -73,7 +73,7 @@ namespace Network
 
     public class ClientRSA
     {
-              
+
         static RSACryptoServiceProvider rsa;
 
         public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsaa)
@@ -86,21 +86,16 @@ namespace Network
             rsa = new RSACryptoServiceProvider(2048);
         }
 
-        public string GetPublicKey()
+        public static string GetPublicKey()
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
-      
-        public string GetPrivateKey()
+
+        public static string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
         }
 
-        public void SetPublicKey(string publickey)
-        {
-            rsa.ImportFromPem(publickey);
-        }
-          
         public static void SetPublicKey(string publickey)
         {
             rsa.ImportFromPem(publickey);
@@ -117,13 +112,7 @@ namespace Network
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-        public string GetSymmetricKeyFromServer(Socket sock)
-        {
-            Net net = new Net();
-            MessageFormating MF = new MessageFormating();
-            string publicKey = GetPublicKey();
-            string privateKey = GetPrivateKey();
-          
+
         public static string GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net();
@@ -135,7 +124,7 @@ namespace Network
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage("Public:")));
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(publicKey)));
 
-            
+
             string SymmetricKeyText = net.ReceiveMessageToString(sock);
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
@@ -145,7 +134,7 @@ namespace Network
 
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt("OK!"))));
+                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt("GOT_SYMMETRIC_KEY"))));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -154,7 +143,7 @@ namespace Network
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
                     MSG = Skey.Decrypt(MSG);
-                    if (MSG == "GOT THAT!")
+                    if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
                         return SymmetricKeyText;

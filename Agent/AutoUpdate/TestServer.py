@@ -80,9 +80,9 @@ while not isFinished:
             #    print("Invalid message format.")
             #    conn.send(b"Invalid message format.")
             #    break
-            if Sk.decrypt(ConvertToReadableMessage(str(msg)).encode()) == b'OK!':
+            if Sk.decrypt(ConvertToReadableMessage(str(msg)).encode()) == b'GOT_SYMMETRIC_KEY':
                 print("Got OK!")
-                conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"GOT THAT!")).decode('ascii'), 'ascii'))
+                conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")).decode('ascii'), 'ascii'))
 
             else:
                 break

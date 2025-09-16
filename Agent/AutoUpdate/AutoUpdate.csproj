@@ -12,6 +12,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Network">
       <HintPath>..\..\Utils\Network\Network\bin\Debug\net8.0\Network.dll</HintPath>
     </Reference>
