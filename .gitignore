@@ -9,3 +9,5 @@ Utils/System/obj
 Utils/System/bin
 Agent/AutoUpdate/obj
 Agent/AutoUpdate/bin
+Agent/Installer/obj
+Agent/Installer/bin
