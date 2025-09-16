@@ -1,6 +1,6 @@
 .vs
-Utils/Cryto/obj
-Utils/Cryto/bin
+Utils/Crypto/obj
+Utils/Crypto/bin
 Utils/Network/Network/obj
 Utils/Network/Network/bin
 Utils/Network/bin
