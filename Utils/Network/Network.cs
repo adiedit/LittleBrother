@@ -73,6 +73,7 @@ namespace Network
 
     public class ClientRSA
     {
+              
         static RSACryptoServiceProvider rsa;
 
         public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsaa)
@@ -89,11 +90,17 @@ namespace Network
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
+      
         public string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
         }
 
+        public void SetPublicKey(string publickey)
+        {
+            rsa.ImportFromPem(publickey);
+        }
+          
         public static void SetPublicKey(string publickey)
         {
             rsa.ImportFromPem(publickey);
@@ -102,7 +109,6 @@ namespace Network
         {
             rsa.ImportFromPem(privatekey);
         }
-
         public static byte[] EncryptData(byte[] data)
         {
             return rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
@@ -111,7 +117,13 @@ namespace Network
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-
+        public string GetSymmetricKeyFromServer(Socket sock)
+        {
+            Net net = new Net();
+            MessageFormating MF = new MessageFormating();
+            string publicKey = GetPublicKey();
+            string privateKey = GetPrivateKey();
+          
         public static string GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net();
@@ -123,6 +135,7 @@ namespace Network
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage("Public:")));
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(publicKey)));
 
+            
             string SymmetricKeyText = net.ReceiveMessageToString(sock);
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
