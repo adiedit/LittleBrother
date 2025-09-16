@@ -11,3 +11,5 @@ Agent/AutoUpdate/obj
 Agent/AutoUpdate/bin
 Agent/Installer/obj
 Agent/Installer/bin
+obj
+bin
