@@ -9,6 +9,17 @@ namespace Network
 {
     public class Net
     {
+        Socket sock;
+        public Net()
+        {
+            sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        }
+
+        public Net(Socket sock) 
+        { 
+            this.sock = sock;
+        }
+
         MessageFormating MF = new MessageFormating();
         public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
         {
@@ -45,11 +56,11 @@ namespace Network
             Array.Resize(ref buffer, received);
             return Encoding.UTF8.GetString(buffer);
         }
-        public void SendStringToServer(Socket sock, string message)
+        public void SendStringToServer(string message)
         {
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
-        public void SendBytesToServer(Socket sock, byte[] message)
+        public void SendRawBytesToServer(byte[] message)
         {
             sock.Send(message);
         }
@@ -119,14 +130,14 @@ namespace Network
 
         public static string GetSymmetricKeyFromServer(Socket sock)
         {
-            Net net = new Net();
+            Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
             rsa = new RSACryptoServiceProvider(2048);
             string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
             string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage("Public:")));
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(publicKey)));
+            net.SendStringToServer("Public:");
+            net.SendStringToServer(publicKey);
 
 
             string SymmetricKeyText = net.ReceiveMessageToString(sock);
@@ -154,17 +165,17 @@ namespace Network
                     }
                     else
                     {
-                        Console.WriteLine("Invalid Message! 3");
+                        Console.WriteLine("ERR: the server's message is not correct");
                     }
                 }
                 else
                 {
-                    Console.WriteLine("Invalid Message! 2");
+                    Console.WriteLine("ERR: didn't get the verification message from Server");
                 }
             }
             else
             {
-                Console.WriteLine("Invalid Message! 1");
+                Console.WriteLine("ERR: didn't get the Symmetric key");
             }
             return null;
         }
