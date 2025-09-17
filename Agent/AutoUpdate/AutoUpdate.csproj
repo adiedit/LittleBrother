@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
   </ItemGroup>
 

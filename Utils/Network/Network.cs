@@ -9,18 +9,26 @@ namespace Network
 {
     public class Net
     {
-        Socket sock;
+        private static Socket sock;
+        private static MessageFormating MF = new MessageFormating();
+        private SymmetricKey Skey;
+
         public Net()
         {
             sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         }
 
-        public Net(Socket sock) 
+        public Net(Socket socket) 
         { 
-            this.sock = sock;
+            sock = socket;
         }
 
-        MessageFormating MF = new MessageFormating();
+        public Net(Socket socket, string Stringkey)
+        {
+            sock = socket;
+            Skey = new SymmetricKey(Stringkey);
+        }
+
         public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
         {
             Directory.CreateDirectory(saveDirectory);
@@ -49,17 +57,24 @@ namespace Network
             Array.Resize(ref buffer, received);
             return buffer;
         }
-        public string ReceiveMessageToString(Socket sock, int size = 1024)
+        public string ReceiveMessageToString(int size = 1024)
         {
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
             Array.Resize(ref buffer, received);
             return Encoding.UTF8.GetString(buffer);
         }
+
         public void SendStringToServer(string message)
         {
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
+
+        public void SendEncryptedStringToServer(string message)
+        {
+            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt(message))));
+        }
+
         public void SendRawBytesToServer(byte[] message)
         {
             sock.Send(message);
@@ -91,7 +106,7 @@ namespace Network
 
         static RSACryptoServiceProvider rsa;
 
-        public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsaa)
+        public ClientRSA(RSACryptoServiceProvider rsaa)
         {
             rsa = rsaa;
         }
@@ -140,7 +155,7 @@ namespace Network
             net.SendStringToServer(publicKey);
 
 
-            string SymmetricKeyText = net.ReceiveMessageToString(sock);
+            string SymmetricKeyText = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
@@ -153,7 +168,7 @@ namespace Network
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
-                string MSG = net.ReceiveMessageToString(sock);
+                string MSG = net.ReceiveMessageToString();
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
@@ -161,7 +176,7 @@ namespace Network
                     if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
-                        return SymmetricKeyText;
+                        return Skey.GetKey();
                     }
                     else
                     {

@@ -7,32 +7,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows.Forms;
-
-//public static class FileDownloader
-//{
-//    public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
-//    {
-//        Directory.CreateDirectory(saveDirectory);
-//        var savePath = Path.Combine(saveDirectory, fileName);
-
-//        using var file = File.Create(savePath);
-
-//        var buffer = new byte[81920];
-//        int bytesRead;
-//        int totalRead = 0;
-
-//        while (totalRead < fileSize &&
-//              (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-//        {
-//            await file.WriteAsync(buffer, 0, bytesRead);
-//            totalRead += bytesRead;
-//            Console.WriteLine($"Progress: {totalRead}/{fileSize}");
-//        }
-
-//        Console.WriteLine($"File saved: {savePath}");
-//    }
-//}
-
+using Crypto;
 internal class Program
 {
 
@@ -40,11 +15,9 @@ internal class Program
     {
         string version = "V1.0";
         string destinationPath = @"C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\Can";
-
-
-        Socket sock;
-        sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-
+        MessageFormating MF = new MessageFormating();
+        Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        
         try
         {
             sock.Connect("localhost", 8999);
@@ -54,19 +27,20 @@ internal class Program
             Console.WriteLine("Could not connect to the server. Please make sure the server is running and try again.\n\nError details: " + ex.Message);
         }
         //GetSymmetricKeyFromServer(sock);
-        string SymmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
-        Console.WriteLine("Symmetric Key: " + SymmetricKey);
-        MessageFormating MF = new MessageFormating();
-        sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
+        
+        string symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
+        SymmetricKey Skey = new SymmetricKey(symmetricKey);
+        Net net = new Net(sock, symmetricKey);
+        
+        Console.WriteLine("Symmetric Key: " + symmetricKey);
 
-        byte[] buffer = new byte[1024];
-        int received = sock.Receive(buffer, 0, buffer.Length, 0);
-        Array.Resize(ref buffer, received);
+        //sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
+        net.SendEncryptedStringToServer("Hello Server!\nMy Version is " + version);
 
-        string answer = Encoding.Default.GetString(buffer);
+        string answer = net.ReceiveMessageToString();
         if (MF.CheckIfMessageIsValid(answer))
         {
-            answer = MF.ConvertToReadableMessage(answer);
+            answer = Skey.Decrypt(MF.ConvertToReadableMessage(answer));
             if (answer == "update")
             {
                 Console.WriteLine("update");

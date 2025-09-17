@@ -76,17 +76,33 @@ while not isFinished:
             conn.send(ConvertToClientReadableMessage(base64.b64encode(encrypted).decode()).encode('utf-8'))
             data = conn.recv(512)
             msg = data.decode()
-            #if not CheckIfMessageIsValid(msg):
-            #    print("Invalid message format.")
-            #    conn.send(b"Invalid message format.")
-            #    break
+            if not CheckIfMessageIsValid(msg):
+                print("Invalid message format.")
+                conn.send(b"Invalid message format.")
+                break
             if Sk.decrypt(ConvertToReadableMessage(str(msg)).encode()) == b'GOT_SYMMETRIC_KEY':
                 print("Got OK!")
                 conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")).decode('ascii'), 'ascii'))
-
+                data = conn.recv(512)
+                msg = data.decode()
+                if not CheckIfMessageIsValid(msg):
+                    print("Invalid message format.")
+                    conn.send(b"Invalid message format.")
+                    break
+                msg = ConvertToReadableMessage(msg)
+                msg = Sk.decrypt(msg.encode()).decode('utf-8')
+                version = msg.split("My Version is ")[1]
+                print(version)
+                if version == newestVersion:
+                    conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"none")), 'utf-8'))
+                    isFinished = True
+                    break
+                else:
+                    conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"update").decode('ascii')), 'ascii'))
+                    #conn.send(bytes(Sk.encrypt(str(os.path.getsize(newestFile)) + "<|>" + fileName.encode()), 'utf-8'))
+                    #sleep(1)
             else:
                 break
-
             isFinished = True
             break
             #continue
