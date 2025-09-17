@@ -149,7 +149,7 @@ namespace Network
 
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt("GOT_SYMMETRIC_KEY"))));
+                net.SendStringToServer(Skey.Encrypt("GOT_SYMMETRIC_KEY"));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
