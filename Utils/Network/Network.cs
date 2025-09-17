@@ -9,6 +9,7 @@ namespace Network
 {
     public class Net
     {
+        MessageFormating MF = new MessageFormating();
         public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
         {
             Directory.CreateDirectory(saveDirectory);
@@ -30,7 +31,7 @@ namespace Network
 
             Console.WriteLine($"File saved: {savePath}");
         }
-        public byte[] ReceiveMessage(Socket sock, int size = 1024)
+        public byte[] ReceiveMessageToBytes(Socket sock, int size = 1024)
         {
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
@@ -44,10 +45,13 @@ namespace Network
             Array.Resize(ref buffer, received);
             return Encoding.UTF8.GetString(buffer);
         }
-        public void SendMessage(Socket sock, string message)
+        public void SendStringToServer(Socket sock, string message)
         {
-            MessageFormating MF = new MessageFormating();
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
+        }
+        public void SendBytesToServer(Socket sock, byte[] message)
+        {
+            sock.Send(message);
         }
     }
 
