@@ -1,9 +1,11 @@
-﻿using System.Net.Sockets;
+﻿using Crypto;
+using System.Buffers.Text;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
-using Crypto;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Network
 {
@@ -11,7 +13,7 @@ namespace Network
     {
         private static Socket sock;
         private static MessageFormating MF = new MessageFormating();
-        private SymmetricKey Skey;
+        private static SymmetricKey Skey;
 
         public Net()
         {
@@ -23,27 +25,28 @@ namespace Network
             sock = socket;
         }
 
-        public Net(Socket socket, string Stringkey)
+        public Net(Socket socket, byte[] Stringkey)
         {
             sock = socket;
             Skey = new SymmetricKey(Stringkey);
         }
 
-        public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
+        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
         {
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
 
             using var file = File.Create(savePath);
 
-            var buffer = new byte[81920];
+            var buffer = new byte[1024];
             int bytesRead;
             int totalRead = 0;
 
             while (totalRead < fileSize &&
                   (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
             {
-                await file.WriteAsync(buffer, 0, bytesRead);
+                Console.WriteLine(BitConverter.ToString(buffer));
+                await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
                 totalRead += bytesRead;
                 Console.WriteLine($"Progress: {totalRead}/{fileSize}");
             }
@@ -64,6 +67,13 @@ namespace Network
             Array.Resize(ref buffer, received);
             return Encoding.UTF8.GetString(buffer);
         }
+        public string ReceiveDecryptedMessageToString(int size = 1024)
+        {
+            byte[] buffer = new byte[size];
+            int received = sock.Receive(buffer, 0, buffer.Length, 0);
+            Array.Resize(ref buffer, received);
+            return Encoding.UTF8.GetString(Skey.Decrypt(buffer));
+        }
 
         public void SendStringToServer(string message)
         {
@@ -72,7 +82,7 @@ namespace Network
 
         public void SendEncryptedStringToServer(string message)
         {
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(Skey.Encrypt(message))));
+            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(Encoding.UTF8.GetString(Skey.Encrypt(Encoding.UTF8.GetBytes(message))))));
         }
 
         public void SendRawBytesToServer(byte[] message)
@@ -143,7 +153,7 @@ namespace Network
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
 
-        public static string GetSymmetricKeyFromServer(Socket sock)
+        public static byte[] GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
@@ -160,11 +170,12 @@ namespace Network
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
                 byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
-                SymmetricKey Skey = new SymmetricKey(Encoding.ASCII.GetString(SymmetricKeyBytes));
+                SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
 
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-                net.SendStringToServer(Skey.Encrypt("GOT_SYMMETRIC_KEY"));
+                //byte[] bytes = Skey.Encrypt(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY"));
+                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY")));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -172,7 +183,7 @@ namespace Network
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    MSG = Skey.Decrypt(MSG);
+                    MSG = Encoding.UTF8.GetString(Skey.Decrypt(Encoding.UTF8.GetBytes(MSG)));
                     if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");

@@ -12,13 +12,40 @@ from Crypto.PublicKey import RSA
 from Crypto.Cipher import PKCS1_v1_5
 from Crypto.Random import get_random_bytes
 from cryptography.fernet import Fernet
+from Crypto.Cipher import AES
 import base64
+from Crypto.Util.Padding import pad
+from Crypto.Util.Padding import unpad
+from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+from cryptography.hazmat.primitives.padding import PKCS7
+from cryptography.hazmat.backends import default_backend
+from rsa import key
+
+def encrypt(plaintext, key):
+    cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
+    encryptor = cipher.encryptor()
+    padder = PKCS7(algorithms.AES.block_size).padder()
+    padded_data = padder.update(plaintext) + padder.finalize()
+    ciphertext = encryptor.update(padded_data) + encryptor.finalize()
+    encodedciphertext = base64.b64encode(ciphertext)
+    return encodedciphertext
+
+def decrypt(ciphertext, key):
+    cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
+    decryptor = cipher.decryptor()
+    decodedciphertext = base64.b64decode(ciphertext)
+    padded_data = decryptor.update(decodedciphertext) + decryptor.finalize()
+    unpadder = PKCS7(algorithms.AES.block_size).unpadder()
+    plaintext = unpadder.update(padded_data) + unpadder.finalize()
+    return plaintext
 
 client_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 client_socket.bind(('localhost', 8999))
 client_socket.listen(1)
 
+def get_random_bytes(n):
+    return secrets.token_bytes(n)
 
 newestVersion = "V1.1"
 fileName = 'cmd.exe'
@@ -64,13 +91,11 @@ while not isFinished:
             print("Client Public Key: ", clientPublicKey)
             k = RSA.import_key(clientPublicKey.encode('ascii'))
             Kcipher = PKCS1_v1_5.new(k)
-            symmetricKey = Fernet.generate_key()
-            Sk = Fernet(symmetricKey)
+            symmetricKey = get_random_bytes(32)
             encrypted = Kcipher.encrypt(symmetricKey)
-            Test = Sk.encrypt(b"TEST MESSAGE")
+            Test = encrypt(b"TEST MESSAGE", symmetricKey)
             print("Test Encrypted Message:", Test)
-            print("Test Decrypted Message:", Sk.decrypt(Test))
-
+            print("Test Decrypted Message:", decrypt(Test, symmetricKey))
             print("Generated Symmetric Key:", symmetricKey)
             print("Encrypted Symmetric Key:", base64.b64encode(encrypted))
             conn.send(ConvertToClientReadableMessage(base64.b64encode(encrypted).decode()).encode('utf-8'))
@@ -80,9 +105,9 @@ while not isFinished:
                 print("Invalid message format.")
                 conn.send(b"Invalid message format.")
                 break
-            if Sk.decrypt(ConvertToReadableMessage(str(msg)).encode()) == b'GOT_SYMMETRIC_KEY':
+            if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'GOT_SYMMETRIC_KEY':
                 print("Got OK!")
-                conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")).decode('ascii'), 'ascii'))
+                conn.send(ConvertToClientReadableMessage(encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY", symmetricKey)).decode().encode('utf-8'))
                 data = conn.recv(512)
                 msg = data.decode()
                 if not CheckIfMessageIsValid(msg):
@@ -90,17 +115,32 @@ while not isFinished:
                     conn.send(b"Invalid message format.")
                     break
                 msg = ConvertToReadableMessage(msg)
-                msg = Sk.decrypt(msg.encode()).decode('utf-8')
+                msg = symmetric.decrypt(msg.encode()).decode('utf-8')
                 version = msg.split("My Version is ")[1]
                 print(version)
                 if version == newestVersion:
-                    conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"none")), 'utf-8'))
+                    conn.send(bytes(ConvertToClientReadableMessage(symmetric.encrypt(b"none")), 'utf-8'))
                     isFinished = True
                     break
                 else:
-                    conn.send(bytes(ConvertToClientReadableMessage(Sk.encrypt(b"update").decode('ascii')), 'ascii'))
-                    #conn.send(bytes(Sk.encrypt(str(os.path.getsize(newestFile)) + "<|>" + fileName.encode()), 'utf-8'))
-                    #sleep(1)
+                    conn.send(bytes(ConvertToClientReadableMessage(symmetric.encrypt(b"update").decode('ascii')), 'ascii'))
+                    conn.send(symmetric.encrypt(bytes(f"{os.path.getsize(newestFile)}<|>{fileName}", encoding='ascii')))
+                    sleep(1)
+                    with conn, open(newestFile, "rb") as f:
+                        print("Sending file:", newestFile)
+                        while chunk := f.read(1024):
+                            #conn.sendall(bytes(ConvertToClientReadableMessage(Sk.encrypt(bytes(base64.b64encode(chunk), 'ascii'))), 'ascii'))
+                            b64 = base64.b64encode(chunk)
+                            print(f"\nSending chunk (base64):", b64.hex())
+                            #encrypt = Sk.encrypt(bytes(b64, 'ascii'))
+                            #Packet = bytes(encrypt)
+                            #Packet = bytes(b64, 'ascii')
+                            conn.sendall(b64)
+                        try:
+                            print("File sent successfully.")
+                            conn.shutdown(socket.SHUT_WR)
+                        except OSError:
+                            pass
             else:
                 break
             isFinished = True

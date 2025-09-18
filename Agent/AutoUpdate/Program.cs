@@ -28,7 +28,7 @@ internal class Program
         }
         //GetSymmetricKeyFromServer(sock);
         
-        string symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
+        byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
         
@@ -40,12 +40,18 @@ internal class Program
         string answer = net.ReceiveMessageToString();
         if (MF.CheckIfMessageIsValid(answer))
         {
-            answer = Skey.Decrypt(MF.ConvertToReadableMessage(answer));
+            answer = Encoding.UTF8.GetString(Skey.Decrypt(Encoding.UTF8.GetBytes(MF.ConvertToReadableMessage(answer))));
             if (answer == "update")
             {
                 Console.WriteLine("update");
+                string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split("<|>");
+                int FileSize = int.Parse(InitialProgramData[0]);
+                string NameOfFile = InitialProgramData[1];
+                var ns = new NetworkStream(sock);
+                net.DownloadAsync(ns, destinationPath, NameOfFile, FileSize).GetAwaiter().GetResult();
             }
-        }else
+        }
+        else
         {
             Console.WriteLine("Invalid Message!");
         }
