@@ -72,7 +72,9 @@ namespace Network
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
             Array.Resize(ref buffer, received);
-            return Encoding.UTF8.GetString(Skey.Decrypt(buffer));
+            string str = Encoding.UTF8.GetString(buffer);
+            str = MF.ConvertToReadableMessage(str);
+            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(str));
         }
 
         public void SendStringToServer(string message)
@@ -82,7 +84,7 @@ namespace Network
 
         public void SendEncryptedStringToServer(string message)
         {
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(Encoding.UTF8.GetString(Skey.Encrypt(Encoding.UTF8.GetBytes(message))))));
+            SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(message)));
         }
 
         public void SendRawBytesToServer(byte[] message)

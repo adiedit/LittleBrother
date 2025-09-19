@@ -115,32 +115,32 @@ while not isFinished:
                     conn.send(b"Invalid message format.")
                     break
                 msg = ConvertToReadableMessage(msg)
-                msg = symmetric.decrypt(msg.encode()).decode('utf-8')
+                msg = decrypt(msg, symmetricKey).decode('utf-8')
                 version = msg.split("My Version is ")[1]
                 print(version)
                 if version == newestVersion:
-                    conn.send(bytes(ConvertToClientReadableMessage(symmetric.encrypt(b"none")), 'utf-8'))
+                    conn.send(bytes(ConvertToClientReadableMessage(encrypt(b"none", symmetricKey)), 'utf-8'))
                     isFinished = True
                     break
                 else:
-                    conn.send(bytes(ConvertToClientReadableMessage(symmetric.encrypt(b"update").decode('ascii')), 'ascii'))
-                    conn.send(symmetric.encrypt(bytes(f"{os.path.getsize(newestFile)}<|>{fileName}", encoding='ascii')))
+                    conn.send(ConvertToClientReadableMessage(encrypt(b"update", symmetricKey)).decode().encode('utf-8'))
+                    conn.send(ConvertToClientReadableMessage(encrypt(bytes(f"{os.path.getsize(newestFile)}<|>{fileName}", encoding='ascii'), symmetricKey)))
                     sleep(1)
-                    with conn, open(newestFile, "rb") as f:
-                        print("Sending file:", newestFile)
-                        while chunk := f.read(1024):
-                            #conn.sendall(bytes(ConvertToClientReadableMessage(Sk.encrypt(bytes(base64.b64encode(chunk), 'ascii'))), 'ascii'))
-                            b64 = base64.b64encode(chunk)
-                            print(f"\nSending chunk (base64):", b64.hex())
-                            #encrypt = Sk.encrypt(bytes(b64, 'ascii'))
-                            #Packet = bytes(encrypt)
-                            #Packet = bytes(b64, 'ascii')
-                            conn.sendall(b64)
-                        try:
-                            print("File sent successfully.")
-                            conn.shutdown(socket.SHUT_WR)
-                        except OSError:
-                            pass
+                    # with conn, open(newestFile, "rb") as f:
+                    #     print("Sending file:", newestFile)
+                    #     while chunk := f.read(1024):
+                    #         #conn.sendall(bytes(ConvertToClientReadableMessage(Sk.encrypt(bytes(base64.b64encode(chunk), 'ascii'))), 'ascii'))
+                    #         b64 = base64.b64encode(chunk)
+                    #         print(f"\nSending chunk (base64):", b64.hex())
+                    #         #encrypt = Sk.encrypt(bytes(b64, 'ascii'))
+                    #         #Packet = bytes(encrypt)
+                    #         #Packet = bytes(b64, 'ascii')
+                    #         conn.sendall(b64)
+                    #     try:
+                    #         print("File sent successfully.")
+                    #         conn.shutdown(socket.SHUT_WR)
+                    #     except OSError:
+                    #         pass
             else:
                 break
             isFinished = True

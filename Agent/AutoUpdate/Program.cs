@@ -31,16 +31,15 @@ internal class Program
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
-        
-        Console.WriteLine("Symmetric Key: " + symmetricKey);
 
         //sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
-        net.SendEncryptedStringToServer("Hello Server!\nMy Version is " + version);
+        net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
 
         string answer = net.ReceiveMessageToString();
         if (MF.CheckIfMessageIsValid(answer))
         {
-            answer = Encoding.UTF8.GetString(Skey.Decrypt(Encoding.UTF8.GetBytes(MF.ConvertToReadableMessage(answer))));
+            answer = MF.ConvertToReadableMessage(answer);
+            answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(answer));
             if (answer == "update")
             {
                 Console.WriteLine("update");
