@@ -52,6 +52,10 @@ internal class Program
                 Process.Start(System.IO.Path.Combine(destinationPath, NameOfFile));
                 SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, NameOfFile), NameOfFile);
             }
+            if (answer == "none")
+            {
+                Console.WriteLine("none");
+            }
         }
         else
         {
