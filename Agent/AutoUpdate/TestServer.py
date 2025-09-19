@@ -119,7 +119,26 @@ while not isFinished:
                 version = msg.split("My Version is ")[1]
                 print(version)
                 if version == newestVersion:
-                    conn.send(bytes(ConvertToClientReadableMessage(encrypt(b"none", symmetricKey)), 'utf-8'))
+                    conn.send(ConvertToClientReadableMessage(encrypt(b"none", symmetricKey)).decode().encode('utf-8'))
+                    data = conn.recv(512)
+                    msg = data.decode()
+                    if not CheckIfMessageIsValid(msg):
+                        print("Invalid message format.")
+                        conn.send(b"Invalid message format.")
+                        break
+                    if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST':
+                        data = conn.recv(512)
+                        msg = data.decode()
+                        msg = ConvertToReadableMessage(msg)
+                        msg = decrypt(msg, symmetricKey).decode('utf-8')
+                        print(msg)
+                        data = conn.recv(512)
+                        msg = data.decode()
+                        if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST_FAIL':
+                            print("INTERRUPT_TEST_FAIL")
+                        else:
+                            conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                        
                     isFinished = True
                     break
                 else:
