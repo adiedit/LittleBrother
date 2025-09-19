@@ -183,7 +183,7 @@ namespace Network
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    MSG = Encoding.UTF8.GetString(Skey.Decrypt(Encoding.UTF8.GetBytes(MSG)));
+                    MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
                     if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
