@@ -47,7 +47,8 @@ internal class Program
                 int FileSize = int.Parse(InitialProgramData[0]);
                 string NameOfFile = InitialProgramData[1];
                 var ns = new NetworkStream(sock);
-                net.DownloadAsync(ns, destinationPath, NameOfFile, FileSize).GetAwaiter().GetResult();
+                net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
+                Process.Start(System.IO.Path.Combine(destinationPath, NameOfFile));
             }
         }
         else

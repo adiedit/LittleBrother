@@ -31,29 +31,71 @@ namespace Network
             Skey = new SymmetricKey(Stringkey);
         }
 
-        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
+        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
         {
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
 
-            using var file = File.Create(savePath);
+            //using var file = File.Create(savePath);
 
-            var buffer = new byte[1024];
-            int bytesRead;
-            int totalRead = 0;
+            //var buffer = new byte[1024];
+            //int bytesRead;
+            //int totalRead = 0;
 
-            while (totalRead < fileSize &&
-                  (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            //while (totalRead < fileSize &&
+            //      (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            //{
+            //    Console.WriteLine(BitConverter.ToString(buffer));
+            //    await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
+            //    totalRead += bytesRead;
+            //    Console.WriteLine($"Progress: {totalRead}/{fileSize}");
+            //}
+
+            //Console.WriteLine($"File saved: {savePath}");
+
+            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
             {
-                Console.WriteLine(BitConverter.ToString(buffer));
-                await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
-                totalRead += bytesRead;
-                Console.WriteLine($"Progress: {totalRead}/{fileSize}");
+                byte[] lenBuffer = new byte[4];
+
+                while (true)
+                {
+                    // Read 4 bytes for length
+                    int received = ReceiveAll(lenBuffer, 4);
+
+                    if (received < 4) break;
+
+                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
+
+                    if (length == 0) break; // EOF marker
+
+                    byte[] encrypted = new byte[length];
+                    ReceiveAll(encrypted, length);
+
+                    string str = Encoding.UTF8.GetString(encrypted);
+                    str = MF.ConvertToReadableMessage(str);
+
+                    byte[] decrypted = Skey.DecryptWithBase64(str);
+                    fs.Write(decrypted, 0, decrypted.Length);
+                }
             }
 
-            Console.WriteLine($"File saved: {savePath}");
+            Console.WriteLine("File received successfully.");
         }
-        public byte[] ReceiveMessageToBytes(Socket sock, int size = 1024)
+
+        private static int ReceiveAll(byte[] buffer, int size)
+        {
+            int total = 0;
+            while (total < size)
+            {
+                int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
+                if (n == 0)
+                    throw new Exception("Connection closed unexpectedly.");
+                total += n;
+            }
+            return total;
+        }
+        
+        public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);

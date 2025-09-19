@@ -126,6 +126,15 @@ while not isFinished:
                     conn.send(ConvertToClientReadableMessage(encrypt(b"update", symmetricKey)).decode().encode('utf-8'))
                     conn.send(ConvertToClientReadableMessage(encrypt(bytes(f"{os.path.getsize(newestFile)}<|>{fileName}", encoding='ascii'), symmetricKey)))
                     sleep(1)
+
+                    with open(newestFile, "rb") as f:
+                        while chunk := f.read(1024):
+                            encrypted = ConvertToClientReadableMessage(encrypt(chunk, symmetricKey)).decode().encode('utf-8')
+                            # Send length first (4 bytes)
+                            conn.sendall(len(encrypted).to_bytes(4, "big"))
+                            conn.sendall(encrypted)
+                        conn.sendall((0).to_bytes(4, "big"))
+                        print("File sent successfully.")
                     # with conn, open(newestFile, "rb") as f:
                     #     print("Sending file:", newestFile)
                     #     while chunk := f.read(1024):
