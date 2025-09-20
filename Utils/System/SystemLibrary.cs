@@ -17,7 +17,7 @@ namespace SystemLibrary
 			return Assembly.GetExecutingAssembly().Location;
         }
     }
-	public class SystemFunctions 
+    public class SystemFunctions
     {
         public static void SetBasicPersistance(string filePath, string fileName)
         {
@@ -33,7 +33,8 @@ namespace SystemLibrary
             }
         }
 
-        public static string RunCommandOnCMD(string command) {
+        public static string RunCommandOnCMD(string command)
+        {
             Process process = new Process();
             // Create a new Process object.
             // Set the StartInfo.FileName property to the path of the CMD executable.
@@ -53,6 +54,17 @@ namespace SystemLibrary
             process.WaitForExit();
             // Display the output of the process.
             return output;
+        }
+
+        public static void RunAnyApplication(string Name, string arguments)
+        {
+            Process process = new Process();
+            process.StartInfo.FileName = Name;
+            process.StartInfo.Arguments = arguments;
+            process.StartInfo.UseShellExecute = false;
+
+            process.StartInfo.RedirectStandardOutput = true;
+            process.Start();
         }
     }
 }

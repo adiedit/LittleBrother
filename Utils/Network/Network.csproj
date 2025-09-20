@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Crypto\Crypto.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Crypto">
       <HintPath>..\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
     </Reference>
