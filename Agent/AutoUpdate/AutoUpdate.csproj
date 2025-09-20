@@ -19,6 +19,7 @@
     <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
+    <ProjectReference Include="..\InterruptAgent\InterruptAgent.csproj" />
   </ItemGroup>
 
   <ItemGroup>

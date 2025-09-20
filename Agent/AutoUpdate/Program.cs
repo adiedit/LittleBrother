@@ -56,8 +56,14 @@ internal class Program
             if (answer == "none")
             {
                 Console.WriteLine("none");
-                InterruptHandle.IsAbleToHandleInterrupts(net);
+                InterruptHandle.StartUpCheckForInterrupts(net);
+                if (args.Length > 0) {
+                    if (args[1] == "REPLACE_OLD") {
+                        Console.WriteLine("REPLACE_OLD");
+                    }
+                }
             }
+
         }
         else
         {
