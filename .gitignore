@@ -9,6 +9,8 @@ Utils/System/obj
 Utils/System/bin
 Agent/AutoUpdate/obj
 Agent/AutoUpdate/bin
+Agent/AutoUpdate/AutoUpdate.csproj.user
+Agent/AutoUpdate/Properties
 Agent/AutoUpdate/FodyWeavers.xml
 Agent/AutoUpdate/FodyWeavers.xsd
 Agent/Installer/obj
