@@ -64,7 +64,8 @@ def ConvertToClientReadableMessage(msg):
         return "|Little->" + msg + "<-Brother|"
     else:
         return b"|Little->" + msg + b"<-Brother|"
-def main():
+
+def main(oldKey):
     isFinished = False
     while not isFinished:
         conn, addr = client_socket.accept()
@@ -139,6 +140,15 @@ def main():
                                 print("INTERRUPT_TEST_FAIL")
                             else:
                                 conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                data = conn.recv(512)
+                                msg = data.decode()
+                                if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == oldKey:
+                                    print("Old key matched")
+                                    conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                else:
+                                    print("Old key didnt matched")
+                                    conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_DENIED", symmetricKey)).decode().encode('utf-8'))
+
                             
                         isFinished = True
                         break
@@ -155,7 +165,8 @@ def main():
                                 conn.sendall(encrypted)
                             conn.sendall((0).to_bytes(4, "big"))
                             print("File sent successfully.")
-                            main()
+                            oldKey = symmetricKey
+                            main(oldKey)
                             isFinished = True
                             break
                         # with conn, open(newestFile, "rb") as f:
@@ -211,7 +222,7 @@ def main():
             isFinished = True
             break
 # import socket, os
-main()
+main("")
 # HOST, PORT = "127.0.0.1", 8999
 # fileName = "cmd.exe"
 # current_dir = os.path.dirname(__file__)

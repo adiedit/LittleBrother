@@ -128,6 +128,10 @@ namespace Network
         {
             SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(message)));
         }
+        public void SendEncryptedBytesToServer(byte[] message)
+        {
+            SendStringToServer(Skey.EncryptWithBase64(message));
+        }
 
         public void SendRawBytesToServer(byte[] message)
         {

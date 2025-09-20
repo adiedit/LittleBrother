@@ -15,7 +15,7 @@ internal class Program
 
     private static void Main(string[] args)
     {
-        string version = "V1.1";
+        string version = "V1.0";
         string destinationPath = @"C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\Can";
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -53,8 +53,8 @@ internal class Program
                 SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, "Agent.exe"), "Agent.exe");
                 sock.Close();
                 Console.WriteLine();
-                SystemFunctions.RunAnyApplication(NameOfFile, "REPLACE_OLD");
-                Thread.Sleep(1000);
+                SystemFunctions.RunAnyApplication(NameOfFile, $"REPLACE_OLD {Convert.ToBase64String(Skey.GetKey())}");
+                Thread.Sleep(4000);
                 File.Move(NameOfFile, "Agent.exe");
             }
             if (answer == "none") // new agent
@@ -64,7 +64,13 @@ internal class Program
                 if (args.Length > 0) {
                     if (args[0] == "REPLACE_OLD") {
                         Console.WriteLine("REPLACE_OLD");
-                        File.Move("Agent.exe", "Agent_Old.exe");
+                        string GivenKey = args[1];
+                        net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
+                        answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                        if (answer == "SERVER_OLD_KEY_CONFIRM") {
+                            Console.WriteLine("SERVER_OLD_KEY_CONFIRM");
+                            File.Move("Agent.exe", "Agent_Old.exe");
+                        }
                     }
                 }
             }
