@@ -15,6 +15,10 @@ namespace Network
         private static MessageFormating MF = new MessageFormating();
         private static SymmetricKey Skey;
 
+        public SymmetricKey GetSymmetricKey() {
+            return Skey;
+        }
+
         public Net()
         {
             sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);

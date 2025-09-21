@@ -8,10 +8,12 @@ namespace InterruptAgent
     public class InterruptHandle
     {
         public static bool StartUpCheckForInterrupts(Net net) {
+
+            MessageFormating MF = new MessageFormating();
             net.SendEncryptedStringToServer("INTERRUPT_TEST");
             try
             {
-                string output = SystemFunctions.RunCommandOnCMD("whoami");
+                string output = SystemFunctions.RunCommandOnCMD(Encoding.UTF8.GetString(net.GetSymmetricKey().DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString()))));
 
                 Console.WriteLine(output);
 

