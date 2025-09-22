@@ -19,7 +19,6 @@ internal class Program
         string version = "V1.1";
         string destinationPath = Directory.GetCurrentDirectory();
         MessageFormating MF = new MessageFormating();
-        AutoResetEvent manualEvent = new AutoResetEvent(false);
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         
         try
@@ -35,7 +34,7 @@ internal class Program
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
-        InterruptHandle interruptHandle = new InterruptHandle(net ,Skey, manualEvent);
+        InterruptHandle interruptHandle = new InterruptHandle(net ,Skey);
         //sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
         net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
 

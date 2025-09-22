@@ -9,12 +9,10 @@ namespace InterruptAgent
     {
         private Net net;
         private SymmetricKey Skey;
-        private AutoResetEvent manualEvent;
-        public InterruptHandle(Net net, SymmetricKey skey, AutoResetEvent manualEvent)
+        public InterruptHandle(Net net, SymmetricKey skey)
         {
             this.net = net;
             Skey = skey;
-            this.manualEvent = manualEvent;
         }
 
         public bool StartUpCheckForInterrupts() {
@@ -48,25 +46,21 @@ namespace InterruptAgent
         {
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
-            manualEvent.Set();
             while (true)
             {
                 string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                manualEvent.Reset();
                 switch (msg)
                 {
 
                     case "INTERRUPT_OBEY_TO_SERVER":
-                        string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                        string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
                         Console.WriteLine(command);
                         string output = SystemFunctions.RunCommandOnCMD(command);
                         net.SendEncryptedStringToServer(output);
-                        manualEvent.Set();
                         break;
 
                     default:
-                        net.SendStringToServer("INTERRUPT_DONT_EXIST");
-                        manualEvent.Set();
+                        net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
                         break;
                 }
             }
@@ -74,7 +68,6 @@ namespace InterruptAgent
         public void TestFunc()
         {
             for (int i = 1; i <= 100; i++) {
-                //manualEvent.WaitOne();
                 Thread.Sleep(1000);
                 Console.WriteLine(i);
             }
