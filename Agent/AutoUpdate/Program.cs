@@ -56,7 +56,7 @@ internal class Program
                 Console.WriteLine();
                 SystemFunctions.RunAnyApplication(NameOfFile, $"REPLACE_OLD {Convert.ToBase64String(Skey.GetKey())}");
                 Thread.Sleep(2000);
-                File.Move(NameOfFile, "Agent.exe");
+                try { File.Move(NameOfFile, "Agent.exe"); } catch { Console.WriteLine("Cannot finish the replacing process"); }
             }
             if (answer == "none") // new agent
             {
@@ -64,15 +64,22 @@ internal class Program
                 bool CanHandleInterrupts = interruptHandle.StartUpCheckForInterrupts();
                 if (args.Length > 0) {
                     if (args[0] == "REPLACE_OLD") {
-                        Console.WriteLine("REPLACE_OLD");
-                        string GivenKey = args[1];
-                        net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
-                        answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                        if (answer == "SERVER_OLD_KEY_CONFIRM") {
-                            Console.WriteLine("SERVER_OLD_KEY_CONFIRM");
-                            File.Move("Agent.exe", "Agent_Old.exe");
-                            Thread.Sleep(3000);
-                            File.Delete("Agent_Old.exe");
+                        Console.WriteLine("Got arg REPLACE_OLD");
+                        if (CanHandleInterrupts)
+                        {
+                            string GivenKey = args[1];
+                            net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
+                            answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                            if (answer == "SERVER_OLD_KEY_CONFIRM")
+                            {
+                                Console.WriteLine("SERVER_OLD_KEY_CONFIRM");
+                                File.Move("Agent.exe", "Agent_Old.exe");
+                                Thread.Sleep(3000);
+                                File.Delete("Agent_Old.exe");
+                            }
+                        }
+                        else {
+                            Console.WriteLine("Not going to delete the old version because the new version cannot handle Server's Interrupts");
                         }
                     }
                 }
@@ -80,7 +87,6 @@ internal class Program
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
                     Thread CheckForInterruptsThread = new Thread(interruptHandle.CheckForInterrupts);
                     Thread TestThread = new Thread(interruptHandle.TestFunc);
-                    //CheckForInterruptsThread.Start();
                     TestThread.Start();
                     interruptHandle.CheckForInterrupts();
                     
