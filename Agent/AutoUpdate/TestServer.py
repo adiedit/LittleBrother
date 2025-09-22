@@ -65,6 +65,15 @@ def ConvertToClientReadableMessage(msg):
     else:
         return b"|Little->" + msg + b"<-Brother|"
 
+def CommandTheAgent(conn, symmetricKey):
+
+    for i in range(5):
+        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER", symmetricKey)).decode().encode('utf-8'))
+        conn.send(ConvertToClientReadableMessage(encrypt(input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
+        data = conn.recv(10240)
+        output = data.decode()
+        print(decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8'))
+
 def main(oldKey):
     isFinished = False
     while not isFinished:
@@ -147,19 +156,14 @@ def main(oldKey):
                                 msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
                                 if msg1 == b'INTERRUPT_READY_FOR_COMMAND':
                                     print("INTERRUPT_READY_FOR_COMMAND")
-                                    for i in range(5):
-                                        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER", symmetricKey)).decode().encode('utf-8'))
-                                        conn.send(ConvertToClientReadableMessage(encrypt(input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
-                                        data = conn.recv(10240)
-                                        output = data.decode()
-                                        print(decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8'))
+                                    CommandTheAgent(conn, symmetricKey)
                                 elif msg1 == oldKey:
                                     print("Old key matched")
                                     conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                    main("")
                                 else:
                                     print("Old key didnt matched")
                                     conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_DENIED", symmetricKey)).decode().encode('utf-8'))
-
                             
                         isFinished = True
                         break

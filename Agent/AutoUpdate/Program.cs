@@ -16,11 +16,12 @@ internal class Program
 
     private static void Main(string[] args)
     {
-        string version = "V1.1";
+        
         string destinationPath = Directory.GetCurrentDirectory();
+        string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-        
+        FileInfo info = new FileInfo(Path.Combine(destinationPath, Assembly.GetExecutingAssembly().FullName));
         try
         {
             sock.Connect("localhost", 8999);
@@ -55,8 +56,10 @@ internal class Program
                 sock.Close();
                 Console.WriteLine();
                 SystemFunctions.RunAnyApplication(NameOfFile, $"REPLACE_OLD {Convert.ToBase64String(Skey.GetKey())}");
+
                 Thread.Sleep(2000);
                 try { File.Move(NameOfFile, "Agent.exe"); } catch { Console.WriteLine("Cannot finish the replacing process"); }
+                SystemFunctions.RunAnyApplication("Agent.exe");
             }
             if (answer == "none") // new agent
             {
@@ -76,6 +79,9 @@ internal class Program
                                 File.Move("Agent.exe", "Agent_Old.exe");
                                 Thread.Sleep(3000);
                                 File.Delete("Agent_Old.exe");
+                            }
+                            else {
+                                Console.WriteLine("SERVER_OLD_KEY_DENIED");
                             }
                         }
                         else {

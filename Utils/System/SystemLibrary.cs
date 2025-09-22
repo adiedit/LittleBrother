@@ -56,7 +56,7 @@ namespace SystemLibrary
             return output;
         }
 
-        public static void RunAnyApplication(string Name, string arguments)
+        public static void RunAnyApplication(string Name, string arguments = "")
         {
             Process process = new Process();
             process.StartInfo.FileName = Name;

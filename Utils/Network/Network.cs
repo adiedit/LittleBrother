@@ -125,7 +125,7 @@ namespace Network
 
         public void SendStringToServer(string message)
         {
-            //Console.WriteLine(message);
+            Console.WriteLine(message);
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
 
