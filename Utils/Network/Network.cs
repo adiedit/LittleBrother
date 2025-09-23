@@ -107,7 +107,6 @@ namespace Network
             Array.Resize(ref buffer, received);
             return buffer;
         }
-        
         public string ReceiveMessageToString(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -196,7 +195,6 @@ namespace Network
         {
             rsa.ImportFromPem(publickey);
         }
-          
         public static void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
@@ -214,12 +212,14 @@ namespace Network
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            string publicKey = GetPublicKey();
-            string privateKey = GetPrivateKey();
+            rsa = new RSACryptoServiceProvider(2048);
+            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
+            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
             net.SendStringToServer("Public:");
-            net.SendStringToServer(publicKey);         
-          
+            net.SendStringToServer(publicKey);
+
+
             string SymmetricKeyText = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
@@ -247,7 +247,6 @@ namespace Network
                     else
                     {
                         Console.WriteLine("ERR: the server's message is not correct");
-
                     }
                 }
                 else
