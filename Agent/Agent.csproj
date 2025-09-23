@@ -7,4 +7,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Utils\Crypto\Crypto.csproj" />
+    <ProjectReference Include="..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\Utils\System\System.csproj" />
+  </ItemGroup>
+
 </Project>
