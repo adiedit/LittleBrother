@@ -5,7 +5,7 @@ Utils/Network/bin
 Utils/Network/obj
 Utils/System/obj
 Utils/System/bin
-Agent/AutoUpdate/obj
-Agent/AutoUpdate/bin
+Agent/obj
+Agent/bin
 Agent/Installer/obj
 Agent/Installer/bin

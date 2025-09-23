@@ -196,6 +196,7 @@ namespace Network
         {
             rsa.ImportFromPem(publickey);
         }
+          
         public static void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
@@ -213,14 +214,12 @@ namespace Network
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(2048);
-            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
-            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
+            string publicKey = GetPublicKey();
+            string privateKey = GetPrivateKey();
 
             net.SendStringToServer("Public:");
-            net.SendStringToServer(publicKey);
-
-
+            net.SendStringToServer(publicKey);         
+          
             string SymmetricKeyText = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
