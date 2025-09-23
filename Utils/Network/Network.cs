@@ -107,7 +107,6 @@ namespace Network
             Array.Resize(ref buffer, received);
             return buffer;
         }
-        
         public string ReceiveMessageToString(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -248,7 +247,6 @@ namespace Network
                     else
                     {
                         Console.WriteLine("ERR: the server's message is not correct");
-
                     }
                 }
                 else
