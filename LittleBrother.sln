@@ -3,12 +3,49 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		Utils\Crypto\Crypto.cs = Utils\Crypto\Crypto.cs
+		Utils\Network\Network\Crypto.cs = Utils\Network\Network\Crypto.cs
+		Utils\Network\Network.cs = Utils\Network\Network.cs
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network", "Utils\Network\Network\Network.csproj", "{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC}"
+	ProjectSection(ProjectDependencies) = postProject
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F} = {744DFABE-5DD2-2D0D-79CC-710DAD4F952F}
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Crypto", "Utils\Crypto\Crypto.csproj", "{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "System", "Utils\System\System.csproj", "{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{DFEEB26E-66B7-4CF7-A4FC-790ACE81A3DC} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{744DFABE-5DD2-2D0D-79CC-710DAD4F952F} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {94B699EA-2DC5-4FB8-9FEE-6941AA131460}
 	EndGlobalSection
 EndGlobal
