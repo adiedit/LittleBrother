@@ -1,11 +1,11 @@
 .vs
 Utils/Crypto/obj
 Utils/Crypto/bin
-Utils/Network/Network/obj
-Utils/Network/Network/bin
 Utils/Network/bin
 Utils/Network/obj
 Utils/System/obj
 Utils/System/bin
 Agent/AutoUpdate/obj
 Agent/AutoUpdate/bin
+Agent/Installer/obj
+Agent/Installer/bin
