@@ -1,52 +1,149 @@
-﻿using System.Net.Sockets;
+using Crypto;
+using System.Buffers.Text;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Network
 {
     public class Net
     {
-        public static async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName, int fileSize)
+        private static Socket sock;
+        private static MessageFormating MF = new MessageFormating();
+        private static SymmetricKey Skey;
+
+        public SymmetricKey GetSymmetricKey()
+        {
+            return Skey;
+        }
+
+        public Net()
+        {
+            sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        }
+
+        public Net(Socket socket)
+        {
+            sock = socket;
+        }
+
+        public Net(Socket socket, byte[] Stringkey)
+        {
+            sock = socket;
+            Skey = new SymmetricKey(Stringkey);
+        }
+
+        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
         {
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
 
-            using var file = File.Create(savePath);
+            //using var file = File.Create(savePath);
 
-            var buffer = new byte[81920];
-            int bytesRead;
-            int totalRead = 0;
+            //var buffer = new byte[1024];
+            //int bytesRead;
+            //int totalRead = 0;
 
-            while (totalRead < fileSize &&
-                  (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            //while (totalRead < fileSize &&
+            //      (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+            //{
+            //    Console.WriteLine(BitConverter.ToString(buffer));
+            //    await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
+            //    totalRead += bytesRead;
+            //    Console.WriteLine($"Progress: {totalRead}/{fileSize}");
+            //}
+
+            //Console.WriteLine($"File saved: {savePath}");
+
+            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
             {
-                await file.WriteAsync(buffer, 0, bytesRead);
-                totalRead += bytesRead;
-                Console.WriteLine($"Progress: {totalRead}/{fileSize}");
+                byte[] lenBuffer = new byte[4];
+
+                while (true)
+                {
+                    // Read 4 bytes for length
+                    int received = ReceiveAll(lenBuffer, 4);
+
+                    if (received < 4) break;
+
+                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
+
+                    if (length == 0) break; // EOF marker
+
+                    byte[] encrypted = new byte[length];
+                    ReceiveAll(encrypted, length);
+
+                    string str = Encoding.UTF8.GetString(encrypted);
+                    str = MF.ConvertToReadableMessage(str);
+
+                    byte[] decrypted = Skey.DecryptWithBase64(str);
+                    fs.Write(decrypted, 0, decrypted.Length);
+                }
             }
 
-            Console.WriteLine($"File saved: {savePath}");
+            Console.WriteLine("File received successfully.");
         }
-        public byte[] ReceiveMessage(Socket sock, int size = 1024)
+
+        private static int ReceiveAll(byte[] buffer, int size)
+        {
+            int total = 0;
+            while (total < size)
+            {
+                int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
+                if (n == 0)
+                    throw new Exception("Connection closed unexpectedly.");
+                total += n;
+            }
+            return total;
+        }
+
+        public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
             Array.Resize(ref buffer, received);
             return buffer;
         }
-        public string ReceiveMessageToString(Socket sock, int size = 1024)
+        
+        public string ReceiveMessageToString(int size = 1024)
         {
             byte[] buffer = new byte[size];
             int received = sock.Receive(buffer, 0, buffer.Length, 0);
             Array.Resize(ref buffer, received);
             return Encoding.UTF8.GetString(buffer);
         }
-        public void SendMessage(Socket sock, string message)
+        public string ReceiveDecryptedMessageToString(int size = 1024)
         {
-            MessageFormating MF = new MessageFormating();
+            byte[] buffer = new byte[size];
+            int received = sock.Receive(buffer, 0, buffer.Length, 0);
+            Array.Resize(ref buffer, received);
+            string str = Encoding.UTF8.GetString(buffer);
+            str = MF.ConvertToReadableMessage(str);
+            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(str));
+        }
+
+        public void SendStringToServer(string message)
+        {
+
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
+        }
+
+        public void SendEncryptedStringToServer(string message)
+        {
+            Console.WriteLine(message);
+            SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(message)));
+        }
+        public void SendEncryptedBytesToServer(byte[] message)
+        {
+            SendStringToServer(Skey.EncryptWithBase64(message));
+        }
+
+        public void SendRawBytesToServer(byte[] message)
+        {
+            sock.Send(message);
         }
     }
 
@@ -72,86 +169,96 @@ namespace Network
 
     public class ClientRSA
     {
-         RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(2048);
 
-        public ClientRSA(string publickey, string privatekey, RSACryptoServiceProvider rsa)
+        static RSACryptoServiceProvider rsa;
+
+        public ClientRSA(RSACryptoServiceProvider rsaa)
         {
-            this.rsa = rsa;
+            rsa = rsaa;
         }
 
-        public string GetPublicKey()
+        public ClientRSA()
+        {
+            rsa = new RSACryptoServiceProvider(2048);
+        }
+
+        public static string GetPublicKey()
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
-        public string GetPrivateKey()
+
+        public static string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
         }
 
-        public void SetPublicKey(string publickey)
+        public static void SetPublicKey(string publickey)
         {
             rsa.ImportFromPem(publickey);
         }
-        public void SetPrivateKey(string privatekey)
+        public static void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
         }
-
-        public byte[] EncryptData(byte[] data)
+        public static byte[] EncryptData(byte[] data)
         {
             return rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-        public byte[] DecryptData(byte[] data)
+        public static byte[] DecryptData(byte[] data)
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
 
-        public string GetSymmetricKeyFromServer(Socket sock)
+        public static byte[] GetSymmetricKeyFromServer(Socket sock)
         {
-            Net net = new Net();
+            Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            string publicKey = GetPublicKey();
-            string privateKey = GetPrivateKey();
+            rsa = new RSACryptoServiceProvider(2048);
+            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
+            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage("Public:")));
-            sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(publicKey)));
+            net.SendStringToServer("Public:");
+            net.SendStringToServer(publicKey);
 
-            string SymmetricKey = net.ReceiveMessageToString(sock);
-            if (MF.CheckIfMessageIsValid(SymmetricKey))
+
+            string SymmetricKeyText = net.ReceiveMessageToString();
+            if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
-                SymmetricKey = MF.ConvertToReadableMessage(SymmetricKey);
-                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKey));
-                SymmetricKey = Encoding.ASCII.GetString(SymmetricKeyBytes);
+                SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
+                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
+                SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
+
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-
-                sock.Send(Encoding.ASCII.GetBytes(MF.ConvertToServerReadableMessage(Cryptography.Fernet.Encrypt(SymmetricKey, "OK!", false))));
+                //byte[] bytes = Skey.Encrypt(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY"));
+                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY")));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
-                string MSG = net.ReceiveMessageToString(sock);
+                string MSG = net.ReceiveMessageToString();
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    MSG = Cryptography.Fernet.Decrypt(SymmetricKey, MSG);
-                    if (MSG == "GOT THAT!")
+                    MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
+                    if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
-                        return SymmetricKey;
+                        return Skey.GetKey();
                     }
                     else
                     {
-                        Console.WriteLine("Invalid Message! 3");
+                        Console.WriteLine("ERR: the server's message is not correct");
+
                     }
                 }
                 else
                 {
-                    Console.WriteLine("Invalid Message! 2");
+                    Console.WriteLine("ERR: didn't get the verification message from Server");
                 }
             }
             else
             {
-                Console.WriteLine("Invalid Message! 1");
+                Console.WriteLine("ERR: didn't get the Symmetric key");
             }
             return null;
         }
