@@ -17,11 +17,15 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network", "Utils\Network\Ne
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Crypto", "Utils\Crypto\Crypto.csproj", "{744DFABE-5DD2-2D0D-79CC-710DAD4F952F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "System", "Utils\System\System.csproj", "{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SystemLibrary", "Utils\System\SystemLibrary.csproj", "{8132627F-E3FF-01EF-28AF-BCFCF8AFE52E}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoUpdate", "Agent\AutoUpdate\AutoUpdate.csproj", "{6ABB6AB8-1D30-5682-0EA0-071E467B0840}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Network", "Utils\Network\Network.csproj", "{B143DB8E-B721-DF67-F611-28F86BBE1F71}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InterruptAgent", "Agent\InterruptAgent\InterruptAgent.csproj", "{28AC7E5B-4664-4891-835C-82D51E8B01D4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SerializeAndSend", "Agent\SerializeAndSend\SerializeAndSend.csproj", "{104750A2-010E-4D25-99E6-BD0CB565EC06}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -49,6 +53,14 @@ Global
 		{B143DB8E-B721-DF67-F611-28F86BBE1F71}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B143DB8E-B721-DF67-F611-28F86BBE1F71}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B143DB8E-B721-DF67-F611-28F86BBE1F71}.Release|Any CPU.Build.0 = Release|Any CPU
+		{28AC7E5B-4664-4891-835C-82D51E8B01D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{28AC7E5B-4664-4891-835C-82D51E8B01D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{28AC7E5B-4664-4891-835C-82D51E8B01D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{28AC7E5B-4664-4891-835C-82D51E8B01D4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{104750A2-010E-4D25-99E6-BD0CB565EC06}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{104750A2-010E-4D25-99E6-BD0CB565EC06}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{104750A2-010E-4D25-99E6-BD0CB565EC06}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{104750A2-010E-4D25-99E6-BD0CB565EC06}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
