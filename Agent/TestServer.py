@@ -111,5 +111,20 @@ def main(oldKey):
                 if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'GOT_SYMMETRIC_KEY':
                     print("Got OK!")
                     conn.send(ConvertToClientReadableMessage(encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY", symmetricKey)).decode().encode('utf-8'))
+                    data = conn.recv(512)
+                    msg = data.decode()
+                    if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST':
+                            conn.send(ConvertToClientReadableMessage(encrypt(b"whoami", symmetricKey)).decode().encode('utf-8'))        
+                            data = conn.recv(512)
+                            msg = data.decode()
+                            msg = ConvertToReadableMessage(msg)
+                            msg = decrypt(msg, symmetricKey).decode('utf-8')
+                            print(msg)
+                            data = conn.recv(512)
+                            msg = data.decode()
+                            if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST_FAIL':
+                                print("INTERRUPT_TEST_FAIL")
+                            else:
+                                conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
 
 main("")
