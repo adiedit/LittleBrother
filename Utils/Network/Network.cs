@@ -1,4 +1,4 @@
-﻿using Crypto;
+using Crypto;
 using System.Buffers.Text;
 using System.Net.Sockets;
 using System.Reflection;
@@ -15,7 +15,8 @@ namespace Network
         private static MessageFormating MF = new MessageFormating();
         private static SymmetricKey Skey;
 
-        public SymmetricKey GetSymmetricKey() {
+        public SymmetricKey GetSymmetricKey()
+        {
             return Skey;
         }
 
@@ -24,8 +25,8 @@ namespace Network
             sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         }
 
-        public Net(Socket socket) 
-        { 
+        public Net(Socket socket)
+        {
             sock = socket;
         }
 
@@ -84,6 +85,7 @@ namespace Network
             }
 
             Console.WriteLine("File received successfully.");
+
         }
 
         private static int ReceiveAll(byte[] buffer, int size)
@@ -98,7 +100,6 @@ namespace Network
             }
             return total;
         }
-        
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -125,7 +126,6 @@ namespace Network
 
         public void SendStringToServer(string message)
         {
-            
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
 

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -7,13 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Google.Protobuf" Version="3.32.1" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Crypto\Crypto.csproj" />
   </ItemGroup>
-
+   
   <ItemGroup>
     <Reference Include="Crypto">
       <HintPath>..\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>

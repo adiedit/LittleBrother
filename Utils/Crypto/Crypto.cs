@@ -16,7 +16,7 @@ namespace Crypto
             aes = Aes.Create();
             aes.Key = key;
         }
-        public SymmetricKey(Aes aes,byte[] key)
+        public SymmetricKey(Aes aes, byte[] key)
         {
             this.aes = aes;
             aes.Key = key;
