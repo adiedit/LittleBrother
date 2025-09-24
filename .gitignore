@@ -13,3 +13,4 @@ Agent/lib/InterruptHandleAgent/obj
 Agent/lib/InterruptHandleAgent/bin
 Agent/Properties/PublishProfiles
 Agent/Agent.csproj.user
+Agent/Installer/Properties
