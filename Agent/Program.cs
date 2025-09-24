@@ -1,4 +1,5 @@
 ﻿using Crypto;
+using InterruptAgent;
 using Network;
 using System.Buffers.Text;
 using System.Diagnostics;
@@ -9,13 +10,14 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using SystemLibrary;
-using InterruptAgent;
 internal class Program
 {
+
     private static void Main(string[] args)
     {
+
         string destinationPath = Directory.GetCurrentDirectory();
-        string version = "V1.1"; 
+        string version = "V1.0"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         FileInfo info = new FileInfo(Path.Combine(destinationPath, Assembly.GetExecutingAssembly().FullName));
@@ -27,21 +29,84 @@ internal class Program
         {
             Console.WriteLine("Could not connect to the server. Please make sure the server is running and try again.\n\nError details: " + ex.Message);
         }
+        //GetSymmetricKeyFromServer(sock);
 
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
+        InterruptHandle interruptHandle = new InterruptHandle(net, Skey);
+        //sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
+        net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
 
-        InterruptHandle IH = new InterruptHandle(net, Skey);
-
-        if (IH.StartUpCheckForInterrupts())
+        string answer = net.ReceiveMessageToString();
+        if (MF.CheckIfMessageIsValid(answer))
         {
-            Console.WriteLine("Everything Works!");
-            return;
+            answer = MF.ConvertToReadableMessage(answer);
+            answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(answer));
+            if (answer == "update") // old agent
+            {
+                Console.WriteLine("update");
+                string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split("<|>");
+                int FileSize = int.Parse(InitialProgramData[0]);
+                string NameOfFile = InitialProgramData[1];
+                var ns = new NetworkStream(sock);
+                net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
+                SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, "Agent.exe"), "Agent.exe");
+                sock.Close();
+                Console.WriteLine();
+                SystemFunctions.RunAnyApplication(NameOfFile, $"REPLACE_OLD {Convert.ToBase64String(Skey.GetKey())}");
+
+                Thread.Sleep(2000);
+                try { File.Move(NameOfFile, "Agent.exe"); } catch { Console.WriteLine("Cannot finish the replacing process"); }
+                SystemFunctions.RunAnyApplication("Agent.exe");
+            }
+            if (answer == "none") // new agent
+            {
+                Console.WriteLine("none");
+                bool CanHandleInterrupts = interruptHandle.StartUpCheckForInterrupts();
+                if (args.Length > 0)
+                {
+                    if (args[0] == "REPLACE_OLD")
+                    {
+                        Console.WriteLine("Got arg REPLACE_OLD");
+                        if (CanHandleInterrupts)
+                        {
+                            string GivenKey = args[1];
+                            net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
+                            answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                            if (answer == "SERVER_OLD_KEY_CONFIRM")
+                            {
+                                Console.WriteLine("SERVER_OLD_KEY_CONFIRM");
+                                File.Move("Agent.exe", "Agent_Old.exe");
+                                Thread.Sleep(3000);
+                                File.Delete("Agent_Old.exe");
+                            }
+                            else
+                            {
+                                Console.WriteLine("SERVER_OLD_KEY_DENIED");
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Not going to delete the old version because the new version cannot handle Server's Interrupts");
+                        }
+                    }
+                }
+                if (CanHandleInterrupts)
+                {
+                    net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
+                    //Thread CheckForInterruptsThread = new Thread(interruptHandle.CheckForInterrupts);
+                    //Thread TestThread = new Thread(interruptHandle.TestFunc);
+                    //TestThread.Start();
+                    //Thread.Sleep(200);
+                    interruptHandle.CheckForInterrupts();
+
+                }
+            }
         }
         else
         {
-            Console.WriteLine("Cannot Handle Interrupts form server");
+            Console.WriteLine("Invalid Message!");
         }
     }
 }

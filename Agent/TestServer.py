@@ -66,6 +66,32 @@ def ConvertToClientReadableMessage(msg):
     else:
         return b"|Little->" + msg + b"<-Brother|"
 
+def CommandTheAgent(conn, symmetricKey):
+
+    for i in range(5):
+        #data = conn.recv(512)
+        #output = data.decode()
+        #output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
+        # if output == b'PROTOBUF_MESSAGES_INCOMING':
+        #     while True:
+        #         data = conn.recv(10240)
+        #         output = data.decode()
+        #         output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
+        #         if output == b'PROTOBUF_MESSAGES_INCOMING_DONE':
+        #             print('PROTOBUF_MESSAGES_INCOMING_DONE') 
+        #             break
+        #         program = Serialize_pb2.ProgramInfo()
+        #         program.ParseFromString(output)
+        #         print("Name: " + program.Name)
+        #         print("FullPath: " + program.FullPath)
+        #         print(f"LunchTime: {program.LunchTime}")
+        # if output == b'PROTOBUF_NO_MESSAGES':
+        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER", symmetricKey)).decode().encode('utf-8'))
+        conn.send(ConvertToClientReadableMessage(encrypt(input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
+        data = conn.recv(10240)
+        output = data.decode()
+        print(decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8'))
+
 def main(oldKey):
     isFinished = False
     while not isFinished:
@@ -113,8 +139,25 @@ def main(oldKey):
                     conn.send(ConvertToClientReadableMessage(encrypt(b"VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY", symmetricKey)).decode().encode('utf-8'))
                     data = conn.recv(512)
                     msg = data.decode()
-                    if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST':
-                            conn.send(ConvertToClientReadableMessage(encrypt(b"whoami", symmetricKey)).decode().encode('utf-8'))        
+                    if not CheckIfMessageIsValid(msg):
+                        print("Invalid message format.")
+                        conn.send(b"Invalid message format.")
+                        break
+                    msg = ConvertToReadableMessage(msg)
+                    msg = decrypt(msg, symmetricKey).decode('utf-8')
+                    version = msg.split("My Version is ")[1]
+                    print(version)
+                    if version == newestVersion:
+                        conn.send(ConvertToClientReadableMessage(encrypt(b"none", symmetricKey)).decode().encode('utf-8'))
+                        data = conn.recv(512)
+                        msg = data.decode()
+                        if not CheckIfMessageIsValid(msg):
+                            print("Invalid message format.")
+                            conn.send(b"Invalid message format.")
+                            break
+                        if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST':
+                            conn.send(ConvertToClientReadableMessage(encrypt(b"whoami", symmetricKey)).decode().encode('utf-8'))
+                            
                             data = conn.recv(512)
                             msg = data.decode()
                             msg = ConvertToReadableMessage(msg)
@@ -126,5 +169,41 @@ def main(oldKey):
                                 print("INTERRUPT_TEST_FAIL")
                             else:
                                 conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                data = conn.recv(512)
+                                msg = data.decode()
+                                msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
+                                if msg1 == b'INTERRUPT_READY_FOR_COMMAND':
+                                    print("INTERRUPT_READY_FOR_COMMAND")
+                                    CommandTheAgent(conn, symmetricKey)
+                                elif msg1 == oldKey:
+                                    print("Old key matched")
+                                    conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                    main("")
+                                else:
+                                    print("Old key didnt matched")
+                                    conn.send(ConvertToClientReadableMessage(encrypt(b"SERVER_OLD_KEY_DENIED", symmetricKey)).decode().encode('utf-8'))
+                            
+                        isFinished = True
+                        break
+                    else:
+                        conn.send(ConvertToClientReadableMessage(encrypt(b"update", symmetricKey)).decode().encode('utf-8'))
+                        conn.send(ConvertToClientReadableMessage(encrypt(bytes(f"{os.path.getsize(newestFile)}<|>{fileName}", encoding='ascii'), symmetricKey)))
+                        sleep(1)
 
+                        with open(newestFile, "rb") as f:
+                            while chunk := f.read(1024):
+                                encrypted = ConvertToClientReadableMessage(encrypt(chunk, symmetricKey)).decode().encode('utf-8')
+                                # Send length first (4 bytes)
+                                conn.sendall(len(encrypted).to_bytes(4, "big"))
+                                conn.sendall(encrypted)
+                            conn.sendall((0).to_bytes(4, "big"))
+                            print("File sent successfully.")
+                            oldKey = symmetricKey
+                            main(oldKey)
+                            isFinished = True
+                            break
+                else:
+                    break
+                isFinished = True
+                break
 main("")
