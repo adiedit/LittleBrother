@@ -85,6 +85,7 @@ namespace Network
             }
 
             Console.WriteLine("File received successfully.");
+
         }
 
         private static int ReceiveAll(byte[] buffer, int size)
@@ -99,7 +100,6 @@ namespace Network
             }
             return total;
         }
-
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -126,7 +126,6 @@ namespace Network
 
         public void SendStringToServer(string message)
         {
-
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
 

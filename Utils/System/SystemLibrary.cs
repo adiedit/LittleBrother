@@ -42,7 +42,6 @@ namespace SystemLibrary
             // Set the StartInfo.Arguments property to the CMD command that you want to execute.
             process.StartInfo.Arguments = $"/c {command}";
             process.StartInfo.UseShellExecute = false;
-
             //Set output of program to be written to process output stream
             process.StartInfo.RedirectStandardOutput = true;
 
