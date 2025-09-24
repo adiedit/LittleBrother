@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using SystemLibrary;
+using InterruptAgent;
 internal class Program
 {
     private static void Main(string[] args)
@@ -30,5 +31,17 @@ internal class Program
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
+
+        InterruptHandle IH = new InterruptHandle(net, Skey);
+
+        if (IH.StartUpCheckForInterrupts())
+        {
+            Console.WriteLine("Everything Works!");
+            return;
+        }
+        else
+        {
+            Console.WriteLine("Cannot Handle Interrupts form server");
+        }
     }
 }

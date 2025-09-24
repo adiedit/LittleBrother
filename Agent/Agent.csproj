@@ -10,7 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\Utils\Network\Network.csproj" />
-    <ProjectReference Include="..\Utils\System\System.csproj" />
+    <ProjectReference Include="lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
   </ItemGroup>
 
 </Project>

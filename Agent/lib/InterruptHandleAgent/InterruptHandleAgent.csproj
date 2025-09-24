@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Utils\Crypto\Crypto.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\..\..\Utils\System\SystemLibrary.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Crypto">
+      <HintPath>..\..\..\Utils\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="Network">
+      <HintPath>..\..\..\Utils\Network\bin\Debug\net8.0\Network.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
