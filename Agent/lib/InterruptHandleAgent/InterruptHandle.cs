@@ -45,38 +45,26 @@ namespace InterruptAgent
                 return false;
             }
         }
-        private bool HasNewProtoBufMessages = false;
+
         public void CheckForInterrupts()
         {
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
             while (true)
             {
-                if (HasNewProtoBufMessages)
+                string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
+                switch (msg)
                 {
-                    net.SendEncryptedStringToServer("PROTOBUF_MESSAGES_INCOMING");
-                    //net.SendEncryptedBytesToServer(program.ToByteArray());
-                    net.SendEncryptedStringToServer("PROTOBUF_MESSAGES_INCOMING_DONE");
-                    HasNewProtoBufMessages = !HasNewProtoBufMessages;
-                }
-                else
-                {
-                    Thread.Sleep(200);
-                    net.SendEncryptedStringToServer("PROTOBUF_NO_MESSAGES");
-                    string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                    switch (msg)
-                    {
-                        case "INTERRUPT_OBEY_TO_SERVER":
-                            string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
-                            Console.WriteLine(command);
-                            string output = SystemFunctions.RunCommandOnCMD(command);
-                            net.SendEncryptedStringToServer(output);
-                            break;
+                    case "INTERRUPT_OBEY_TO_SERVER":
+                        string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
+                        Console.WriteLine(command);
+                        string output = SystemFunctions.RunCommandOnCMD(command);
+                        net.SendEncryptedStringToServer(output);
+                        break;
 
-                        default:
-                            net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
-                            break;
-                    }
+                    default:
+                        net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
+                        break;
                 }
             }
         }
