@@ -14,3 +14,5 @@ Agent/lib/InterruptHandleAgent/bin
 Agent/Properties/PublishProfiles
 Agent/Agent.csproj.user
 Agent/Installer/Properties
+Agent/lib/Serialize-Protobuf/bin
+Agent/lib/Serialize-Protobuf/obj
