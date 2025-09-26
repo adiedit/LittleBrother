@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+message ProgramInfo {
+    string Name = 1;
+    string FullPath = 2;
+    int64 LunchTime = 3;
+}
