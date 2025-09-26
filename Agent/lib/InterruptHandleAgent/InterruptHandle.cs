@@ -11,10 +11,13 @@ namespace InterruptAgent
     {
         private Net net;
         private SymmetricKey Skey;
-        public InterruptHandle(Net net, SymmetricKey skey)
+        private List<string> CommandOutputs;
+
+        public InterruptHandle(Net net, SymmetricKey skey, List<string> commandOutputs)
         {
             this.net = net;
             Skey = skey;
+            CommandOutputs = commandOutputs;
         }
 
         public bool StartUpCheckForInterrupts()
@@ -48,6 +51,7 @@ namespace InterruptAgent
 
         public void CheckForInterrupts()
         {
+
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
             while (true)
@@ -59,7 +63,7 @@ namespace InterruptAgent
                         string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
                         Console.WriteLine(command);
                         string output = SystemFunctions.RunCommandOnCMD(command);
-                        net.SendEncryptedStringToServer(output);
+                        CommandOutputs.Add(output);
                         break;
 
                     default:

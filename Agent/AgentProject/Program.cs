@@ -17,7 +17,7 @@ internal class Program
     {
 
         string destinationPath = Directory.GetCurrentDirectory();
-        string version = "V1.0"; // Assembly.GetExecutingAssembly().GetName().Version;
+        string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         FileInfo info = new FileInfo(Path.Combine(destinationPath, Assembly.GetExecutingAssembly().FullName));
@@ -34,8 +34,8 @@ internal class Program
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
-        InterruptHandle interruptHandle = new InterruptHandle(net, Skey);
-        //sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage($"Hello Server!\nMy Version is {version}")));
+        List<string> CommandOutput = new List<string>();
+        InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutput);
         net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
 
         string answer = net.ReceiveMessageToString();
@@ -94,10 +94,11 @@ internal class Program
                 }
                 if (CanHandleInterrupts)
                 {
+                    DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutput);
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
-                    //Thread CheckForInterruptsThread = new Thread(interruptHandle.CheckForInterrupts);
+                    Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
                     //Thread TestThread = new Thread(interruptHandle.TestFunc);
-                    //TestThread.Start();
+                    DataLockerThread.Start();
                     //Thread.Sleep(200);
                     interruptHandle.CheckForInterrupts();
 
