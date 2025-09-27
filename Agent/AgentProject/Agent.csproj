@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
+    <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
+    <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
+    <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Crypto">
+      <HintPath>..\..\Utils\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
+    </Reference>
+    <Reference Include="DataLocker">
+      <HintPath>..\lib\DataLocker\bin\Debug\net8.0\DataLocker.dll</HintPath>
+    </Reference>
+    <Reference Include="InterruptHandleAgent">
+      <HintPath>..\lib\InterruptHandleAgent\bin\Debug\net8.0\InterruptHandleAgent.dll</HintPath>
+    </Reference>
+    <Reference Include="Network">
+      <HintPath>..\..\Utils\Network\bin\Debug\net8.0\Network.dll</HintPath>
+    </Reference>
+    <Reference Include="SystemLibrary">
+      <HintPath>..\..\Utils\System\bin\Debug\net8.0\SystemLibrary.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>
