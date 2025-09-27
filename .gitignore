@@ -18,3 +18,4 @@ Agent/lib/Serialize-Protobuf/bin
 Agent/AgentProject/Properties
 Agent/Installer/Properties
 Agent/AgentProject/Agent.csproj.user
+Agent/AgentProject/__pycache__

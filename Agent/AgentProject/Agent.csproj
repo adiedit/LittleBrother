@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+    <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
   <ItemGroup>

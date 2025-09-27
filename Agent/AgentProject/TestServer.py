@@ -21,6 +21,8 @@ from cryptography.hazmat.primitives.padding import PKCS7
 from cryptography.hazmat.backends import default_backend
 from rsa import key
 import sys
+import Serialize_pb2
+
 
 def encrypt(plaintext, key):
     cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
@@ -67,7 +69,14 @@ def ConvertToClientReadableMessage(msg):
         return b"|Little->" + msg + b"<-Brother|"
 
 def CommandTheAgent(conn, symmetricKey):
-
+    data = conn.recv(10240)
+    output = data.decode()
+    output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
+    program = Serialize_pb2.ProgramInfo()
+    program.ParseFromString(output)
+    print("Name: " + program.Name)
+    print("FullPath: " + program.FullPath)
+    print(f"LunchTime: {program.LunchTime}")
     for i in range(5):
         #data = conn.recv(512)
         #output = data.decode()
