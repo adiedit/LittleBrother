@@ -51,22 +51,47 @@ namespace InterruptAgent
 
         public void CheckForInterrupts()
         {
+            Dictionary<int, string> InterruptsHistory = new Dictionary<int, string>();
 
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
             while (true)
             {
-                string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                switch (msg)
+                string msg = net.ReceiveDecryptedMessageToString();
+                Console.WriteLine(msg);
+                string[] InterruptAndArgs = msg.Split("<|:|>");
+
+                switch (InterruptAndArgs[0])
                 {
                     case "INTERRUPT_OBEY_TO_SERVER":
-                        string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
+                        string command = InterruptAndArgs[2]; //net.ReceiveDecryptedMessageToString(10240);
+                        int id = int.Parse(InterruptAndArgs[1]);
                         Console.WriteLine(command);
                         string output = SystemFunctions.RunCommandOnCMD(command);
-                        CommandOutputs.Add(output);
+                        InterruptsHistory.Add(id, output);
+                        CommandOutputs.Add(id + "|<:>|" + output);
+                        break;
+                    
+                    case "VALID":
+                        Console.WriteLine("VALID INTERRUPT");
+                        id = int.Parse(InterruptAndArgs[1]);
+                        if (InterruptsHistory.ContainsKey(id))
+                            InterruptsHistory.Remove(int.Parse(InterruptAndArgs[1]));
+                        else
+                            net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
+                        break;
+                    
+                    case "INVALID":
+                        Console.WriteLine("INVALID INTERRUPT");
+                        id = int.Parse(InterruptAndArgs[1]);
+                        if (InterruptsHistory.ContainsKey(id))
+                            CommandOutputs.Add(id + "|<:>|" + (InterruptsHistory[id]));
+                        else
+                            net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
                         break;
 
                     default:
+                        Console.WriteLine("Unknown Interrupt");
                         net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
                         break;
                 }

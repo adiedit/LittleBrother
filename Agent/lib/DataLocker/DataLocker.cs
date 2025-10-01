@@ -30,6 +30,7 @@ namespace DataLocker
 
         public void LockAndControlData()
         {
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 4096);
             while (true)
             {
                 if (CommandOutputs.Count == 0)
@@ -42,7 +43,11 @@ namespace DataLocker
                 else {
                     while (CommandOutputs.Count != 0) {
                         Console.WriteLine($"Sending Command Output {CommandOutputs.Count}");
-                        net.SendEncryptedStringToServer(CommandOutputs[0]);
+                        
+                        string[] Output = CommandOutputs[0].Split("|<:>|");
+
+                        //net.SendEncryptedStringToServer(CommandOutputs[0]);
+                        ps.ParseAndSendCommandOutput(Output[1], int.Parse(Output[0]));
                         CommandOutputs.RemoveAt(0);
                     }
                 }

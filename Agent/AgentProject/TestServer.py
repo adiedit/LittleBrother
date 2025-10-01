@@ -22,7 +22,7 @@ from cryptography.hazmat.backends import default_backend
 from rsa import key
 import sys
 import Serialize_pb2
-
+import random
 
 def encrypt(plaintext, key):
     cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
@@ -78,28 +78,58 @@ def CommandTheAgent(conn, symmetricKey):
     print("FullPath: " + program.FullPath)
     print(f"LunchTime: {program.LunchTime}")
     for i in range(5):
-        #data = conn.recv(512)
-        #output = data.decode()
-        #output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
-        # if output == b'PROTOBUF_MESSAGES_INCOMING':
-        #     while True:
-        #         data = conn.recv(10240)
-        #         output = data.decode()
-        #         output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
-        #         if output == b'PROTOBUF_MESSAGES_INCOMING_DONE':
-        #             print('PROTOBUF_MESSAGES_INCOMING_DONE') 
-        #             break
-        #         program = Serialize_pb2.ProgramInfo()
-        #         program.ParseFromString(output)
-        #         print("Name: " + program.Name)
-        #         print("FullPath: " + program.FullPath)
-        #         print(f"LunchTime: {program.LunchTime}")
-        # if output == b'PROTOBUF_NO_MESSAGES':
-        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER", symmetricKey)).decode().encode('utf-8'))
-        conn.send(ConvertToClientReadableMessage(encrypt(input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
+
+        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER<|:|>" + f"{i}".encode() + b"<|:|>" + input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
+
         data = conn.recv(10240)
         output = data.decode()
-        print(decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8'))
+        output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
+        print(output)
+        
+        MsgType = output.split(":")[0]
+        id = output.split(":")[1]
+        size = output.split(":")[2]
+        print(MsgType)
+        if MsgType == "Command":
+            print("Size: " + size)
+            print("ID: " + id)
+            total_received = 0
+            full_output = b""
+            while total_received < int(size):
+                data = conn.recv(4096)
+                if not data:
+                    break
+                full_output += data
+                total_received += len(data)
+            output = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey).decode('utf-8')
+            print(output)
+            
+            print("TESTING INVALID COMMAND")
+            conn.send(ConvertToClientReadableMessage(encrypt(b"INVALID<|:|>"+ f"{i}".encode(), symmetricKey)).decode().encode('utf-8'))
+            data = conn.recv(10240)
+            output = data.decode()
+            output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
+            print(output)
+        
+            MsgType = output.split(":")[0]
+            id = output.split(":")[1]
+            size = output.split(":")[2]
+            print(MsgType)
+            if MsgType == "Command":
+                print("Size: " + size)
+                print("ID: " + id)
+                total_received = 0
+                full_output = b""
+                while total_received < int(size):
+                    data = conn.recv(4096)
+                    if not data:
+                        break
+                    full_output += data
+                    total_received += len(data)
+                output = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey).decode('utf-8')
+                print(output)
+            conn.send(ConvertToClientReadableMessage(encrypt(b"VALID<|:|>" + id.encode(), symmetricKey)).decode().encode('utf-8'))
+
 
 def main(oldKey):
     isFinished = False

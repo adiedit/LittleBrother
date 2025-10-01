@@ -35,6 +35,7 @@ namespace SystemLibrary
 
         public static string RunCommandOnCMD(string command)
         {
+            string output = ""; 
             Process process = new Process();
             // Create a new Process object.
             // Set the StartInfo.FileName property to the path of the CMD executable.
@@ -44,11 +45,10 @@ namespace SystemLibrary
             process.StartInfo.UseShellExecute = false;
             //Set output of program to be written to process output stream
             process.StartInfo.RedirectStandardOutput = true;
-
             // Start the process.
             process.Start();
             // Read the output of the process.
-            string output = process.StandardOutput.ReadToEnd();
+            output = process.StandardOutput.ReadToEnd();
             // Wait for the process to finish.
             process.WaitForExit();
             // Display the output of the process.
