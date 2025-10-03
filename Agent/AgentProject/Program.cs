@@ -12,7 +12,6 @@ using System.Text;
 using SystemLibrary;
 internal class Program
 {
-
     private static void Main(string[] args)
     {
 
@@ -34,9 +33,10 @@ internal class Program
         byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
-        List<string> CommandOutput = new List<string>();
+        List<string> CommandOutputs = new List<string>();
         List<byte[]> ProtobufMessages = new List<byte[]>();
-        InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutput);
+        InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs);
+
         net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
 
         string answer = net.ReceiveMessageToString();
@@ -95,14 +95,15 @@ internal class Program
                 }
                 if (CanHandleInterrupts)
                 {
-                    UsingProtobuf.ProgramInfoClass pro = new UsingProtobuf.ProgramInfoClass("Test", "This is a Test", 1);
-                    ProtobufMessages.Add(pro.ToByteArray());
+                    
 
-                    DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutput, ProtobufMessages);
+                    DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
                     Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
+                    Thread Test = new Thread(dataLocker.TestFunc);
                     //Thread TestThread = new Thread(interruptHandle.TestFunc);
                     DataLockerThread.Start();
+                    Test.Start();
                     //Thread.Sleep(200);
                     interruptHandle.CheckForInterrupts();
 

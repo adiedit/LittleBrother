@@ -116,12 +116,7 @@ namespace Network
         }
         public string ReceiveDecryptedMessageToString(int size = 1024)
         {
-            byte[] buffer = new byte[size];
-            int received = sock.Receive(buffer, 0, buffer.Length, 0);
-            Array.Resize(ref buffer, received);
-            string str = Encoding.UTF8.GetString(buffer);
-            str = MF.ConvertToReadableMessage(str);
-            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(str));
+            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(ReceiveMessageToString(size))));
         }
 
         public void SendStringToServer(string message)
