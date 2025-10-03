@@ -23,6 +23,7 @@ from rsa import key
 import sys
 import Serialize_pb2
 import random
+import threading
 
 def encrypt(plaintext, key):
     cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
@@ -68,54 +69,37 @@ def ConvertToClientReadableMessage(msg):
     else:
         return b"|Little->" + msg + b"<-Brother|"
 
-def CommandTheAgent(conn, symmetricKey):
-    data = conn.recv(10240)
+def ReceiveProtoBufMessage(conn, symmetricKey):
+    data = conn.recv(512)
     output = data.decode()
-    output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey)
-    program = Serialize_pb2.ProgramInfo()
-    program.ParseFromString(output)
-    print("Name: " + program.Name)
-    print("FullPath: " + program.FullPath)
-    print(f"LunchTime: {program.LunchTime}")
-    for i in range(5):
+    output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
+    MsgType = output.split(":")[0]
+    Size = output.split(":")[1]
+    if MsgType == "ProtoBuf":
+        print("Size: " + Size)
+        total_received = 0
+        full_output = b""
+        while total_received < int(Size):
+            data = conn.recv(4096)
+            if not data:
+                break
+            full_output += data
+            total_received += len(data)
+    return decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey)
 
-        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER<|:|>" + f"{i}".encode() + b"<|:|>" + input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
-
-        data = conn.recv(10240)
+def ReceiveCommandOutputOrProtoBufMessage(conn, symmetricKey):
+    while True:
+        data = conn.recv(512)
         output = data.decode()
         output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
         print(output)
-        
-        MsgType = output.split(":")[0]
-        id = output.split(":")[1]
-        size = output.split(":")[2]
-        print(MsgType)
-        if MsgType == "Command":
-            print("Size: " + size)
-            print("ID: " + id)
-            total_received = 0
-            full_output = b""
-            while total_received < int(size):
-                data = conn.recv(4096)
-                if not data:
-                    break
-                full_output += data
-                total_received += len(data)
-            output = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey).decode('utf-8')
-            print(output)
             
-            print("TESTING INVALID COMMAND")
-            conn.send(ConvertToClientReadableMessage(encrypt(b"INVALID<|:|>"+ f"{i}".encode(), symmetricKey)).decode().encode('utf-8'))
-            data = conn.recv(10240)
-            output = data.decode()
-            output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
-            print(output)
-        
-            MsgType = output.split(":")[0]
-            id = output.split(":")[1]
-            size = output.split(":")[2]
-            print(MsgType)
+        MsgType = output.split(":")[0]
+        size = output.split(":")[1]
+        print(MsgType)
+        if(int(size) != 0):
             if MsgType == "Command":
+                id = output.split(":")[2]
                 print("Size: " + size)
                 print("ID: " + id)
                 total_received = 0
@@ -128,8 +112,67 @@ def CommandTheAgent(conn, symmetricKey):
                     total_received += len(data)
                 output = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey).decode('utf-8')
                 print(output)
-            conn.send(ConvertToClientReadableMessage(encrypt(b"VALID<|:|>" + id.encode(), symmetricKey)).decode().encode('utf-8'))
 
+                # debug
+                # print("oops the size has changed...")
+                # size = 0
+
+                print(f"Total Received: {len(output)} / Size: {size}")
+                if int(size) != len(output):
+                    for z in range(3):
+                        print("Size mismatch, requesting resend...")
+                        conn.send(ConvertToClientReadableMessage(encrypt(b"INVALID<|:|>"+ f"{id}".encode(), symmetricKey)).decode().encode('utf-8'))
+                        data = conn.recv(10240)
+                        output = data.decode()
+                        output = decrypt(ConvertToReadableMessage(str(output)).encode(), symmetricKey).decode('utf-8')
+                        print(output)
+                        MsgType = output.split(":")[0]
+                        id = output.split(":")[1]
+                        size = output.split(":")[2]
+                        print(MsgType)
+                        if MsgType == "Command":
+                            print("Size: " + size)
+                            print("ID: " + id)
+                            total_received = 0
+                            full_output = b""
+                            while total_received < int(size):
+                                data = conn.recv(4096)
+                                if not data:
+                                        break
+                                full_output += data
+                                total_received += len(data)
+                            output = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey)
+                        print(output.decode('utf-8'))
+                        if(int(size) == len(output)):
+                            conn.send(ConvertToClientReadableMessage(encrypt(b"VALID<|:|>" + id.encode(), symmetricKey)).decode().encode('utf-8'))
+                            break
+                    if int(size) != len(output):
+                        print("report")
+                else:
+                    conn.send(ConvertToClientReadableMessage(encrypt(b"VALID<|:|>" + id.encode(), symmetricKey)).decode().encode('utf-8'))
+            elif MsgType == "ProtoBuf":
+                print("Size: " + size)
+                total_received = 0
+                full_output = b""
+                while total_received < int(size):
+                    data = conn.recv(4096)
+                    if not data:
+                        break
+                    full_output += data
+                    total_received += len(data)
+                outputb = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey)
+                program = Serialize_pb2.ProgramInfo()
+                program.ParseFromString(outputb)
+                print("Name: " + program.Name)
+                print("FullPath: " + program.FullPath)
+                print(f"LunchTime: {program.LunchTime}")   
+
+
+def CommandTheAgent(conn, symmetricKey):
+    t = threading.Thread(target = ReceiveCommandOutputOrProtoBufMessage, args = (conn, symmetricKey))
+    t.start()
+    for i in range(5):
+        conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER<|:|>" + f"{i}".encode() + b"<|:|>" + input(f"Command No{i} : ").encode(), symmetricKey)).decode().encode('utf-8'))
 
 def main(oldKey):
     isFinished = False

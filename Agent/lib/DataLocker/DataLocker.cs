@@ -1,4 +1,6 @@
 ﻿using Network;
+using System.Runtime.CompilerServices;
+using System.Text;
 
 namespace DataLocker
 {
@@ -28,6 +30,30 @@ namespace DataLocker
 
         public void SetProtobufMessages(List<byte[]> ProtobufMessages) { this.ProtobufMessages = ProtobufMessages; }
 
+        public void TestFunc()
+        {
+            int i = 1;
+            while (true)
+            {
+                UsingProtobuf.ProgramInfoClass pro = new UsingProtobuf.ProgramInfoClass("Test", "This is a Test", i);
+                i++;
+                byte[] b = pro.ToByteArray();
+                Console.WriteLine($"Adding Protobuf Message {pro.GetName()} {pro.GetFullPath()} {unchecked((int)pro.GetLunchTime())}");
+                Thread.Sleep(200);
+                if (b != null)
+                    ProtobufMessages.Add(pro.ToByteArray());
+                else
+                {
+                    pro = new UsingProtobuf.ProgramInfoClass("Test", "This is a Test", i);
+                    Console.WriteLine("Byte array is null");
+                    b = pro.ToByteArray();
+                    if (b == null)
+                        Console.WriteLine("Report");
+                    ProtobufMessages.Add(b);
+                }
+            }
+        }
+
         public void LockAndControlData()
         {
             ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 4096);
@@ -36,7 +62,8 @@ namespace DataLocker
                 if (CommandOutputs.Count == 0)
                 {
                     if (ProtobufMessages.Count != 0) {
-                        net.SendEncryptedBytesToServer(ProtobufMessages[0]);
+                        Thread.Sleep(50);
+                        ps.ParseAndSendProtoBufMessage(ProtobufMessages[0]);
                         ProtobufMessages.RemoveAt(0);
                     }
                 }

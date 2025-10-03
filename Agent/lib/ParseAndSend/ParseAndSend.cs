@@ -17,7 +17,7 @@ namespace ParseAndSend
 
         public void ParseAndSendCommandOutput(string Command, int id = -1)
         {
-            net.SendEncryptedStringToServer("Command:"+ id + ":" + Encoding.UTF8.GetByteCount(Command));
+            net.SendEncryptedStringToServer("Command" + ":" + Encoding.UTF8.GetByteCount(Command) + ":" + id);
             SendAllStringLists(ParseStringByByteLimit(Command, limit));  
         }
         
@@ -55,6 +55,31 @@ namespace ParseAndSend
             }
             return res;
         }
+        private static byte[][] ParseBytesByFixedSize(byte[] data, int chunkSize)
+        {
+            int chunkCount = (data.Length + chunkSize - 1) / chunkSize; // ceiling division
+            var result = new byte[chunkCount][];
+
+            int offset = 0;
+            for (int i = 0; i < chunkCount; i++)
+            {
+                int size = Math.Min(chunkSize, data.Length - offset);
+                var chunk = new byte[size];
+                Buffer.BlockCopy(data, offset, chunk, 0, size);
+                result[i] = chunk;
+                offset += size;
+            }
+
+            return result;
+        }
+        private void SendAllByteLists(byte[][] list)
+        {
+            foreach (byte[] bytes in list)
+            {
+                net.SendEncryptedBytesToServer(bytes);
+            }
+        }
+
         private void SendAllStringLists(List<string> list)
         {
             foreach (string str in list)
@@ -63,9 +88,13 @@ namespace ParseAndSend
             }
         }
 
-        public static void ParseAndSendBytes(byte[] bytes)
+        public void ParseAndSendProtoBufMessage(byte[] message)
         {
-
+            if (message != null)
+            {
+                net.SendEncryptedStringToServer("ProtoBuf:" + message.Length);
+                SendAllByteLists(ParseBytesByFixedSize(data: message, chunkSize: limit));
+            }
         }
     }
 }
