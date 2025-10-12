@@ -72,7 +72,7 @@ namespace InterruptAgent
                         CommandOutputs.Add(id + "|<:>|" + output);
                         break;
                     
-                    case "VALID":
+                    case "INTERRUPT_MESSAGE_VALID":
                         Console.WriteLine("VALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);
                         if (InterruptsHistory.ContainsKey(id))
@@ -81,18 +81,18 @@ namespace InterruptAgent
                             net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
                         break;
                     
-                    case "INVALID":
+                    case "INTERRUPT_MESSAGE_INVALID":
                         Console.WriteLine("INVALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);
                         if (InterruptsHistory.ContainsKey(id))
                             CommandOutputs.Add(id + "|<:>|" + (InterruptsHistory[id]));
                         else
-                            net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
+                            net.SendEncryptedStringToServer("COMMAND_ID_DOESNT_EXIST");
                         break;
 
                     default:
                         Console.WriteLine("Unknown Interrupt");
-                        net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
+                        net.SendEncryptedStringToServer("INTERRUPT_DOESNT_EXIST");
                         break;
                 }
             }
