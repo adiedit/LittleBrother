@@ -250,7 +250,7 @@ def main(oldKey):
                             if decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey) == b'INTERRUPT_TEST_FAIL':
                                 print("INTERRUPT_TEST_FAIL")
                             else:
-                                conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
+                                conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_TEST_SERVER_CONFIRM", symmetricKey)).decode().encode('utf-8'))
                                 data = conn.recv(512)
                                 msg = data.decode()
                                 msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
