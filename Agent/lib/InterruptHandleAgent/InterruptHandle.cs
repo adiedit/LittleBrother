@@ -33,9 +33,9 @@ namespace InterruptAgent
 
                 net.SendEncryptedStringToServer(output);
                 net.SendEncryptedStringToServer("INTERRUPT_TEST_WAIT_FOR_CONFIRM");
-                if (net.ReceiveDecryptedMessageToString() == "INTERRUPT_SERVER_CONFIRM")
+                if (net.ReceiveDecryptedMessageToString() == "INTERRUPT_TEST_SERVER_CONFIRM")
                 {
-                    Console.WriteLine("INTERRUPT_SERVER_CONFIRM");
+                    Console.WriteLine("INTERRUPT_TEST_SERVER_CONFIRM");
                     return true;
                 }
                 else
