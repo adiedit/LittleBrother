@@ -1,11 +1,28 @@
 ﻿using Base62;
 using System;
+using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace NodeManager
 {
     public class ReadingRules
     {
+
+        public static void readAndExecuteRules(string ruleString) {
+            string rule = betweenStrings(ruleString, "<rule>", "</rule>");
+            //Console.WriteLine("Received Rules: " + rule);
+            var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
+            foreach (Match iff in ifs) {
+                IfChecking(iff.Groups[1].Value);
+            }
+            var everys = Regex.Matches(rule, @"<every>(.*?)</every>");
+            foreach (Match every in everys) {
+                EveryChecking(every.Groups[1].Value);
+            }
+        }
+
         public static string betweenStrings(string text, string start, string end)
         {
             int p1 = text.IndexOf(start) + start.Length;
@@ -103,49 +120,42 @@ namespace NodeManager
         }
 
         
-        public static void IfChecking(string ifString, bool conditionMet)
+        public static void IfChecking(string ifString)
         {
             
-            string condition = betweenStrings(ifString, "[", "]");
+            string[] conditions = betweenStrings(ifString, "[", "]").Split(" && ");
 
             List<Func<bool>> ConditionsActions = new List<Func<bool>>();
             List<Action> ActionsForActions = new List<Action>();
-
-            Console.WriteLine("condition: " + condition);
-            if (condition.Contains('='))
+            foreach (string condition in conditions)
             {
-                string[] varible = condition.Split(" == ");
-                Console.WriteLine(varible[0]);
-                string[] dataArg = varible[0].Split(".");
-                switch (dataArg[0])
+                Console.WriteLine("condition: " + condition);
+                if (condition.Contains('='))
                 {
-                    case "Clock":
-                        ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
-                        //if (conditionMet)
-                        //{
-                        //    Console.WriteLine("Clock Condition Met");
-                        //}
-                        //else
-                        //{
-                        //    Console.WriteLine("Clock Condition Not Met");
-                        //    return;
-                        //}
-                        break;
-                    default:
+                    string[] varible = condition.Split(" == ");
+                    Console.WriteLine(varible[0]);
+                    string[] dataArg = varible[0].Split(".");
+                    switch (dataArg[0])
+                    {
+                        case "Clock":
+                            ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
+                            break;
+                        default:
 
-                        // if there will be some special cases that will require that if like Browser.CurrentSite 
-                        if (varible[1].Contains('"'))
-                        {
-                            var base62Converter = new Base62Converter();
+                            // if there will be some special cases that will require that if like Browser.CurrentSite 
+                            if (varible[1].Contains('"'))
+                            {
+                                var base62Converter = new Base62Converter();
 
-                            Console.WriteLine(base62Converter.Decode(betweenStrings(condition, '"'.ToString(), '"'.ToString())));
-                        }
-                        else
-                        {
-                            Console.WriteLine(varible[1]);
-                        }
-                        break;
+                                Console.WriteLine(base62Converter.Decode(betweenStrings(condition, '"'.ToString(), '"'.ToString())));
+                            }
+                            else
+                            {
+                                Console.WriteLine(varible[1]);
+                            }
+                            break;
 
+                    }
                 }
             }
             string dos = betweenStrings(ifString, "{", "}");

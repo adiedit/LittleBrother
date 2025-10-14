@@ -105,14 +105,8 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        string rule = ReadingRules.betweenStrings(net.ReceiveDecryptedMessageToString(), "<rule>", "</rule>");
-                        Console.WriteLine("Received Rules: " + rule);
-                        string ifs = ReadingRules.betweenStrings(rule, "<if>", "</if>");
-                        Console.WriteLine("if: " + ifs);
-                        bool conditionMet = true;
-                        ReadingRules.IfChecking(ifs, conditionMet);
-                        string every = ReadingRules.betweenStrings(rule, "<every>", "</every>");
-                        ReadingRules.EveryChecking(every);
+                        string output = net.ReceiveDecryptedMessageToString();
+                        ReadingRules.readAndExecuteRules(output);
 
 
 
