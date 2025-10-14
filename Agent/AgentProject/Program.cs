@@ -1,7 +1,12 @@
-﻿using Crypto;
+﻿using Base62;
+using Crypto;
+using DataLocker;
 using InterruptAgent;
 using Network;
+using NodeManager;
 using System.Buffers.Text;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Data;
 using System.Diagnostics;
 using System.Net.Sockets;
 using System.Reflection;
@@ -95,24 +100,37 @@ internal class Program
                 }
                 if (CanHandleInterrupts)
                 {
-                    
-
-                    DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
-                    Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
-                    Thread Test = new Thread(dataLocker.TestFunc);
-                    //Thread TestThread = new Thread(interruptHandle.TestFunc);
-                    DataLockerThread.Start();
-                    Test.Start();
-                    //Thread.Sleep(200);
-                    interruptHandle.CheckForInterrupts();
+                    net.SendEncryptedStringToServer("rules?");
+                    answer = net.ReceiveDecryptedMessageToString();
+                    if (answer == "yes")
+                    {
+                        string rule = ReadingRules.betweenStrings(net.ReceiveDecryptedMessageToString(), "<rule>", "</rule>");
+                        Console.WriteLine("Received Rules: " + rule);
+                        string ifs = ReadingRules.betweenStrings(rule, "<if>", "</if>");
+                        Console.WriteLine("if: " + ifs);
+                        bool conditionMet = true;
+                        ReadingRules.IfChecking(ifs, conditionMet);
+                        //string every = betweenStrings(rule, "<every>", "</every>");
+                        //EveryChecking(every);
 
+
+
+                        DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
+
+                        Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
+                        //Thread TestThread = new Thread(interruptHandle.TestFunc);
+                        DataLockerThread.Start();
+                        //Thread.Sleep(200);
+                        interruptHandle.CheckForInterrupts();
+
+                    }
                 }
             }
-        }
-        else
-        {
-            Console.WriteLine("Invalid Message!");
+            else
+            {
+                Console.WriteLine("Invalid Message!");
+            }
         }
     }
 }

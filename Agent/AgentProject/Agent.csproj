@@ -8,11 +8,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Base62" Version="1.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+    <ProjectReference Include="..\lib\NodeManager\Project\NodeManager\NodeManager.csproj" />
     <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 

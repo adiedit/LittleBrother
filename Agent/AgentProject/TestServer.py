@@ -24,6 +24,7 @@ import sys
 import Serialize_pb2
 import random
 import threading
+import base62
 
 def encrypt(plaintext, key):
     cipher = Cipher(algorithms.AES(key), modes.ECB(), backend=default_backend())
@@ -256,6 +257,15 @@ def main(oldKey):
                                 msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
                                 if msg1 == b'INTERRUPT_READY_FOR_COMMAND':
                                     print("INTERRUPT_READY_FOR_COMMAND")
+                                    data = conn.recv(512)
+                                    msg = data.decode()
+                                    msg1 = decrypt(ConvertToReadableMessage(str(msg)).encode(), symmetricKey)
+                                    if msg1 == b'rules?':
+                                        print("rules?") # Writing the rules
+                                        conn.send(ConvertToClientReadableMessage(encrypt(b'yes', symmetricKey)).decode().encode('utf-8'))
+                                        link = base62.encodebytes(b'http://example.com/rules.xml')
+                                        # + b'"' + link.encode('utf-8') + b'"'
+                                        conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Clock.Minute == 31' + b']{Test.Print(The best)}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                     CommandTheAgent(conn, symmetricKey)
                                 elif msg1 == oldKey:
                                     print("Old key matched")
