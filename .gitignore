@@ -17,8 +17,8 @@ Agent/lib/Serialize-Protobuf/obj
 Agent/lib/Serialize-Protobuf/bin
 Agent/lib/ParseAndSend/obj
 Agent/lib/ParseAndSend/bin
-Agent/lib/NodeManager/Project/bin
-Agent/lib/NodeManager/Project/obj
+Agent/lib/NodeManager/Project/NodeManager/bin
+Agent/lib/NodeManager/Project/NodeManager/obj
 Agent/AgentProject/Properties
 Agent/Installer/Properties
 Agent/AgentProject/Agent.csproj.user
