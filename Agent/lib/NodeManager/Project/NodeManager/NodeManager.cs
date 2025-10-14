@@ -1,4 +1,6 @@
 ﻿using Base62;
+using System;
+using System.Net;
 
 namespace NodeManager
 {
@@ -31,6 +33,19 @@ namespace NodeManager
                 }
             }
         }
+
+        public static void EveryThread(int seconds, List<Action> actions)
+        {
+            while (true)
+            {
+                Thread.Sleep(seconds * 1000);
+                for (int j = 0; j < actions.Count; j++)
+                {
+                    actions[j]();
+                }
+            }
+        }
+
         // later we are going to make a new classes for those types of functions
         private static bool ClockChecker(string[] argss, string required)
         {
@@ -56,24 +71,38 @@ namespace NodeManager
                     return false;
             }
         }
-        //public static void EveryChecking(string everyString) {
-        //    string everyCondition = betweenStrings(everyString, "[", "]");
-        //    int seconds = 0;
-        //    if (everyCondition.StartsWith("Timer"))
-        //    {
-        //        seconds = int.Parse(betweenStrings(everyCondition, "Timer(", ")"));
-        //        Console.WriteLine("Timer seconds: " + seconds);
-        //    }
-        //    Console.WriteLine("every: " + everyCondition);
-        //    string doEvery = betweenStrings(everyString, "{", "}");
-        //    Console.WriteLine("doEvery: " + doEvery);
-        //    if (doEvery.StartsWith("print"))
-        //    {
-        //        string toPrint = betweenStrings(doEvery, "print(", ")");
-        //        Thread printThread = new Thread(() => RunEverySeconds(seconds, , toPrint));
-        //        printThread.Start();
-        //    }
-        //}
+        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString) {
+            string[] actions = ActionString.Split("; ");
+            foreach (string action in actions)
+            {
+                Console.WriteLine(action);
+                string[] subactions = action.Split(".");
+                string category = subactions[0];
+                switch (category)
+                {
+                    case "Test":
+                        ActionsForActions.Add(new Action(() => Test(subactions.Skip(1).ToArray())));
+                        break;
+                }
+            }
+        }
+
+        public static void EveryChecking(string everyString)
+        {
+            List<Action> ActionsForActions = new List<Action>();
+
+            string everySeconds = betweenStrings(everyString, "[", "]");
+            int seconds = int.Parse(everySeconds);
+            
+            string doEvery = betweenStrings(everyString, "{", "}");
+            ActionsChecking(ActionsForActions, doEvery);
+                
+            Thread Thread = new Thread(() => EveryThread(seconds, ActionsForActions));
+            Thread.Start();
+            
+        }
+
+        
         public static void IfChecking(string ifString, bool conditionMet)
         {
             
@@ -120,38 +149,17 @@ namespace NodeManager
                 }
             }
             string dos = betweenStrings(ifString, "{", "}");
-            string[] actions = dos.Split("; ");
-            foreach (string action in actions)
-            {
-                Console.WriteLine(action);
-                string[] subactions = action.Split(".");
-                string category = subactions[0];
-                switch (category)
-                {
-                    case "Test":
-                        ActionsForActions.Add(new Action(() => Test(subactions.Skip(1).ToArray())));
-                        break;
-                }
-            }
+            ActionsChecking(ActionsForActions, dos);
             Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
             Thread.Start();
 
         }
 
-        public static void RunEverySeconds(int seconds, Action<string> action, string output)
-        {
-            while (true)
-            {
-                action(output);
-                Thread.Sleep(seconds * 1000);
-            }
-        }
         public static void Test(string[] argss)
         {
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
-            Console.WriteLine(FuncName);
             switch (FuncName)
             {
                 case "Print":

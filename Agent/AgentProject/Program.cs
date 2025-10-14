@@ -111,8 +111,8 @@ internal class Program
                         Console.WriteLine("if: " + ifs);
                         bool conditionMet = true;
                         ReadingRules.IfChecking(ifs, conditionMet);
-                        //string every = betweenStrings(rule, "<every>", "</every>");
-                        //EveryChecking(every);
+                        string every = ReadingRules.betweenStrings(rule, "<every>", "</every>");
+                        ReadingRules.EveryChecking(every);
 
 
 
