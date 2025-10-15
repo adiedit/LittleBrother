@@ -1,9 +1,11 @@
 ﻿using Base62;
 using System;
+using System.Data;
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using static System.Net.Mime.MediaTypeNames;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace NodeManager
 {
@@ -12,12 +14,12 @@ namespace NodeManager
 
         public static void readAndExecuteRules(string ruleString) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
-            //Console.WriteLine("Received Rules: " + rule);
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
             foreach (Match iff in ifs) {
                 IfChecking(iff.Groups[1].Value);
             }
-            var everys = Regex.Matches(rule, @"<every>(.*?)</every>");
+            string temp = Regex.Replace(rule, @"<if>.*?</if>", "", RegexOptions.Singleline);
+            var everys = Regex.Matches(temp, @"<every>(.*?)</every>");
             foreach (Match every in everys) {
                 EveryChecking(every.Groups[1].Value);
             }
@@ -33,6 +35,7 @@ namespace NodeManager
         }
         public static void ifThread(List<Func<bool>> conditions, List<Action> actions)
         {
+            bool ThreadIsRunning = false;
             while (true)
             {
                 bool boolean = true;
@@ -41,16 +44,30 @@ namespace NodeManager
                 {
                     boolean = boolean && conditions[i]();
                 }
-                if (boolean)
+                if (!ThreadIsRunning)
                 {
+                    Thread Threadd = new Thread(() => ifActionThread(actions, boolean));
+                    Threadd.Start();
+                    ThreadIsRunning = true;
+                }
+                if(!boolean)
+                    ThreadIsRunning = false;
+            }
+        }
+        private static void ifActionThread(List<Action> actions, bool boolean) {
+            bool isRunned = false;
+            while (boolean)
+            {
+                if (!isRunned) {
                     for (int j = 0; j < actions.Count; j++)
                     {
                         actions[j]();
                     }
+                    isRunned = true;
                 }
             }
         }
-
+         
         public static void EveryThread(int seconds, List<Action> actions)
         {
             while (true)
@@ -88,7 +105,7 @@ namespace NodeManager
                     return false;
             }
         }
-        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString) {
+        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString) { 
             string[] actions = ActionString.Split("; ");
             foreach (string action in actions)
             {
@@ -158,11 +175,26 @@ namespace NodeManager
                     }
                 }
             }
-            string dos = betweenStrings(ifString, "{", "}");
-            ActionsChecking(ActionsForActions, dos);
-            Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
-            Thread.Start();
-
+            if (ifString.Contains("<every>"))
+            {
+                var everys = Regex.Matches(ifString, @"<every>(.*?)</every>");
+                foreach (Match every in everys)
+                {
+                    ActionsForActions.Add(() => EveryChecking(every.Groups[1].Value));
+                }
+                string temp = Regex.Replace(ifString, @"<every>.*?</every>", "", RegexOptions.Singleline);
+                string dos1 = betweenStrings(ifString, "{", "}");
+                ActionsChecking(ActionsForActions, dos1);
+                Thread Thread1 = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
+                Thread1.Start();
+            }
+            else
+            {
+                string dos = betweenStrings(ifString, "{", "}");
+                ActionsChecking(ActionsForActions, dos);
+                Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
+                Thread.Start();
+            }
         }
 
         public static void Test(string[] argss)
