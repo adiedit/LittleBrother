@@ -11,7 +11,7 @@ namespace NodeManager
 {
     public class ReadingRules
     {
-
+        private static List<List<byte[]>> ListOfListMessages = new List<List<byte[]>>();
         public static void readAndExecuteRules(string ruleString) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
@@ -105,7 +105,7 @@ namespace NodeManager
                     return false;
             }
         }
-        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString) { 
+        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString, string Condition) { 
             string[] actions = ActionString.Split("; ");
             foreach (string action in actions)
             {
@@ -115,13 +115,13 @@ namespace NodeManager
                 switch (category)
                 {
                     case "Test":
-                        ActionsForActions.Add(new Action(() => Test(subactions.Skip(1).ToArray())));
+                        ActionsForActions.Add(new Action(() => Test(subactions.Skip(1).ToArray(), Condition)));
                         break;
                 }
             }
         }
 
-        public static void EveryChecking(string everyString)
+        public static void EveryChecking(string everyString, string AdditionalCondition = "")
         {
             List<Action> ActionsForActions = new List<Action>();
 
@@ -129,7 +129,7 @@ namespace NodeManager
             int seconds = int.Parse(everySeconds);
             
             string doEvery = betweenStrings(everyString, "{", "}");
-            ActionsChecking(ActionsForActions, doEvery);
+            ActionsChecking(ActionsForActions, doEvery, $"{AdditionalCondition} every[{everySeconds}]");
                 
             Thread Thread = new Thread(() => EveryThread(seconds, ActionsForActions));
             Thread.Start();
@@ -139,8 +139,8 @@ namespace NodeManager
         
         public static void IfChecking(string ifString)
         {
-            
-            string[] conditions = betweenStrings(ifString, "[", "]").Split(" && ");
+            string ConditionsString = betweenStrings(ifString, "[", "]");
+            string[] conditions = ConditionsString.Split(" && ");
 
             List<Func<bool>> ConditionsActions = new List<Func<bool>>();
             List<Action> ActionsForActions = new List<Action>();
@@ -180,31 +180,34 @@ namespace NodeManager
                 var everys = Regex.Matches(ifString, @"<every>(.*?)</every>");
                 foreach (Match every in everys)
                 {
-                    ActionsForActions.Add(() => EveryChecking(every.Groups[1].Value));
+                    ActionsForActions.Add(() => EveryChecking(every.Groups[1].Value, ConditionsString));
                 }
                 string temp = Regex.Replace(ifString, @"<every>.*?</every>", "", RegexOptions.Singleline);
                 string dos1 = betweenStrings(ifString, "{", "}");
-                ActionsChecking(ActionsForActions, dos1);
+                ActionsChecking(ActionsForActions, dos1, ConditionsString);
                 Thread Thread1 = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
                 Thread1.Start();
             }
             else
             {
                 string dos = betweenStrings(ifString, "{", "}");
-                ActionsChecking(ActionsForActions, dos);
+                ActionsChecking(ActionsForActions, dos, ConditionsString);
                 Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
                 Thread.Start();
             }
         }
 
-        public static void Test(string[] argss)
+        public static void Test(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
+            string FullActionName = "Test.";
             switch (FuncName)
             {
                 case "Print":
+                    FullActionName += "Print";
+                    Console.WriteLine($"RuleIndicator: {Condition}:{FullActionName}");
                     Console.WriteLine(FuncArg);
                     break;
             }
