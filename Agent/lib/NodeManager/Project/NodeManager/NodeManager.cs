@@ -3,7 +3,10 @@ using System;
 using System.Data;
 using System.Globalization;
 using System.Net;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Text.RegularExpressions;
+using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -12,7 +15,7 @@ namespace NodeManager
     public class ReadingRules
     {
         private static List<List<byte[]>> ListOfListMessages = new List<List<byte[]>>();
-        public static void readAndExecuteRules(string ruleString) {
+        public static void readAndExecuteRules(string ruleString, List<byte[]> ProtobufMessages) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
             foreach (Match iff in ifs) {
@@ -22,6 +25,23 @@ namespace NodeManager
             var everys = Regex.Matches(temp, @"<every>(.*?)</every>");
             foreach (Match every in everys) {
                 EveryChecking(every.Groups[1].Value);
+            }
+            Thread MessageSender = new Thread(() => MessageSenderThread(ProtobufMessages));
+            MessageSender.Start();
+        }
+
+        public static void MessageSenderThread(List<byte[]> ProtobufMessages) {
+            while (true)
+            {
+                for (int i = 0; i < ListOfListMessages.Count; i++)
+                {
+                    if (ListOfListMessages[i].Count > 0)
+                    {
+                        ProtobufMessages.Add(ListOfListMessages[i][0]);
+                        ListOfListMessages[i].RemoveAt(0);
+                    }
+                }
+                Thread.Sleep(200);
             }
         }
 
@@ -33,7 +53,7 @@ namespace NodeManager
             if (end == "") return (text.Substring(p1));
             else return text.Substring(p1, p2 - p1);
         }
-        public static void ifThread(List<Func<bool>> conditions, List<Action> actions)
+        public static void ifThread(List<Func<bool>> conditions, List<Func<byte[]>> actions)
         {
             bool ThreadIsRunning = false;
             while (true)
@@ -54,28 +74,34 @@ namespace NodeManager
                     ThreadIsRunning = false;
             }
         }
-        private static void ifActionThread(List<Action> actions, bool boolean) {
+        private static void ifActionThread(List<Func<byte[]>> actions, bool boolean) {
+            List<byte[]> MessageList = new List<byte[]>();
             bool isRunned = false;
+            ListOfListMessages.Add(MessageList);
             while (boolean)
             {
                 if (!isRunned) {
                     for (int j = 0; j < actions.Count; j++)
                     {
-                        actions[j]();
+                        byte[] temp = actions[j]();
+                        if(temp != null)
+                            MessageList.Add(actions[j]());
                     }
                     isRunned = true;
                 }
             }
         }
-         
-        public static void EveryThread(int seconds, List<Action> actions)
+
+        public static void EveryThread(int seconds, List<Func<byte[]>> actions)
         {
+            List<byte[]> MessageList = new List<byte[]>();
+            ListOfListMessages.Add(MessageList);
             while (true)
             {
                 Thread.Sleep(seconds * 1000);
                 for (int j = 0; j < actions.Count; j++)
                 {
-                    actions[j]();
+                    MessageList.Add(actions[j]());
                 }
             }
         }
@@ -105,7 +131,7 @@ namespace NodeManager
                     return false;
             }
         }
-        private static void ActionsChecking(List<Action> ActionsForActions, string ActionString, string Condition) { 
+        private static void ActionsChecking(List<Func<byte[]>> ActionsForActions, string ActionString, string Condition) { 
             string[] actions = ActionString.Split("; ");
             foreach (string action in actions)
             {
@@ -115,15 +141,15 @@ namespace NodeManager
                 switch (category)
                 {
                     case "Test":
-                        ActionsForActions.Add(new Action(() => Test(subactions.Skip(1).ToArray(), Condition)));
+                        ActionsForActions.Add(new Func<byte[]>(() => Test(subactions.Skip(1).ToArray(), Condition)));
                         break;
                 }
             }
         }
 
-        public static void EveryChecking(string everyString, string AdditionalCondition = "")
+        public static byte[] EveryChecking(string everyString, string AdditionalCondition = "")
         {
-            List<Action> ActionsForActions = new List<Action>();
+            List<Func<byte[]>> ActionsForActions = new List<Func<byte[]>>();
 
             string everySeconds = betweenStrings(everyString, "[", "]");
             int seconds = int.Parse(everySeconds);
@@ -131,9 +157,9 @@ namespace NodeManager
             string doEvery = betweenStrings(everyString, "{", "}");
             ActionsChecking(ActionsForActions, doEvery, $"{AdditionalCondition} every[{everySeconds}]");
                 
-            Thread Thread = new Thread(() => EveryThread(seconds, ActionsForActions));
+            Thread Thread = new Thread(() => EveryThread(seconds, ActionsForActions ));
             Thread.Start();
-            
+            return null;
         }
 
         
@@ -143,7 +169,7 @@ namespace NodeManager
             string[] conditions = ConditionsString.Split(" && ");
 
             List<Func<bool>> ConditionsActions = new List<Func<bool>>();
-            List<Action> ActionsForActions = new List<Action>();
+            List<Func<byte[]>> ActionsForActions = new List<Func<byte[]>>();
             foreach (string condition in conditions)
             {
                 Console.WriteLine("condition: " + condition);
@@ -180,7 +206,7 @@ namespace NodeManager
                 var everys = Regex.Matches(ifString, @"<every>(.*?)</every>");
                 foreach (Match every in everys)
                 {
-                    ActionsForActions.Add(() => EveryChecking(every.Groups[1].Value, ConditionsString));
+                    ActionsForActions.Add(new Func<byte[]>(() => EveryChecking(every.Groups[1].Value, ConditionsString)));
                 }
                 string temp = Regex.Replace(ifString, @"<every>.*?</every>", "", RegexOptions.Singleline);
                 string dos1 = betweenStrings(ifString, "{", "}");
@@ -197,7 +223,7 @@ namespace NodeManager
             }
         }
 
-        public static void Test(string[] argss, string Condition)
+        public static byte[] Test(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
@@ -207,9 +233,13 @@ namespace NodeManager
             {
                 case "Print":
                     FullActionName += "Print";
+                    SimpleStringOutputt simpleStringOutputt = new SimpleStringOutputt(new RuleIndicatorr(Condition, FullActionName), FuncArg);
                     Console.WriteLine($"RuleIndicator: {Condition}:{FullActionName}");
                     Console.WriteLine(FuncArg);
-                    break;
+                    return simpleStringOutputt.ToByteArray();
+                //break;
+                default:
+                    return null;
             }
         }
     }

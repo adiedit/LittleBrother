@@ -10,4 +10,8 @@
     <PackageReference Include="Base62" Version="1.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+  </ItemGroup>
+
 </Project>

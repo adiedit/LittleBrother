@@ -106,7 +106,7 @@ internal class Program
                     if (answer == "yes")
                     {
                         string output = net.ReceiveDecryptedMessageToString();
-                        ReadingRules.readAndExecuteRules(output);
+                        ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
 
 

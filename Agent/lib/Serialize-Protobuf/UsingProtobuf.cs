@@ -2,56 +2,55 @@
 
 namespace UsingProtobuf
 {
-    public class ProgramInfoClass
-    {
-        private ProgramInfo program;
-        public ProgramInfoClass()
-        { 
-            program = new ProgramInfo();
-        }
+    public class RuleIndicatorr { 
 
-        public ProgramInfoClass(ProgramInfo program)
-        {
-            this.program = program;
+        private RuleIndicator ruleIndicator;
+        public RuleIndicatorr(string Condition, string Action) { 
+            ruleIndicator = new RuleIndicator {Condition = Condition, Action = Action};
         }
+        public string GetCondition() {
+            return ruleIndicator.Condition;
+        }
+        public void SetCondition(string condition) {
+            ruleIndicator.Condition = condition;
+        }
+        public string GetAction() {
+            return ruleIndicator.Action;
+        }
+        public void SetAction(string action) {
+            ruleIndicator.Action = action;
+        }
+        public byte[] ToByteArray() {
+            return ruleIndicator.ToByteArray();
+        }
+        public RuleIndicator GetRuleIndicator() { return ruleIndicator; }
 
-        public ProgramInfoClass(string name,string fullPath,int lunchTime)
-        {
-            program = new ProgramInfo() { Name = name, FullPath = fullPath, LunchTime = lunchTime};
+        public void FromByteArray(byte[] data) {
+            ruleIndicator = RuleIndicator.Parser.ParseFrom(data);
         }
+    }
+    public class SimpleStringOutputt {
 
-        public string GetName()
-        {
-            return program.Name;
+        private SimpleStringOutput simpleStringOutput;
+        public SimpleStringOutputt(RuleIndicatorr ruleIndicatorr, string Output) {
+            simpleStringOutput = new SimpleStringOutput {RuleIndicator = ruleIndicatorr.GetRuleIndicator() , Output = Output };
         }
-        public string GetFullPath()
+        public SimpleStringOutputt(RuleIndicator ruleIndicator, string Output)
         {
-            return program.FullPath;
+            simpleStringOutput = new SimpleStringOutput { RuleIndicator = ruleIndicator, Output = Output };
         }
-        public long GetLunchTime()
-        {
-            return program.LunchTime;
+        public string GetOutput() {
+            return simpleStringOutput.Output;
         }
-
-        public void SetName(string name)
-        {
-            program.Name = name;
+        public void SetOutput(string output) {
+            simpleStringOutput.Output = output;
         }
-        public void SetFullPath(string fullPath)
-        {
-            program.FullPath = fullPath;
+        public byte[] ToByteArray() {
+            return simpleStringOutput.ToByteArray();
         }
-        public void SetLunchTime(int lunchTime)
-        {
-            program.LunchTime = lunchTime;
-        }
-        public byte[] ToByteArray()
-        {
-            return program.ToByteArray();
-        }
-        public override string ToString()
-        {
-            return program.ToString();
+        public SimpleStringOutput GetSimpleStringOutput() { return simpleStringOutput; }
+        public void FromByteArray(byte[] data) {
+            simpleStringOutput = SimpleStringOutput.Parser.ParseFrom(data);
         }
     }
 }

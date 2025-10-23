@@ -1,7 +1,13 @@
 syntax = "proto3";
 
-message ProgramInfo {
-    string Name = 1;
-    string FullPath = 2;
-    int64 LunchTime = 3;
+message RuleIndicator {
+    // For Indentifying where the message comes from
+    string Condition = 1;
+    string Action = 2;
+}
+
+message SimpleStringOutput {
+    // For Simple Output like keylogs and so on
+    RuleIndicator RuleIndicator = 1;
+    string Output = 3;
 }

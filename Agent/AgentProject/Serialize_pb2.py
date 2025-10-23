@@ -24,13 +24,15 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fSerialize.proto\"@\n\x0bProgramInfo\x12\x0c\n\x04Name\x18\x01 \x01(\t\x12\x10\n\x08\x46ullPath\x18\x02 \x01(\t\x12\x11\n\tLunchTime\x18\x03 \x01(\x03\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fSerialize.proto\"2\n\rRuleIndicator\x12\x11\n\tCondition\x18\x01 \x01(\t\x12\x0e\n\x06\x41\x63tion\x18\x02 \x01(\t\"K\n\x12SimpleStringOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x0e\n\x06Output\x18\x03 \x01(\tb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'Serialize_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_PROGRAMINFO']._serialized_start=19
-  _globals['_PROGRAMINFO']._serialized_end=83
+  _globals['_RULEINDICATOR']._serialized_start=19
+  _globals['_RULEINDICATOR']._serialized_end=69
+  _globals['_SIMPLESTRINGOUTPUT']._serialized_start=71
+  _globals['_SIMPLESTRINGOUTPUT']._serialized_end=146
 # @@protoc_insertion_point(module_scope)

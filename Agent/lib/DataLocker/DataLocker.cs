@@ -62,6 +62,7 @@ namespace DataLocker
                 if (CommandOutputs.Count == 0)
                 {
                     if (ProtobufMessages.Count != 0) {
+                        Console.WriteLine($"Sending Protobuf Message {ProtobufMessages.Count}");
                         Thread.Sleep(50);
                         ps.ParseAndSendProtoBufMessage(ProtobufMessages[0]);
                         ProtobufMessages.RemoveAt(0);

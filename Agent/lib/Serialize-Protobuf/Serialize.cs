@@ -22,13 +22,15 @@ public static partial class SerializeReflection {
   static SerializeReflection() {
     byte[] descriptorData = global::System.Convert.FromBase64String(
         string.Concat(
-          "Cg9TZXJpYWxpemUucHJvdG8aH2dvb2dsZS9wcm90b2J1Zi90aW1lc3RhbXAu",
-          "cHJvdG8iQAoLUHJvZ3JhbUluZm8SDAoETmFtZRgBIAEoCRIQCghGdWxsUGF0",
-          "aBgCIAEoCRIRCglMdW5jaFRpbWUYAyABKANiBnByb3RvMw=="));
+          "Cg9TZXJpYWxpemUucHJvdG8iMgoNUnVsZUluZGljYXRvchIRCglDb25kaXRp",
+          "b24YASABKAkSDgoGQWN0aW9uGAIgASgJIksKElNpbXBsZVN0cmluZ091dHB1",
+          "dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4uUnVsZUluZGljYXRvchIOCgZP",
+          "dXRwdXQYAyABKAliBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
-        new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
+        new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-          new pbr::GeneratedClrTypeInfo(typeof(global::ProgramInfo), global::ProgramInfo.Parser, new[]{ "Name", "FullPath", "LunchTime" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::RuleIndicator), global::RuleIndicator.Parser, new[]{ "Condition", "Action" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::SimpleStringOutput), global::SimpleStringOutput.Parser, new[]{ "RuleIndicator", "Output" }, null, null, null, null)
         }));
   }
   #endregion
@@ -36,16 +38,16 @@ public static partial class SerializeReflection {
 }
 #region Messages
 [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
-public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
+public sealed partial class RuleIndicator : pb::IMessage<RuleIndicator>
 #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     , pb::IBufferMessage
 #endif
 {
-  private static readonly pb::MessageParser<ProgramInfo> _parser = new pb::MessageParser<ProgramInfo>(() => new ProgramInfo());
+  private static readonly pb::MessageParser<RuleIndicator> _parser = new pb::MessageParser<RuleIndicator>(() => new RuleIndicator());
   private pb::UnknownFieldSet _unknownFields;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public static pb::MessageParser<ProgramInfo> Parser { get { return _parser; } }
+  public static pb::MessageParser<RuleIndicator> Parser { get { return _parser; } }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -61,7 +63,7 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public ProgramInfo() {
+  public RuleIndicator() {
     OnConstruction();
   }
 
@@ -69,76 +71,62 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public ProgramInfo(ProgramInfo other) : this() {
-    name_ = other.name_;
-    fullPath_ = other.fullPath_;
-    lunchTime_ = other.lunchTime_;
+  public RuleIndicator(RuleIndicator other) : this() {
+    condition_ = other.condition_;
+    action_ = other.action_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public ProgramInfo Clone() {
-    return new ProgramInfo(this);
+  public RuleIndicator Clone() {
+    return new RuleIndicator(this);
   }
 
-  /// <summary>Field number for the "Name" field.</summary>
-  public const int NameFieldNumber = 1;
-  private string name_ = "";
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public string Name {
-    get { return name_; }
-    set {
-      name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-    }
-  }
-
-  /// <summary>Field number for the "FullPath" field.</summary>
-  public const int FullPathFieldNumber = 2;
-  private string fullPath_ = "";
-  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
-  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public string FullPath {
-    get { return fullPath_; }
-    set {
-      fullPath_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
-    }
-  }
-
-  /// <summary>Field number for the "LunchTime" field.</summary>
-  public const int LunchTimeFieldNumber = 3;
-  private long lunchTime_;
+  /// <summary>Field number for the "Condition" field.</summary>
+  public const int ConditionFieldNumber = 1;
+  private string condition_ = "";
   /// <summary>
-  ///int32 WorkingTime = 4;
+  /// For Indentifying where the message comes from
   /// </summary>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public long LunchTime {
-    get { return lunchTime_; }
+  public string Condition {
+    get { return condition_; }
     set {
-      lunchTime_ = value;
+      condition_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "Action" field.</summary>
+  public const int ActionFieldNumber = 2;
+  private string action_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Action {
+    get { return action_; }
+    set {
+      action_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
-    return Equals(other as ProgramInfo);
+    return Equals(other as RuleIndicator);
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool Equals(ProgramInfo other) {
+  public bool Equals(RuleIndicator other) {
     if (ReferenceEquals(other, null)) {
       return false;
     }
     if (ReferenceEquals(other, this)) {
       return true;
     }
-    if (Name != other.Name) return false;
-    if (FullPath != other.FullPath) return false;
-    if (LunchTime != other.LunchTime) return false;
+    if (Condition != other.Condition) return false;
+    if (Action != other.Action) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -146,9 +134,8 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (Name.Length != 0) hash ^= Name.GetHashCode();
-    if (FullPath.Length != 0) hash ^= FullPath.GetHashCode();
-    if (LunchTime != 0L) hash ^= LunchTime.GetHashCode();
+    if (Condition.Length != 0) hash ^= Condition.GetHashCode();
+    if (Action.Length != 0) hash ^= Action.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -167,17 +154,13 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Name.Length != 0) {
+    if (Condition.Length != 0) {
       output.WriteRawTag(10);
-      output.WriteString(Name);
+      output.WriteString(Condition);
     }
-    if (FullPath.Length != 0) {
+    if (Action.Length != 0) {
       output.WriteRawTag(18);
-      output.WriteString(FullPath);
-    }
-    if (LunchTime != 0L) {
-      output.WriteRawTag(24);
-      output.WriteInt64(LunchTime);
+      output.WriteString(Action);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -189,17 +172,13 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Name.Length != 0) {
+    if (Condition.Length != 0) {
       output.WriteRawTag(10);
-      output.WriteString(Name);
+      output.WriteString(Condition);
     }
-    if (FullPath.Length != 0) {
+    if (Action.Length != 0) {
       output.WriteRawTag(18);
-      output.WriteString(FullPath);
-    }
-    if (LunchTime != 0L) {
-      output.WriteRawTag(24);
-      output.WriteInt64(LunchTime);
+      output.WriteString(Action);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -211,14 +190,11 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (Name.Length != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+    if (Condition.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
     }
-    if (FullPath.Length != 0) {
-      size += 1 + pb::CodedOutputStream.ComputeStringSize(FullPath);
-    }
-    if (LunchTime != 0L) {
-      size += 1 + pb::CodedOutputStream.ComputeInt64Size(LunchTime);
+    if (Action.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Action);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -228,18 +204,15 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public void MergeFrom(ProgramInfo other) {
+  public void MergeFrom(RuleIndicator other) {
     if (other == null) {
       return;
     }
-    if (other.Name.Length != 0) {
-      Name = other.Name;
+    if (other.Condition.Length != 0) {
+      Condition = other.Condition;
     }
-    if (other.FullPath.Length != 0) {
-      FullPath = other.FullPath;
-    }
-    if (other.LunchTime != 0L) {
-      LunchTime = other.LunchTime;
+    if (other.Action.Length != 0) {
+      Action = other.Action;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -261,15 +234,11 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 10: {
-          Name = input.ReadString();
+          Condition = input.ReadString();
           break;
         }
         case 18: {
-          FullPath = input.ReadString();
-          break;
-        }
-        case 24: {
-          LunchTime = input.ReadInt64();
+          Action = input.ReadString();
           break;
         }
       }
@@ -292,15 +261,258 @@ public sealed partial class ProgramInfo : pb::IMessage<ProgramInfo>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 10: {
-          Name = input.ReadString();
+          Condition = input.ReadString();
           break;
         }
         case 18: {
-          FullPath = input.ReadString();
+          Action = input.ReadString();
           break;
         }
-        case 24: {
-          LunchTime = input.ReadInt64();
+      }
+    }
+  }
+  #endif
+
+}
+
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<SimpleStringOutput> _parser = new pb::MessageParser<SimpleStringOutput>(() => new SimpleStringOutput());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<SimpleStringOutput> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::SerializeReflection.Descriptor.MessageTypes[1]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public SimpleStringOutput() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public SimpleStringOutput(SimpleStringOutput other) : this() {
+    ruleIndicator_ = other.ruleIndicator_ != null ? other.ruleIndicator_.Clone() : null;
+    output_ = other.output_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public SimpleStringOutput Clone() {
+    return new SimpleStringOutput(this);
+  }
+
+  /// <summary>Field number for the "RuleIndicator" field.</summary>
+  public const int RuleIndicatorFieldNumber = 1;
+  private global::RuleIndicator ruleIndicator_;
+  /// <summary>
+  /// For Simple Output like keylogs and so on
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::RuleIndicator RuleIndicator {
+    get { return ruleIndicator_; }
+    set {
+      ruleIndicator_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "Output" field.</summary>
+  public const int OutputFieldNumber = 3;
+  private string output_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Output {
+    get { return output_; }
+    set {
+      output_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as SimpleStringOutput);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(SimpleStringOutput other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (!object.Equals(RuleIndicator, other.RuleIndicator)) return false;
+    if (Output != other.Output) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (ruleIndicator_ != null) hash ^= RuleIndicator.GetHashCode();
+    if (Output.Length != 0) hash ^= Output.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (Output.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(Output);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (Output.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(Output);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (ruleIndicator_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(RuleIndicator);
+    }
+    if (Output.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Output);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(SimpleStringOutput other) {
+    if (other == null) {
+      return;
+    }
+    if (other.ruleIndicator_ != null) {
+      if (ruleIndicator_ == null) {
+        RuleIndicator = new global::RuleIndicator();
+      }
+      RuleIndicator.MergeFrom(other.RuleIndicator);
+    }
+    if (other.Output.Length != 0) {
+      Output = other.Output;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 26: {
+          Output = input.ReadString();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 26: {
+          Output = input.ReadString();
           break;
         }
       }

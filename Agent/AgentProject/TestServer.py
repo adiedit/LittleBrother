@@ -162,11 +162,11 @@ def ReceiveCommandOutputOrProtoBufMessage(conn, symmetricKey):
                     full_output += data
                     total_received += len(data)
                 outputb = decrypt(ConvertToReadableMessage(full_output.decode()).encode(), symmetricKey)
-                program = Serialize_pb2.ProgramInfo()
-                program.ParseFromString(outputb)
-                print("Name: " + program.Name)
-                print("FullPath: " + program.FullPath)
-                print(f"LunchTime: {program.LunchTime}")   
+                outputt = Serialize_pb2.SimpleStringOutput()
+                outputt.ParseFromString(outputb)
+                print("Condition: " + outputt.RuleIndicator.Condition)
+                print("Action: " + outputt.RuleIndicator.Action)
+                print(f"Output: {outputt.Output}")
 
 
 def CommandTheAgent(conn, symmetricKey):
@@ -265,7 +265,7 @@ def main(oldKey):
                                         conn.send(ConvertToClientReadableMessage(encrypt(b'yes', symmetricKey)).decode().encode('utf-8'))
                                         link = base62.encodebytes(b'http://example.com/rules.xml')
                                         # + b'"' + link.encode('utf-8') + b'"'
-                                        conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Clock.Minute == 20 && Clock.Hour == 15]{Test.Print(The best); <every>[5]{Test.Print(The best2)}</every>}</if></rule>', symmetricKey)).decode().encode('utf-8'))
+                                        conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Clock.Minute == 54 && Clock.Hour == 14]{Test.Print(The best); <every>[5]{Test.Print(The best2)}</every>}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                     CommandTheAgent(conn, symmetricKey)
                                 elif msg1 == oldKey:
                                     print("Old key matched")
