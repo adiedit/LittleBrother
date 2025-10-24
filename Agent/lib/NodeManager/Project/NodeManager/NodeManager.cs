@@ -53,6 +53,20 @@ namespace NodeManager
             if (end == "") return (text.Substring(p1));
             else return text.Substring(p1, p2 - p1);
         }
+        public static string GetSensitiveString(string str) {
+            if (str.Contains('"'))
+            {
+                var base62Converter = new Base62Converter();
+
+                return base62Converter.Decode(betweenStrings(str, '"'.ToString(), '"'.ToString()));
+            }
+            else
+            {
+                return "ERROR_DOESNT_CONTAIN_QUOTES"; 
+            }
+        }
+
+
         public static void ifThread(List<Func<bool>> conditions, List<Func<byte[]>> actions)
         {
             bool ThreadIsRunning = false;
