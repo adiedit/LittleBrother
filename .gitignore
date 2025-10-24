@@ -19,6 +19,8 @@ Agent/lib/ParseAndSend/obj
 Agent/lib/ParseAndSend/bin
 Agent/lib/NodeManager/Project/NodeManager/bin
 Agent/lib/NodeManager/Project/NodeManager/obj
+Agent/lib/NodeManager/lib/Browser/obj
+Agent/lib/NodeManager/lib/Browser/bin
 Agent/AgentProject/Properties
 Agent/Installer/Properties
 Agent/AgentProject/Agent.csproj.user
