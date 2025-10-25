@@ -100,15 +100,15 @@ internal class Program
                 }
                 if (CanHandleInterrupts)
                 {
+                    
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
                     net.SendEncryptedStringToServer("rules?");
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
+                        
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
-
-
 
                         DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
 
