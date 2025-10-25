@@ -106,7 +106,8 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        
+                        Browser.BrowserManager bm = new Browser.BrowserManager();
+
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 

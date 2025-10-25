@@ -38,6 +38,20 @@ namespace Browser
                 }
 
             }
+
+            //check current user as well
+            browserKeys = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Clients\StartMenuInternet");
+            browserNames = browserKeys.GetSubKeyNames();
+            for (int i = 0; i < browserNames.Length; i++)
+            {
+                if (browserNames[i].Contains("Opera"))
+                {
+                    Browsers[Browsers.Length - 1] = "Opera";
+                    Array.Resize<string>(ref Browsers, Browsers.Length + 1);
+                }
+
+            }
+
             Array.Resize<string>(ref Browsers, Browsers.Length - 1);
             return Browsers;
         }
