@@ -8,14 +8,100 @@ namespace Browser
     public class BrowserManager
     {
         private string[] InstalledBrowsers;
-        private List<byte[]> MessageList;
-        public BrowserManager(List<byte[]> messageList)
+        private List<ProtobufMessage> MessageList;
+        public BrowserManager(List<ProtobufMessage> messageList)
         {
             InstalledBrowsers = GetAllBrowsers();
-            MessageList = messageList;
+            this.MessageList = messageList;
         }
 
-        
+        public void BrowserHistoryDump(string Condition)
+        {
+            string localPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            localPath = localPath.Remove(localPath.Length - 7) + @"Local\";
+            string RoamingPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+            Console.WriteLine("Starting Browser History Dump");
+            for (int i = 0; i < InstalledBrowsers.Length; i++)
+            {
+                HistoryDumpOutputt MSG = new HistoryDumpOutputt(Condition, "Browser.HistoryDump", "", "", new byte[0]);
+                switch (InstalledBrowsers[i])
+                {
+                    case "Google Chrome":
+                        string HistoryLocation = localPath + @"Google\Chrome\User Data";
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("Default");
+                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
+                        Console.WriteLine(MSG.ToByteArray().Length);
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        break;
+                    case "Brave":
+                        HistoryLocation = localPath + @"\Google\User Data";
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("Default");
+                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
+                        Console.WriteLine(MSG.ToByteArray().Length);
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        //MessageList.Add(ChromeManager.GetTheChromiumTypeHistoryFile(Environment.SpecialFolder.ApplicationData.ToString() + @"\Local\"));
+                        break;
+                    case "Firefox":
+                        HistoryLocation = RoamingPath + @"\Mozilla\Firefox";
+                        Console.WriteLine(HistoryLocation);
+                        
+                        List<byte[]> FirefoxHistoryFiles = FirefoxManager.GetTheHistoryFiles(HistoryLocation);
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("FirefoxUser");
+
+                        foreach (byte[] file in FirefoxHistoryFiles)
+                        {
+                            MSG.SetHistoryFile(file);
+                            MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        }
+                        break;
+                    case "Tor":
+                        RegistryKey TorKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Tor Project\Firefox\DllPrefetchExperiment");
+                        string[] names = TorKey.GetValueNames();
+                        HistoryLocation = names[1];
+                        HistoryLocation = HistoryLocation.Remove(HistoryLocation.Length - 11);
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("TorUser");
+                        MSG.SetHistoryFile(TorManager.GetTheHistoryFile(HistoryLocation));
+                        Console.WriteLine(MSG.ToByteArray().Length);
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        break;
+                    case "Vivaldi":
+                        HistoryLocation = localPath + @"\Vivaldi\User Data";
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("Default");
+                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
+
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        break;
+                    case "Microsoft Edge":
+                        HistoryLocation = localPath + @"\Microsoft\Edge\User Data";
+                        if (File.Exists(HistoryLocation))
+                        {
+                            MSG.SetBrowserName(InstalledBrowsers[i]);
+                            MSG.SetUserProfile("Default");
+                            MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
+
+                            MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        }
+                        //EdgeManager.GetTheHistoryFile(FilePath);
+                        break;
+                    case "Opera":
+                        HistoryLocation = RoamingPath + @"\Opera Software\Opera Stable";
+                        MSG.SetBrowserName(InstalledBrowsers[i]);
+                        MSG.SetUserProfile("Default");
+                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
+
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                        //OperaManager.GetTheHistoryFile(FilePath);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
 
         public static string[] GetAllBrowsers()
         { // checks for google chrome, firefox, edge, ie, opera, brave, vivaldi, yandex, tor, duckduckgo
@@ -103,5 +189,61 @@ namespace Browser
             return Browsers;
         }
     }
-    
+    class ChromeManager
+    {
+
+        public static byte[] GetTheChromiumTypeHistoryFile(string FilePath)
+        {
+            string HistoryLocation = FilePath + @"\Default\History";
+            if (File.Exists(HistoryLocation))
+            {
+                Console.WriteLine("Hello");
+                return File.ReadAllBytes(HistoryLocation);
+            }
+            return null;
+        }
+    }
+
+    class FirefoxManager
+    {
+        public static List<byte[]> GetTheHistoryFiles(string FilePath)
+        {
+            List<byte[]> HistoryFiles = new List<byte[]>();
+            Console.WriteLine(FilePath + @"\Profiles");
+            DirectoryInfo di = new DirectoryInfo(FilePath + @"\Profiles");
+            //foreach (var test in di.GetFiles("*.default-release", ))
+            //    Console.WriteLine(test.Name);
+            foreach (string filePath in Directory.GetFiles(FilePath + @"\Profiles").Where(file => file.EndsWith(".default-release")))
+            {
+                Console.WriteLine("Found Firefox Profile: " + filePath);
+                HistoryFiles.Add(File.ReadAllBytes(filePath + @"\places.sqlite"));
+            }
+
+            return HistoryFiles;
+        }
+    }
+
+    class TorManager
+    {
+        public static byte[] GetTheHistoryFile(string FilePath)
+        {
+            string HistoryLocation = FilePath + @"TorBrowser\Data\Browser\profile.default\places.sqlite";
+            if (File.Exists(HistoryLocation))
+                return File.ReadAllBytes(HistoryLocation);
+            return null;
+        }
+    }
+
+    class EdgeManager
+    {
+
+    }
+
+    class OperaManager
+    {
+
+    }
 }
+
+
+

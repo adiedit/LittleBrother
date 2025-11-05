@@ -2,6 +2,7 @@
 using UsingProtobuf;
 using System.Runtime.CompilerServices;
 using System.Text;
+using Crypto;
 
 namespace DataLocker
 {
@@ -10,17 +11,19 @@ namespace DataLocker
         private List<string> CommandOutputs;
         private List<ProtobufMessage> ProtobufMessages;
         private Net net;
+        private SymmetricKey Skey;
         public DataLocker(Net net)
         {
             this.net = net;
             CommandOutputs = new List<string>();
             ProtobufMessages = new List<ProtobufMessage>();
         }
-        public DataLocker(Net net,List<string> CommandOutputs, List<ProtobufMessage> ProtobufMessages)
+        public DataLocker(SymmetricKey Skey ,Net net,List<string> CommandOutputs, List<ProtobufMessage> ProtobufMessages)
         {
             this.net = net;
             this.CommandOutputs = CommandOutputs;
             this.ProtobufMessages = ProtobufMessages;
+            this.Skey = Skey;
         }
 
         public List<string> GetCommandOutputs() { return CommandOutputs; }
@@ -33,7 +36,7 @@ namespace DataLocker
 
         public void LockAndControlData()
         {
-            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 4096);
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 102400000);
             while (true)
             {
                 if (CommandOutputs.Count == 0)
