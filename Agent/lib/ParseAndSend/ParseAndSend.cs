@@ -1,4 +1,5 @@
 ﻿using Network;
+using UsingProtobuf;
 using System.Collections.Generic;
 using System.Reflection.Metadata;
 using System.Text;
@@ -88,12 +89,12 @@ namespace ParseAndSend
             }
         }
 
-        public void ParseAndSendProtoBufMessage(byte[] message)
+        public void ParseAndSendProtoBufMessage(ProtobufMessage message)
         {
-            if (message != null)
+            if (message.ProtobufData != null)
             {
-                net.SendEncryptedStringToServer("ProtoBuf:" + message.Length);
-                SendAllByteLists(ParseBytesByFixedSize(data: message, chunkSize: limit));
+                net.SendEncryptedStringToServer("ProtoBuf:" + message.ProtobufData.Length + ":" + message.ProtobufType);
+                SendAllByteLists(ParseBytesByFixedSize(data: message.ProtobufData, chunkSize: limit));
             }
         }
     }

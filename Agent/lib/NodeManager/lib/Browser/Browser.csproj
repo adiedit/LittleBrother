@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+  </ItemGroup>
+
 </Project>

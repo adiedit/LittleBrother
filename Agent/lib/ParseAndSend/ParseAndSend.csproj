@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
 </Project>
