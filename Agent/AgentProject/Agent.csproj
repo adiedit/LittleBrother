@@ -23,6 +23,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Browser">
+      <HintPath>..\lib\NodeManager\lib\Browser\bin\Debug\net8.0\Browser.dll</HintPath>
+    </Reference>
     <Reference Include="Crypto">
       <HintPath>..\..\Utils\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
     </Reference>

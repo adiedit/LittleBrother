@@ -25,12 +25,16 @@ public static partial class SerializeReflection {
           "Cg9TZXJpYWxpemUucHJvdG8iMgoNUnVsZUluZGljYXRvchIRCglDb25kaXRp",
           "b24YASABKAkSDgoGQWN0aW9uGAIgASgJIksKElNpbXBsZVN0cmluZ091dHB1",
           "dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4uUnVsZUluZGljYXRvchIOCgZP",
-          "dXRwdXQYAyABKAliBnByb3RvMw=="));
+          "dXRwdXQYAiABKAkieQoRSGlzdG9yeUR1bXBPdXRwdXQSJQoNUnVsZUluZGlj",
+          "YXRvchgBIAEoCzIOLlJ1bGVJbmRpY2F0b3ISEwoLQnJvd3Nlck5hbWUYAiAB",
+          "KAkSEwoLVXNlclByb2ZpbGUYAyABKAkSEwoLSGlzdG9yeUZpbGUYBCABKAxi",
+          "BnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::RuleIndicator), global::RuleIndicator.Parser, new[]{ "Condition", "Action" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::SimpleStringOutput), global::SimpleStringOutput.Parser, new[]{ "RuleIndicator", "Output" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::SimpleStringOutput), global::SimpleStringOutput.Parser, new[]{ "RuleIndicator", "Output" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::HistoryDumpOutput), global::HistoryDumpOutput.Parser, new[]{ "RuleIndicator", "BrowserName", "UserProfile", "HistoryFile" }, null, null, null, null)
         }));
   }
   #endregion
@@ -337,7 +341,7 @@ public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput
   }
 
   /// <summary>Field number for the "Output" field.</summary>
-  public const int OutputFieldNumber = 3;
+  public const int OutputFieldNumber = 2;
   private string output_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -397,7 +401,7 @@ public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput
       output.WriteMessage(RuleIndicator);
     }
     if (Output.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(18);
       output.WriteString(Output);
     }
     if (_unknownFields != null) {
@@ -415,7 +419,7 @@ public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput
       output.WriteMessage(RuleIndicator);
     }
     if (Output.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(18);
       output.WriteString(Output);
     }
     if (_unknownFields != null) {
@@ -481,7 +485,7 @@ public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput
           input.ReadMessage(RuleIndicator);
           break;
         }
-        case 26: {
+        case 18: {
           Output = input.ReadString();
           break;
         }
@@ -511,8 +515,329 @@ public sealed partial class SimpleStringOutput : pb::IMessage<SimpleStringOutput
           input.ReadMessage(RuleIndicator);
           break;
         }
-        case 26: {
+        case 18: {
           Output = input.ReadString();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class HistoryDumpOutput : pb::IMessage<HistoryDumpOutput>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<HistoryDumpOutput> _parser = new pb::MessageParser<HistoryDumpOutput>(() => new HistoryDumpOutput());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<HistoryDumpOutput> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::SerializeReflection.Descriptor.MessageTypes[2]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public HistoryDumpOutput() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public HistoryDumpOutput(HistoryDumpOutput other) : this() {
+    ruleIndicator_ = other.ruleIndicator_ != null ? other.ruleIndicator_.Clone() : null;
+    browserName_ = other.browserName_;
+    userProfile_ = other.userProfile_;
+    historyFile_ = other.historyFile_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public HistoryDumpOutput Clone() {
+    return new HistoryDumpOutput(this);
+  }
+
+  /// <summary>Field number for the "RuleIndicator" field.</summary>
+  public const int RuleIndicatorFieldNumber = 1;
+  private global::RuleIndicator ruleIndicator_;
+  /// <summary>
+  /// For History Dump Output
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::RuleIndicator RuleIndicator {
+    get { return ruleIndicator_; }
+    set {
+      ruleIndicator_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "BrowserName" field.</summary>
+  public const int BrowserNameFieldNumber = 2;
+  private string browserName_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string BrowserName {
+    get { return browserName_; }
+    set {
+      browserName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "UserProfile" field.</summary>
+  public const int UserProfileFieldNumber = 3;
+  private string userProfile_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string UserProfile {
+    get { return userProfile_; }
+    set {
+      userProfile_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "HistoryFile" field.</summary>
+  public const int HistoryFileFieldNumber = 4;
+  private pb::ByteString historyFile_ = pb::ByteString.Empty;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pb::ByteString HistoryFile {
+    get { return historyFile_; }
+    set {
+      historyFile_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as HistoryDumpOutput);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(HistoryDumpOutput other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (!object.Equals(RuleIndicator, other.RuleIndicator)) return false;
+    if (BrowserName != other.BrowserName) return false;
+    if (UserProfile != other.UserProfile) return false;
+    if (HistoryFile != other.HistoryFile) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (ruleIndicator_ != null) hash ^= RuleIndicator.GetHashCode();
+    if (BrowserName.Length != 0) hash ^= BrowserName.GetHashCode();
+    if (UserProfile.Length != 0) hash ^= UserProfile.GetHashCode();
+    if (HistoryFile.Length != 0) hash ^= HistoryFile.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (BrowserName.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(BrowserName);
+    }
+    if (UserProfile.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(UserProfile);
+    }
+    if (HistoryFile.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteBytes(HistoryFile);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (BrowserName.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(BrowserName);
+    }
+    if (UserProfile.Length != 0) {
+      output.WriteRawTag(26);
+      output.WriteString(UserProfile);
+    }
+    if (HistoryFile.Length != 0) {
+      output.WriteRawTag(34);
+      output.WriteBytes(HistoryFile);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (ruleIndicator_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(RuleIndicator);
+    }
+    if (BrowserName.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(BrowserName);
+    }
+    if (UserProfile.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(UserProfile);
+    }
+    if (HistoryFile.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeBytesSize(HistoryFile);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(HistoryDumpOutput other) {
+    if (other == null) {
+      return;
+    }
+    if (other.ruleIndicator_ != null) {
+      if (ruleIndicator_ == null) {
+        RuleIndicator = new global::RuleIndicator();
+      }
+      RuleIndicator.MergeFrom(other.RuleIndicator);
+    }
+    if (other.BrowserName.Length != 0) {
+      BrowserName = other.BrowserName;
+    }
+    if (other.UserProfile.Length != 0) {
+      UserProfile = other.UserProfile;
+    }
+    if (other.HistoryFile.Length != 0) {
+      HistoryFile = other.HistoryFile;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 18: {
+          BrowserName = input.ReadString();
+          break;
+        }
+        case 26: {
+          UserProfile = input.ReadString();
+          break;
+        }
+        case 34: {
+          HistoryFile = input.ReadBytes();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 18: {
+          BrowserName = input.ReadString();
+          break;
+        }
+        case 26: {
+          UserProfile = input.ReadString();
+          break;
+        }
+        case 34: {
+          HistoryFile = input.ReadBytes();
           break;
         }
       }
