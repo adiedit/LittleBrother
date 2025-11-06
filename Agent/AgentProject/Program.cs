@@ -108,8 +108,8 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        BrowserManager bm = new BrowserManager(ProtobufMessages);
-                        bm.BrowserHistoryDump("lol");
+                        //BrowserManager bm = new BrowserManager(ProtobufMessages);
+                        //bm.BrowserHistoryDump("lol");
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 

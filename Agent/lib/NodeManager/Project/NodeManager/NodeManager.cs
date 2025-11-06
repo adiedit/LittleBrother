@@ -1,4 +1,5 @@
 ﻿using Base62;
+using Browser;
 using System;
 using System.Data;
 using System.Globalization;
@@ -15,6 +16,8 @@ namespace NodeManager
     public class ReadingRules
     {
         private static List<List<ProtobufMessage>> ListOfListMessages = new List<List<ProtobufMessage>>();
+        
+         
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
@@ -157,6 +160,10 @@ namespace NodeManager
                     case "Test":
                         ActionsForActions.Add(new Func<ProtobufMessage>(() => Test(subactions.Skip(1).ToArray(), Condition)));
                         break;
+                    case "Browser":
+                        ActionsForActions.Add(new Func<ProtobufMessage>(() => Browser(subactions.Skip(1).ToArray(), Condition, new BrowserManager(ListOfListMessages[0])))); // for testing
+                        break;
+
                 }
             }
         }
@@ -236,7 +243,19 @@ namespace NodeManager
                 Thread.Start();
             }
         }
-
+        public static ProtobufMessage Browser(string[] argss, string Condition, BrowserManager browser) {
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            Console.WriteLine("FuncArg ->" + FuncArg);
+            switch (FuncName)
+            {
+                case "HistoryDump":
+                    browser.BrowserHistoryDump(Condition);
+                    break;
+            }
+            return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
         public static ProtobufMessage Test(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
