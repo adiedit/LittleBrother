@@ -19,9 +19,9 @@ namespace ParseAndSend
         public void ParseAndSendCommandOutput(string Command, int id = -1)
         {
             net.SendEncryptedStringToServer("Command" + ":" + Encoding.UTF8.GetByteCount(Command) + ":" + id);
-            SendAllStringLists(ParseStringByByteLimit(Command, limit));  
+            SendAllStringLists(ParseStringByByteLimit(Command, limit));
         }
-        
+
 
         private List<string> ParseStringByByteLimit(string input, int maxLength)
         {
@@ -42,7 +42,7 @@ namespace ParseAndSend
                         {
                             Console.WriteLine("i " + i);
                             Console.WriteLine("pivot " + pivot);
-                            res.Add(input.Substring(pivot, pivot + i + 1));
+                            res.Add(input.Substring(pivot, i + 1));  // Fixed: length is i+1, not pivot + i + 1
                             pivot += i + 1;
                             if (pivot + i + 1 > input.Length)
                             {
@@ -51,6 +51,7 @@ namespace ParseAndSend
                                 break;
                             }
                         }
+                        break;  // Exit the for loop once we've successfully parsed the string
                     }
                 }
             }
