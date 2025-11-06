@@ -161,7 +161,9 @@ namespace NodeManager
                         ActionsForActions.Add(new Func<ProtobufMessage>(() => Test(subactions.Skip(1).ToArray(), Condition)));
                         break;
                     case "Browser":
-                        ActionsForActions.Add(new Func<ProtobufMessage>(() => Browser(subactions.Skip(1).ToArray(), Condition, new BrowserManager(ListOfListMessages[0])))); // for testing
+                        List<ProtobufMessage> ListForBrowser = new List<ProtobufMessage>();
+                        ListOfListMessages.Add(ListForBrowser);
+                        ActionsForActions.Add(new Func<ProtobufMessage>(() => Browser(subactions.Skip(1).ToArray(), Condition, new BrowserManager(ListForBrowser))));
                         break;
 
                 }

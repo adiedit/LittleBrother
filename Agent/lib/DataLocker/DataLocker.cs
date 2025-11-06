@@ -36,7 +36,7 @@ namespace DataLocker
 
         public void LockAndControlData()
         {
-            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 102400000);
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 10240);
             while (true)
             {
                 if (CommandOutputs.Count == 0)

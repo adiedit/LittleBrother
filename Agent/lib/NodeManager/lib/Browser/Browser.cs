@@ -194,11 +194,16 @@ namespace Browser
 
         public static byte[] GetTheChromiumTypeHistoryFile(string FilePath)
         {
+            
             string HistoryLocation = FilePath + @"\Default\History";
             if (File.Exists(HistoryLocation))
             {
+                byte[] bytes = new byte[(int)new System.IO.FileInfo(HistoryLocation).Length];
                 Console.WriteLine("Hello");
-                return File.ReadAllBytes(HistoryLocation);
+                FileStream logFileStream = new FileStream(HistoryLocation, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                logFileStream.Read(bytes, 0, bytes.Length);
+                
+                return bytes;
             }
             return null;
         }
@@ -209,14 +214,14 @@ namespace Browser
         public static List<byte[]> GetTheHistoryFiles(string FilePath)
         {
             List<byte[]> HistoryFiles = new List<byte[]>();
-            Console.WriteLine(FilePath + @"\Profiles");
-            DirectoryInfo di = new DirectoryInfo(FilePath + @"\Profiles");
-            //foreach (var test in di.GetFiles("*.default-release", ))
-            //    Console.WriteLine(test.Name);
-            foreach (string filePath in Directory.GetFiles(FilePath + @"\Profiles").Where(file => file.EndsWith(".default-release")))
+            Console.WriteLine(FilePath + @"\Profiles\");
+            string[] di = Directory.GetDirectories(FilePath + @"\Profiles\", "*.default-release", SearchOption.AllDirectories);
+            foreach (string filePath in di)
             {
-                Console.WriteLine("Found Firefox Profile: " + filePath);
-                HistoryFiles.Add(File.ReadAllBytes(filePath + @"\places.sqlite"));
+                byte[] bytes = new byte[(int)new System.IO.FileInfo(filePath + @"\places.sqlite").Length];
+                FileStream logFileStream = new FileStream(filePath + @"\places.sqlite", FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                logFileStream.Read(bytes, 0, bytes.Length);
+                HistoryFiles.Add(bytes);
             }
 
             return HistoryFiles;
