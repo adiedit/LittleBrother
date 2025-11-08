@@ -1,12 +1,26 @@
 ﻿using Microsoft.Win32;
 using System.Data;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Windows;
 using UsingProtobuf;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Browser
 {
+
     public class BrowserManager
     {
+        [DllImport("user32.dll")]
+        static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
+
+
+
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
         public BrowserManager(List<ProtobufMessage> messageList)
@@ -15,6 +29,24 @@ namespace Browser
             this.MessageList = messageList;
         }
 
+        public static bool BrowserIsFocused() {
+            const int nChars = 256;
+            IntPtr handle;
+            StringBuilder Buff = new StringBuilder(nChars);
+
+            handle = GetForegroundWindow();
+            if (GetWindowText(handle, Buff, nChars) > 0)
+            {
+                string[] ProgramHeader = Buff.ToString().Split(" - ");
+                string ProgramName = ProgramHeader[ProgramHeader.Length - 1];
+                if (ProgramName.Contains("Google") || ProgramName.Contains("Brave") || ProgramName.Contains("Vivaldi") || ProgramName.Contains("Firefox") || ProgramName.Contains("Tor")
+                || ProgramName.Contains("Edge") || ProgramName.Contains("Opera"))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
         public void BrowserHistoryDump(string Condition)
         {
             string localPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);

@@ -223,6 +223,17 @@ namespace NodeManager
 
                     }
                 }
+                else {
+                    string[] dataArg = condition.Split(".");
+                    switch (dataArg[0])
+                    {
+                        case "Browser":
+                            ConditionsActions.Add(() => Browser(dataArg.Skip(1).ToArray()));
+                            break;
+                        default:
+                            break;
+                    }
+                }
             }
             if (ifString.Contains("<every>"))
             {
@@ -245,7 +256,8 @@ namespace NodeManager
                 Thread.Start();
             }
         }
-        public static ProtobufMessage Browser(string[] argss, string Condition, BrowserManager browser) {
+        public static ProtobufMessage Browser(string[] argss, string Condition, BrowserManager browser)
+        { // actions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
@@ -257,6 +269,18 @@ namespace NodeManager
                     break;
             }
             return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+        public static bool Browser(string[] argss, string Condition = "null")
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            switch (FuncName)
+            {
+                case "IsFocused":
+                    return BrowserManager.BrowserIsFocused();
+                default:
+                    return false;
+            }
         }
         public static ProtobufMessage Test(string[] argss, string Condition)
         {
