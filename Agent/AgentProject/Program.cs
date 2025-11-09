@@ -108,7 +108,7 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        BrowserManager bm = new BrowserManager(ProtobufMessages);
+                        //BrowserManager bm = new BrowserManager(ProtobufMessages);
                         //bm.BrowserHistoryDump("lol");
 
 

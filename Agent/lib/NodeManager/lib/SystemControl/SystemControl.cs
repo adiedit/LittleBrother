@@ -4,7 +4,7 @@ using System.Text;
 
 namespace SystemControl
 {
-    public class SystemControl
+    public class ProgramWindow
     {
         [DllImport("user32.dll")]
         static extern IntPtr GetForegroundWindow();
@@ -13,7 +13,7 @@ namespace SystemControl
         static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
         
         
-        public bool ProgramWindowIsOpened(string[] programNames)
+        public static bool ProgramWindowIsOpened(string[] programNames)
         {   
             foreach (string programName in programNames)
             {
@@ -27,7 +27,7 @@ namespace SystemControl
             return false;
         }
 
-        public bool ProgramWindowIsOpened(string programName)
+        public static bool ProgramWindowIsOpened(string programName)
         {
             Process[] processes = Process.GetProcessesByName(programName);
             foreach (Process process in processes)

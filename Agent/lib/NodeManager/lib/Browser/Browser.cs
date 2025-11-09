@@ -23,6 +23,7 @@ namespace Browser
 
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
+        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "Tor" };
         public BrowserManager(List<ProtobufMessage> messageList)
         {
             InstalledBrowsers = GetAllBrowsers();
