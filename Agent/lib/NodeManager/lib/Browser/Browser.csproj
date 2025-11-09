@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+    <ProjectReference Include="..\SystemControl\SystemControl.csproj" />
   </ItemGroup>
 
 </Project>

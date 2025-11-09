@@ -1,9 +1,31 @@
 ﻿using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
-
+using System.Management;
 namespace SystemControl
 {
+    public class ProcessManagemet {
+        public static bool IsProcessContainsThisArg(string processName, string Contains)
+        {
+            string query =
+            @$"SELECT CommandLine
+            FROM Win32_Process
+            WHERE Name = '{processName}.exe'";
+
+            using (var searcher = new ManagementObjectSearcher(query))
+            using (var collection = searcher.Get())
+            {
+                foreach (var item in collection)
+                {
+                    if (item["CommandLine"].ToString().Contains(Contains))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
     public class ProgramWindow
     {
         [DllImport("user32.dll")]

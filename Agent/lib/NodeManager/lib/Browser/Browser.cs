@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows;
+using SystemControl;
 using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -23,11 +24,42 @@ namespace Browser
 
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
-        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "Tor" };
+        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "tor", "brave" };
         public BrowserManager(List<ProtobufMessage> messageList)
         {
             InstalledBrowsers = GetAllBrowsers();
             this.MessageList = messageList;
+        }
+
+        public static bool BrowserIsInPrivateMode() {
+            string[] ChromiumStyleBrowsers = { "chrome", "brave", "edge", "opera", "vivaldi" };
+            foreach (string browser in ChromiumStyleBrowsers)
+            {
+                if (ProcessManagemet.IsProcessContainsThisArg(browser, "--incognito")) { 
+                    return true;
+                }
+            }
+            Process[] processes = Process.GetProcessesByName("firefox");
+            foreach (Process process in processes)
+            {
+                if (process.MainWindowTitle.Contains("Private"))
+                {
+                    if (process.MainWindowTitle.Contains("-"))
+                    {
+                        string[] ProcessTitles = process.MainWindowTitle.Split("-");
+                        string TitleEnd = ProcessTitles[ProcessTitles.Length - 1];
+                        if (TitleEnd.Contains("Private"))
+                        {
+                            return true;
+                        }
+                    }
+                    else
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         public static bool BrowserIsFocused() {
@@ -48,6 +80,8 @@ namespace Browser
             }
             return false;
         }
+
+
         public void BrowserHistoryDump(string Condition)
         {
             string localPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -277,10 +311,6 @@ namespace Browser
 
     }
 
-    class OperaManager
-    {
-
-    }
 }
 
 
