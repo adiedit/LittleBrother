@@ -9,5 +9,13 @@ message RuleIndicator {
 message SimpleStringOutput {
     // For Simple Output like keylogs and so on
     RuleIndicator RuleIndicator = 1;
-    string Output = 3;
+    string Output = 2;
+}
+
+message HistoryDumpOutput {
+    // For History Dump Output
+    RuleIndicator RuleIndicator = 1;
+    string BrowserName = 2;
+    string UserProfile = 3;
+    bytes HistoryFile = 4;
 }

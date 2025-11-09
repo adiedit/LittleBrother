@@ -17,11 +17,15 @@
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+    <ProjectReference Include="..\lib\NodeManager\lib\Browser\Browser.csproj" />
     <ProjectReference Include="..\lib\NodeManager\Project\NodeManager\NodeManager.csproj" />
     <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Browser">
+      <HintPath>..\lib\NodeManager\lib\Browser\bin\Debug\net8.0\Browser.dll</HintPath>
+    </Reference>
     <Reference Include="Crypto">
       <HintPath>..\..\Utils\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
     </Reference>
