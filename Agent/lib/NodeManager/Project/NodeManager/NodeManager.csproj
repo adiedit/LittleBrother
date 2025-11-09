@@ -13,6 +13,13 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\..\lib\Browser\Browser.csproj" />
+    <ProjectReference Include="..\..\lib\SystemControl\SystemControl.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="SystemControl">
+      <HintPath>..\..\lib\SystemControl\bin\Debug\net8.0\SystemControl.dll</HintPath>
+    </Reference>
   </ItemGroup>
 
 </Project>

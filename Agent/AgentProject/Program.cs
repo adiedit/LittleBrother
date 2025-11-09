@@ -110,6 +110,8 @@ internal class Program
                     {
                         //BrowserManager bm = new BrowserManager(ProtobufMessages);
                         //bm.BrowserHistoryDump("lol");
+
+
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 

@@ -8,6 +8,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using UsingProtobuf;
+using SystemControl;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -223,6 +224,20 @@ namespace NodeManager
 
                     }
                 }
+                else {
+                    string[] dataArg = condition.Split(".");
+                    switch (dataArg[0])
+                    {
+                        case "System":
+                            ConditionsActions.Add(() => System(dataArg.Skip(1).ToArray()));
+                            break;
+                        case "Browser":
+                            ConditionsActions.Add(() => Browser(dataArg.Skip(1).ToArray()));
+                            break;
+                        default:
+                            break;
+                    }
+                }
             }
             if (ifString.Contains("<every>"))
             {
@@ -245,11 +260,11 @@ namespace NodeManager
                 Thread.Start();
             }
         }
-        public static ProtobufMessage Browser(string[] argss, string Condition, BrowserManager browser) {
+        public static ProtobufMessage Browser(string[] argss, string Condition, BrowserManager browser)
+        { // actions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
-            Console.WriteLine("FuncArg ->" + FuncArg);
             switch (FuncName)
             {
                 case "HistoryDump":
@@ -257,6 +272,54 @@ namespace NodeManager
                     break;
             }
             return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+
+        // Later we can add some system functions here
+        //public static ProtobufMessage System(string[] argss, string Condition) 
+        //{ // actions
+        //    string[] temp = argss[0].Split("(");
+        //    string FuncName = temp[0];
+        //    string FuncArg = betweenStrings(argss[0], "(", ")");
+        //    switch (FuncName)
+        //    {
+        //        case "HistoryDump":
+        //            System.BrowserHistoryDump(Condition);
+        //            break;
+        //    }
+        //    return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        //}
+        public static bool System(string[] argss, string Condition = "null")
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "ProgramIsFocused":
+                    if(FuncArg == "Browsers")
+                    {
+                        return BrowserManager.BrowserIsFocused();
+                    }
+                    return ProgramWindow.ProgramIsFocused(FuncArg);
+                case "IsWindowOpened":
+                    if (FuncArg == "Browsers")
+                    {
+                        return ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
+                    }
+                    return ProgramWindow.ProgramWindowIsOpened(FuncArg);
+                default:
+                    return false;
+            }
+        }
+        public static bool Browser(string[] argss, string Condition = "null")
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            switch (FuncName)
+            {
+                default:
+                    return false;
+            }
         }
         public static ProtobufMessage Test(string[] argss, string Condition)
         {
