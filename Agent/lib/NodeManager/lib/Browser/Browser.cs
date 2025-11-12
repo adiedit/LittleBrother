@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows;
+using SystemControl;
 using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 
@@ -23,11 +24,80 @@ namespace Browser
 
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
-        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "Tor" };
+        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "tor", "brave" };
         public BrowserManager(List<ProtobufMessage> messageList)
         {
             InstalledBrowsers = GetAllBrowsers();
             this.MessageList = messageList;
+        }
+        //private static bool ChecksForIncognitoFlags(string[] browsers) { 
+            
+        //}
+        public static bool BrowserIsInPrivateMode() {
+            string[] ChromiumStyleBrowsers = { "chrome", "brave", "msedge", "opera", "vivaldi", "duckduckgo" };
+            try
+            {
+                foreach (string browser in ChromiumStyleBrowsers)
+                {
+                    Process[] processess = Process.GetProcessesByName(browser);
+                    foreach (Process process in processess)
+                    {
+                        string commandArg;
+                        Win32Native.Retrieve(process, out commandArg);
+                        if (string.IsNullOrEmpty(commandArg))
+                        {
+                            if (commandArg.Contains("--incognito"))
+                                return true;
+                        }
+                        if (process.MainWindowTitle.Contains("Private Window Introduction") || process.MainWindowTitle.Contains("New Incognito Tab") || process.MainWindowTitle.Contains("Private browsing") || process.MainWindowTitle.Contains("[InPrivate]") || process.MainWindowTitle.Contains("New Fire Tab"))
+                        {
+                            if (process.MainWindowTitle.Contains("-"))
+                            {
+                                if(process.MainWindowTitle == "New Fire Tab")
+                                    return true;
+                                string[] ProcessTitles = process.MainWindowTitle.Split(" - ");
+                                string TitleStart = ProcessTitles[0];
+                                if (ProcessTitles[ProcessTitles.Length - 2] == "[InPrivate]")
+                                {
+                                    Console.WriteLine("InPrivate detected");
+                                    return true;
+                                }
+                                if (TitleStart == "New Incognito Tab" || TitleStart == "Private Window Introduction" || TitleStart == "Private browsing")
+                                {
+                                    return true;
+                                }
+                            }
+                            else
+                            {
+                                return true;
+                            }
+                        }
+                    }
+                }
+                Process[] processes = Process.GetProcessesByName("firefox");
+                foreach (Process process in processes)
+                {
+                    if (process.MainWindowTitle.Contains("Private"))
+                    {
+                        if (process.MainWindowTitle.Contains("-"))
+                        {
+                            string[] ProcessTitles = process.MainWindowTitle.Split("-");
+                            string TitleEnd = ProcessTitles[ProcessTitles.Length - 1];
+                            if (TitleEnd.Contains("Private"))
+                            {
+                                return true;
+                            }
+                        }
+                        else
+                        {
+                            return true;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            { }
+            return false;
         }
 
         public static bool BrowserIsFocused() {
@@ -48,6 +118,8 @@ namespace Browser
             }
             return false;
         }
+
+
         public void BrowserHistoryDump(string Condition)
         {
             string localPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -276,10 +348,6 @@ namespace Browser
 
     }
 
-    class OperaManager
-    {
-
-    }
 }
 
 

@@ -317,6 +317,8 @@ namespace NodeManager
             string FuncName = temp[0];
             switch (FuncName)
             {
+                case "IsInPrivateMode":
+                    return BrowserManager.BrowserIsInPrivateMode();
                 default:
                     return false;
             }
