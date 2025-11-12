@@ -2,26 +2,31 @@
 using Browser;
 using Crypto;
 using DataLocker;
+using Google.Protobuf.WellKnownTypes;
 using InterruptAgent;
+using Microsoft.AspNetCore.Http;
 using Network;
 using NodeManager;
-using UsingProtobuf;
 using System.Buffers.Text;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Web;
+using SystemControl;
 using SystemLibrary;
+using UsingProtobuf;
 internal class Program
 {
+
     private static void Main(string[] args)
     {
-
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
@@ -111,7 +116,6 @@ internal class Program
                         BrowserManager bm = new BrowserManager(ProtobufMessages);
                         //bm.BrowserHistoryDump("lol");
                         //BrowserManager.BrowserIsInPrivateMode();
-
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
