@@ -141,21 +141,11 @@ namespace Browser
                 {
                     case "Google Chrome":
                         string HistoryLocation = localPath + @"Google\Chrome\User Data";
-                        MSG.SetBrowserName(InstalledBrowsers[i]);
-                        MSG.SetUserProfile("Default");
-                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
-                        protobufMessage.ProtobufData = MSG.ToByteArray();
-                        MessageList.Add(protobufMessage);
-                        Thread.Sleep(1000);
+                        PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         break;
                     case "Brave":
                         HistoryLocation = localPath + @"\Google\User Data";
-                        MSG.SetBrowserName(InstalledBrowsers[i]);
-                        MSG.SetUserProfile("Default");
-                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
-                        protobufMessage.ProtobufData = MSG.ToByteArray();
-                        MessageList.Add(protobufMessage);
-                        Thread.Sleep(1000);
+                        PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         //MessageList.Add(ChromeManager.GetTheChromiumTypeHistoryFile(Environment.SpecialFolder.ApplicationData.ToString() + @"\Local\"));
                         break;
                     case "Firefox":
@@ -180,42 +170,23 @@ namespace Browser
                         MSG.SetBrowserName(InstalledBrowsers[i]);
                         MSG.SetUserProfile("TorUser");
                         MSG.SetHistoryFile(TorManager.GetTheHistoryFile(HistoryLocation));
-                        protobufMessage.ProtobufData = MSG.ToByteArray();
-                        MessageList.Add(protobufMessage);
-                        Thread.Sleep(1000);
+                        MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
                         break;
                     case "Vivaldi":
                         HistoryLocation = localPath + @"\Vivaldi\User Data";
-                        MSG.SetBrowserName(InstalledBrowsers[i]);
-                        MSG.SetUserProfile("Default");
-                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
-
-                        protobufMessage.ProtobufData = MSG.ToByteArray();
-                        MessageList.Add(protobufMessage);
-                        Thread.Sleep(1000);
+                        PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         break;
                     case "Microsoft Edge":
                         HistoryLocation = localPath + @"\Microsoft\Edge\User Data";
                         if (File.Exists(HistoryLocation))
                         {
-                            MSG.SetBrowserName(InstalledBrowsers[i]);
-                            MSG.SetUserProfile("Default");
-                            MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
-
-                            protobufMessage.ProtobufData = MSG.ToByteArray();
-                            MessageList.Add(protobufMessage);
-                            Thread.Sleep(1000);
+                            PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         }
                         //EdgeManager.GetTheHistoryFile(FilePath);
                         break;
                     case "Opera":
                         HistoryLocation = RoamingPath + @"\Opera Software\Opera Stable";
-                        MSG.SetBrowserName(InstalledBrowsers[i]);
-                        MSG.SetUserProfile("Default");
-                        MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation));
-
-                        protobufMessage.ProtobufData = MSG.ToByteArray();
-                        MessageList.Add(protobufMessage);
+                        PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         //OperaManager.GetTheHistoryFile(FilePath);
                         Thread.Sleep(1000);
                         break;
@@ -314,11 +285,31 @@ namespace Browser
     }
     class ChromeManager
     {
+        public static void PutHistoryFilesToList(HistoryDumpOutputt MSG, string BrowserName, string HistoryLocation, List<ProtobufMessage> MessageList)
+        {
+            MSG.SetBrowserName(Browser);
+            MSG.SetUserProfile("Default");
+            MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation + "\Default"));
+            MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+
+            try
+            {
+                int i = 1;
+                while (true)
+                {
+                    string profile = "Profile " + i;
+                    MSG.SetUserProfile(profile);
+                    MSG.SetHistoryFile(ChromeManager.GetTheChromiumTypeHistoryFile(HistoryLocation + @"\" + profile));
+                    MessageList.Add(new ProtobufMessage { ProtobufType = "HistoryDumpOutput", ProtobufData = MSG.ToByteArray() });
+                    i++;
+                }
+            }
+        }
 
         public static byte[] GetTheChromiumTypeHistoryFile(string FilePath) // this function is CPU eater
         {
             
-            string HistoryLocation = FilePath + @"\Default\History";
+            string HistoryLocation = FilePath + @"\History";
             if (File.Exists(HistoryLocation))
             {
                 byte[] bytes = new byte[(int)new System.IO.FileInfo(HistoryLocation).Length];
