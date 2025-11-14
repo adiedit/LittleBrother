@@ -266,12 +266,12 @@ def ReceiveCommandOutputOrProtoBufMessage(conn, symmetricKey):
                     outputt.ParseFromString(outputb)
                     print("Browser Name: " + outputt.BrowserName)
                     print("User Profile: " + outputt.UserProfile)
-                    try:
+                    if not os.path.exists(os.path.join(current_dir, outputt.BrowserName)):
                         os.mkdir(os.path.join(current_dir, outputt.BrowserName))
+                    if not os.path.exists(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile)):
                         os.mkdir(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile))
+                    if not os.path.exists(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile, "History Dumps")):
                         os.mkdir(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile, "History Dumps"))
-                    except FileExistsError:
-                        pass
                     timee = str(time.time())
                     os.mkdir(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile, "History Dumps", timee))
                     with open(os.path.join(current_dir, outputt.BrowserName, outputt.UserProfile, "History Dumps", timee, "HistoryDump.sqlite"), "wb") as history_file:
