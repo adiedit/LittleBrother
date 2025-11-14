@@ -81,6 +81,33 @@ namespace UsingProtobuf
         {
             simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
         }
+        public RuleIndicator GetRuleIndicator()
+        {
+            return simpleDumpOutput.RuleIndicator;
+        }
+        public void SetRuleIndicator(RuleIndicator ruleIndicator)
+        {
+            simpleDumpOutput.RuleIndicator = ruleIndicator;
+        }
+
+        public string GetCondititon()
+        {
+            return simpleDumpOutput.RuleIndicator.Condition;
+        }
+        public void SetCondition(string condition)
+        {
+            simpleDumpOutput.RuleIndicator.Condition = condition;
+        }
+
+        public string GetAction()
+        {
+            return simpleDumpOutput.RuleIndicator.Action;
+        }
+
+        public void SetAction(string action)
+        {
+            simpleDumpOutput.RuleIndicator.Action = action;
+        }
 
         public string GetBrowserName()
         {

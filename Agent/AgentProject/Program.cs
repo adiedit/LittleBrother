@@ -27,6 +27,8 @@ internal class Program
 
     private static void Main(string[] args)
     {
+
+
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
@@ -113,9 +115,6 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        BrowserManager bm = new BrowserManager(ProtobufMessages);
-                        //bm.BrowserHistoryDump("lol");
-                        //BrowserManager.BrowserIsInPrivateMode();
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
