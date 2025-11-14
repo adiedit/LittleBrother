@@ -239,103 +239,7 @@ namespace SystemControl
         }
     }
     public class ProcessManagemet {
-        // https://pinvoke.net/default.aspx/kernel32.OpenProcess
-        //public enum ProcessAccessFlags : uint
-        //{
-        //    All = 0x001F0FFF,
-        //    Terminate = 0x00000001,
-        //    CreateThread = 0x00000002,
-        //    VirtualMemoryOperation = 0x00000008,
-        //    VirtualMemoryRead = 0x00000010,
-        //    VirtualMemoryWrite = 0x00000020,
-        //    DuplicateHandle = 0x00000040,
-        //    CreateProcess = 0x000000080,
-        //    SetQuota = 0x00000100,
-        //    SetInformation = 0x00000200,
-        //    QueryInformation = 0x00000400,
-        //    QueryLimitedInformation = 0x00001000,
-        //    Synchronize = 0x00100000
-        //}
-        //[DllImport("kernel32.dll", SetLastError = true)]
-        //public static extern IntPtr OpenProcess( ProcessAccessFlags processAccess, bool bInheritHandle, int processId);
-        //public static IntPtr OpenProcess(Process proc, ProcessAccessFlags flags)
-        //{
-        //    return OpenProcess(flags, false, proc.Id);
-        //}
-        //// https://pinvoke.net/default.aspx/kernel32.ReadProcessMemory
-        //[DllImport("kernel32.dll", SetLastError = true)]
-        //static extern bool ReadProcessMemory( IntPtr hProcess, IntPtr lpBaseAddress, [Out] byte[] lpBuffer, uint dwSize, out int lpNumberOfBytesRead);
-
-        //[DllImport("kernel32.dll")]
-        //private static extern bool CloseHandle(IntPtr hObject);
-
-
-        //public static void PrintAllStrings(Process process) {
-        //    var ProcessHandle = OpenProcess(process, ProcessAccessFlags.VirtualMemoryRead);
-        //    if (ProcessHandle == IntPtr.Zero) {
-        //        Console.WriteLine($"Cannot Handle the process {process.ProcessName} ID: {process.Id}");
-        //        return;
-        //    }
-        //    byte[] bytes = new byte[4096];
-        //    int bytesRead = 0;
-
-        //    for (IntPtr Addr = new IntPtr(0); Addr.ToInt64() < Addr.ToInt64() + 0x100000; Addr += (IntPtr)bytes.Length) {
-        //        if (ReadProcessMemory(ProcessHandle, Addr, bytes, (uint)bytes.Length, out bytesRead)) { 
-        //            string str = Encoding.UTF8.GetString(bytes, 0, bytesRead);
-        //            if(!string.IsNullOrEmpty(str))
-        //                Console.WriteLine(str);
-        //        }
-        //    }
-        //}
-        //public static void PrintAllStrings(int processID)
-        //{
-        //    var ProcessHandle = OpenProcess(ProcessAccessFlags.VirtualMemoryRead, false , processID);
-        //    if (ProcessHandle == IntPtr.Zero)
-        //    {
-        //        Console.WriteLine($"Cannot Handle the process with ID: {processID}");
-        //        return;
-        //    }
-        //    byte[] bytes = new byte[1024];
-        //    int bytesRead = 0;
-
-        //    for (IntPtr Addr = new IntPtr(0); Addr.ToInt64() < Addr.ToInt64() + 0x65aea490000; Addr += (IntPtr)bytes.Length)
-        //    {
-        //        if (ReadProcessMemory(ProcessHandle, Addr, bytes, (uint)bytes.Length, out bytesRead))
-        //        {
-        //            string str = Encoding.UTF8.GetString(bytes, 0, bytesRead);
-        //            if (!string.IsNullOrEmpty(str))
-        //                Console.WriteLine("String Found: " + str);
-        //        }
-        //    }
-        //    CloseHandle(ProcessHandle);
-        //}
         
-        public static bool IsProcessContainsThisArg(string processName, string Contains)
-        {
-            Process[] processes = Process.GetProcessesByName(processName);
-            foreach (Process process in processes)
-            {
-                try
-                {
-                    using (ManagementObjectSearcher searcher = new ManagementObjectSearcher($"SELECT CommandLine FROM Win32_Process WHERE ProcessId = {process.Id}"))
-                    {
-                        foreach (ManagementObject obj in searcher.Get())
-                        {
-                            string commandLine = obj["CommandLine"]?.ToString() ?? "";
-                            if (commandLine.Contains(Contains))
-                            {
-                                return true;
-                            }
-                        }
-                    }
-                }
-                catch
-                {
-                    continue;
-                }
-            }
-            return false;
-        }
     }
     public class ProgramWindow
     {
@@ -381,8 +285,7 @@ namespace SystemControl
             if (GetWindowText(handle, Buff, nChars) > 0)
             {
                 string FocusedWindowTitle = Buff.ToString();
-                
-                if(FocusedWindowTitle.Contains(programName))
+                if (FocusedWindowTitle.ToLower().Contains(programName))
                 {
                     return true;
                 }
