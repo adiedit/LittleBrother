@@ -1,19 +1,72 @@
 ﻿using Microsoft.Win32;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Forms;
+using System.Xml.Linq;
 using SystemControl;
+using UIAutomationClient;
 using UsingProtobuf;
-using static System.Net.Mime.MediaTypeNames;
+using TreeScope = UIAutomationClient.TreeScope;
 
 namespace Browser
 {
-
     public class BrowserManager
     {
+        private readonly CUIAutomation _automation;
+        public class FocusChangeHandler : IUIAutomationFocusChangedEventHandler
+        {
+            private readonly BrowserManager _listener;
+            private string CurrentURL = "";
+            public FocusChangeHandler(BrowserManager listener)
+            {
+                _listener = listener;
+            }
+            public void HandleFocusChangedEvent(IUIAutomationElement element)
+            {
+                CurrentURL = "";
+                if (element != null)
+                {
+                    try
+                    {
+                        using (Process process = Process.GetProcessById(element.CurrentProcessId))
+                        {
+                        
+                            IUIAutomationElement elm = this._listener._automation.ElementFromHandle(process.MainWindowHandle);
+                            IUIAutomationCondition Cond = this._listener._automation.CreatePropertyCondition(30003, 50004);
+                            IUIAutomationElementArray elm2 = elm.FindAll(TreeScope.TreeScope_Descendants, Cond);
+                            for (int i = 0; i < elm2.Length; i++)
+                            {
+                                IUIAutomationElement elm3 = elm2.GetElement(i);
+                                IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm3.GetCurrentPattern(10002);
+                                if (!string.IsNullOrEmpty(val.CurrentValue))
+                                {
+                                    CurrentURL = val.CurrentValue;
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                    catch { CurrentURL = ""; }
+                }
+            }
+
+            public string GetCurrentURL()
+            {
+                HandleFocusChangedEvent(_listener._automation.GetFocusedElement());
+                return CurrentURL;
+            }
+        }
+
         [DllImport("user32.dll")]
         static extern IntPtr GetForegroundWindow();
 
@@ -24,15 +77,128 @@ namespace Browser
 
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
+        private static FocusChangeHandler focusChangeHandler;
         public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "tor", "brave" };
-        public BrowserManager(List<ProtobufMessage> messageList)
+        public static string[] GlobalBrowserTabName = { "Google", "Firefox", "Vivaldi", "Opera", "Yandex", "Tor", "Brave", "Edge" };
+        public static string[] GlobalBrowserNewTabName = { "New Tab", "New Incognito Tab", "Private Window Introduction", "New Fire Tab"};
+        public BrowserManager(List<List<ProtobufMessage>> ListmessageList)
         {
+            _automation = new CUIAutomation();
+            this.MessageList = new List<ProtobufMessage>();
+            ListmessageList.Add(this.MessageList);
+            focusChangeHandler = new FocusChangeHandler(this);
             InstalledBrowsers = GetAllBrowsers();
-            this.MessageList = messageList;
+            _automation.AddFocusChangedEventHandler(null, focusChangeHandler);
         }
-        //private static bool ChecksForIncognitoFlags(string[] browsers) { 
-            
-        //}
+
+        public bool CompareBrowserCurrentSite(string url)
+        {
+            string CurrentBrowser = "";
+            if (BrowserIsFocusedCurrentSite(out CurrentBrowser))
+            {
+                try
+                {
+                    string currentUrl = focusChangeHandler.GetCurrentURL();
+                    if (!string.IsNullOrEmpty(currentUrl))
+                    {
+                        if (currentUrl.Contains("http"))
+                            currentUrl = currentUrl.Split("//")[1];
+                        if (currentUrl.Contains("/"))
+                            currentUrl = currentUrl.Split("/")[0];
+                        switch (CurrentBrowser)
+                        {
+                            case "Tor":
+                                if (currentUrl == "www.torproject.com")
+                                    return false;
+                                else
+                                    if (currentUrl.Contains(url))
+                                    return true;
+                                return false;
+                            case "Google":
+                            case "Brave":
+                            case "Edge":
+                            case "Vivaldi":
+                            case "Opera":
+                            case "Yandex":
+                                Console.WriteLine(currentUrl);
+                                if (currentUrl.Contains(url))
+                                    return true;
+                                return false;
+                            default:
+                                return false;
+                        }
+                    }
+                }
+                catch { return false; }
+            }
+            return false;
+        }
+        public static bool BrowserIsFocusedCurrentSite(out string CurrentBrowser)
+        {
+            const int nChars = 256;
+            IntPtr handle;
+            StringBuilder Buff = new StringBuilder(nChars);
+            CurrentBrowser = "";
+            handle = GetForegroundWindow();
+            if (GetWindowText(handle, Buff, nChars) > 0)
+            {
+                string[] ProgramHeader = Buff.ToString().Split(" - ");
+                string ProgramName = ProgramHeader[ProgramHeader.Length - 1];
+
+                foreach (string newtab in GlobalBrowserNewTabName)
+                {
+                    if (ProgramHeader[0].Contains(newtab))
+                    {
+                        return false;
+                    }
+                }
+                foreach (string browser in GlobalBrowserTabName)
+                {
+                    if (ProgramName.Contains(browser))
+                    {
+                        CurrentBrowser = browser;
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+        public static bool CompareBrowserCurrentSite(string[] urls)
+        {
+            string CurrentBrowser;
+            if (BrowserIsFocusedCurrentSite(out CurrentBrowser))
+            {
+                string currentUrl = focusChangeHandler.GetCurrentURL().Split("/")[0];
+                if (!string.IsNullOrEmpty(currentUrl))
+                {
+                    switch (CurrentBrowser)
+                    {
+                        case "Tor":
+                            foreach (string url in urls)
+                                if(currentUrl.Contains("www.torproject.com"))
+                                    if (currentUrl.Contains(url))
+                                        return true;
+                            return false;
+
+                        case "Google":
+                        case "Brave":
+                        case "Edge":
+                        case "Vivaldi":
+                        case "Opera":
+                        case "Yandex":
+                            foreach (string url in urls)
+                                if (currentUrl.Contains(url))
+                                    return true;
+                            return false;
+                        default:
+                                return false;       
+                            
+                    }
+                }
+            }
+            return false;
+        }
+
         public static bool BrowserIsInPrivateMode() {
             string[] ChromiumStyleBrowsers = { "chrome", "brave", "msedge", "opera", "vivaldi", "duckduckgo" };
             try
@@ -144,7 +310,7 @@ namespace Browser
                         ChromeManager.PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         break;
                     case "Brave":
-                        HistoryLocation = localPath + @"\Google\User Data";
+                        HistoryLocation = localPath + @"Google\User Data";
                         ChromeManager.PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
                         //MessageList.Add(ChromeManager.GetTheChromiumTypeHistoryFile(Environment.SpecialFolder.ApplicationData.ToString() + @"\Local\"));
                         break;
@@ -196,7 +362,7 @@ namespace Browser
             }
             return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
-
+        
         public static string[] GetAllBrowsers()
         { // checks for google chrome, firefox, edge, ie, opera, brave, vivaldi, yandex, tor, duckduckgo
             string[] Browsers = new string[1];
@@ -375,6 +541,7 @@ namespace Browser
     }
 
 }
+
 
 
 

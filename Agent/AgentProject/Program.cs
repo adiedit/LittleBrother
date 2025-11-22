@@ -27,7 +27,7 @@ internal class Program
 
     private static void Main(string[] args)
     {
-
+        
 
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;

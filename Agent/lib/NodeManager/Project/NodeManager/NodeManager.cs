@@ -19,8 +19,8 @@ namespace NodeManager
     public class ReadingRules
     {
         private static List<List<ProtobufMessage>> ListOfListMessages = new List<List<ProtobufMessage>>();
+        private static BrowserManager browsermanager = new BrowserManager(ListOfListMessages);
         
-         
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
@@ -93,10 +93,13 @@ namespace NodeManager
                 bool boolean = true;
                 for (int i = 0; i < conditions.Count; i++)
                 {
+
                     boolean = boolean && conditions[i]();
                     Thread.Sleep(50);
                 }
+
                 sharedBool.Value = boolean;
+                //Console.WriteLine("SharedBool Value: " + sharedBool.Value);
                 if (!ThreadIsRunning)
                 {
                     ThreadPool.QueueUserWorkItem(new WaitCallback(delegate (object state) { ifActionThread(actions, sharedBool); }), null);
@@ -181,7 +184,7 @@ namespace NodeManager
                     case "Browser":
                         List<ProtobufMessage> ListForBrowser = new List<ProtobufMessage>();
                         ListOfListMessages.Add(ListForBrowser);
-                        ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, new BrowserManager(ListForBrowser)));
+                        ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
                         break;
 
                 }
@@ -217,29 +220,20 @@ namespace NodeManager
                     string[] varible = condition.Split(" == ");
                     Console.WriteLine(varible[0]);
                     string[] dataArg = varible[0].Split(".");
-                    switch (dataArg[0])
+                    switch (dataArg[0]) // switch for conditions with ==
                     {
                         case "Clock":
                             ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
                             break;
+                        case "Browser":
+                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager ,condition));
+                            break;
                         default:
-
-                            // if there will be some special cases that will require that if like Browser.CurrentSite 
-                            if (varible[1].Contains('"'))
-                            {
-                                var base62Converter = new Base62Converter();
-
-                                Console.WriteLine(base62Converter.Decode(betweenStrings(condition, '"'.ToString(), '"'.ToString())));
-                            }
-                            else
-                            {
-                                Console.WriteLine(varible[1]);
-                            }
                             break;
 
                     }
                 }
-                else {
+                else { // without ==
                     string[] dataArg = condition.Split(".");
                     switch (dataArg[0])
                     {
@@ -325,17 +319,36 @@ namespace NodeManager
                     return () => false;
             }
         }
-        public static Func<bool> Browser(string[] argss, string Condition = "null")
+        public static Func<bool> Browser(string[] argss, BrowserManager browser = null, string Condition = "null")
         { // conditions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
-            switch (FuncName)
+            if (Condition == "null")
             {
-                case "IsPrivateMode":
-                    Console.WriteLine("Browser IsPrivateMode check");
-                    return BrowserManager.BrowserIsInPrivateMode;
-                default:
-                    return () => false;
+                switch (FuncName)
+                {
+                    case "IsPrivateMode":
+                        Console.WriteLine("Browser IsPrivateMode check");
+                        return BrowserManager.BrowserIsInPrivateMode;
+                    default:
+                        return () => false;
+                }
+            }
+            else
+            {
+                switch (FuncName)
+                {
+                    case "CurrentSite":
+                        if (browser != null)
+                        {
+                            Console.WriteLine("Browser CurrentSite check");
+                            string requiredURL = GetSensitiveString(Condition);
+                            return () => browser.CompareBrowserCurrentSite(requiredURL);
+                        }
+                        return () => false;
+                    default:
+                        return () => false;
+                }
             }
         }
         public static Func<ProtobufMessage> Test(string[] argss, string Condition)
