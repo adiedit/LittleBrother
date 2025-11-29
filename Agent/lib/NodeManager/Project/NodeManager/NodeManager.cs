@@ -1,11 +1,15 @@
 ﻿using Base62;
+using Browser;
 using System;
 using System.Data;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using System.Reflection.Metadata;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using SystemControl;
 using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
@@ -14,8 +18,10 @@ namespace NodeManager
 {
     public class ReadingRules
     {
-        private static List<List<byte[]>> ListOfListMessages = new List<List<byte[]>>();
-        public static void readAndExecuteRules(string ruleString, List<byte[]> ProtobufMessages) {
+        private static List<List<ProtobufMessage>> ListOfListMessages = new List<List<ProtobufMessage>>();
+        private static BrowserManager browsermanager = new BrowserManager(ListOfListMessages);
+        
+        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
             foreach (Match iff in ifs) {
@@ -30,18 +36,19 @@ namespace NodeManager
             MessageSender.Start();
         }
 
-        public static void MessageSenderThread(List<byte[]> ProtobufMessages) {
+        public static void MessageSenderThread(List<ProtobufMessage> ProtobufMessages) {
             while (true)
             {
                 for (int i = 0; i < ListOfListMessages.Count; i++)
                 {
                     if (ListOfListMessages[i].Count > 0)
                     {
+                        Thread.Sleep(100);
                         ProtobufMessages.Add(ListOfListMessages[i][0]);
                         ListOfListMessages[i].RemoveAt(0);
                     }
                 }
-                Thread.Sleep(200);
+                Thread.Sleep(50);
             }
         }
 
@@ -53,48 +60,79 @@ namespace NodeManager
             if (end == "") return (text.Substring(p1));
             else return text.Substring(p1, p2 - p1);
         }
-        public static void ifThread(List<Func<bool>> conditions, List<Func<byte[]>> actions)
-        {
-            bool ThreadIsRunning = false;
-            while (true)
+        public static string GetSensitiveString(string str) {
+            if (str.Contains('"'))
             {
-                bool boolean = true;
-                Thread.Sleep(1000);
-                for (int i = 0; i < conditions.Count; i++)
-                {
-                    boolean = boolean && conditions[i]();
-                }
-                if (!ThreadIsRunning)
-                {
-                    Thread Threadd = new Thread(() => ifActionThread(actions, boolean));
-                    Threadd.Start();
-                    ThreadIsRunning = true;
-                }
-                if(!boolean)
-                    ThreadIsRunning = false;
+                var base62Converter = new Base62Converter();
+
+                return base62Converter.Decode(betweenStrings(str, '"'.ToString(), '"'.ToString()));
             }
-        }
-        private static void ifActionThread(List<Func<byte[]>> actions, bool boolean) {
-            List<byte[]> MessageList = new List<byte[]>();
-            bool isRunned = false;
-            ListOfListMessages.Add(MessageList);
-            while (boolean)
+            else
             {
-                if (!isRunned) {
-                    for (int j = 0; j < actions.Count; j++)
-                    {
-                        byte[] temp = actions[j]();
-                        if(temp != null)
-                            MessageList.Add(actions[j]());
-                    }
-                    isRunned = true;
-                }
+                return "ERROR_DOESNT_CONTAIN_QUOTES"; 
             }
         }
 
-        public static void EveryThread(int seconds, List<Func<byte[]>> actions)
+        private class SharedBool
         {
-            List<byte[]> MessageList = new List<byte[]>();
+            private int _value = 0; // 0 = false, 1 = true
+
+            public bool Value
+            {
+                get => Interlocked.CompareExchange(ref _value, 0, 0) == 1;
+                set => Interlocked.Exchange(ref _value, value ? 1 : 0);
+            }
+        }
+
+        public static void ifThread(List<Func<bool>> conditions, List<Func<ProtobufMessage>> actions)
+        {
+            bool ThreadIsRunning = false;
+            SharedBool sharedBool = new SharedBool();
+            while (true)
+            {
+                bool boolean = true;
+                for (int i = 0; i < conditions.Count; i++)
+                {
+
+                    boolean = boolean && conditions[i]();
+                    Thread.Sleep(50);
+                }
+
+                sharedBool.Value = boolean;
+                //Console.WriteLine("SharedBool Value: " + sharedBool.Value);
+                if (!ThreadIsRunning)
+                {
+                    ThreadPool.QueueUserWorkItem(new WaitCallback(delegate (object state) { ifActionThread(actions, sharedBool); }), null);
+                    ThreadIsRunning = true;
+                    Thread.Sleep(100);
+                }
+            }
+        }
+        private static void ifActionThread(List<Func<ProtobufMessage>> actions, SharedBool sharedBool) {
+            List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
+            bool isRunned = false;
+            ListOfListMessages.Add(MessageList);
+            while (true)
+            {
+                Thread.Sleep(100);
+                if (sharedBool.Value && !isRunned)
+                {
+                    for (int j = 0; j < actions.Count; j++)
+                    {
+                        ProtobufMessage temp = actions[j]();
+                        if (temp.ProtobufData != null)
+                            MessageList.Add(temp);
+                    }
+                    isRunned = true;
+                }
+                if(!sharedBool.Value)
+                    isRunned = false;
+            }
+        }
+
+        public static ProtobufMessage EveryThread(int seconds, List<Func<ProtobufMessage>> actions)
+        {
+            List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
             ListOfListMessages.Add(MessageList);
             while (true)
             {
@@ -131,7 +169,7 @@ namespace NodeManager
                     return false;
             }
         }
-        private static void ActionsChecking(List<Func<byte[]>> ActionsForActions, string ActionString, string Condition) { 
+        private static void ActionsChecking(List<Func<ProtobufMessage>> ActionsForActions, string ActionString, string Condition) { 
             string[] actions = ActionString.Split("; ");
             foreach (string action in actions)
             {
@@ -141,25 +179,29 @@ namespace NodeManager
                 switch (category)
                 {
                     case "Test":
-                        ActionsForActions.Add(new Func<byte[]>(() => Test(subactions.Skip(1).ToArray(), Condition)));
+                        ActionsForActions.Add(Test(subactions.Skip(1).ToArray(), Condition));
                         break;
+                    case "Browser":
+                        List<ProtobufMessage> ListForBrowser = new List<ProtobufMessage>();
+                        ListOfListMessages.Add(ListForBrowser);
+                        ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
+                        break;
+
                 }
             }
         }
 
-        public static byte[] EveryChecking(string everyString, string AdditionalCondition = "")
+        public static Func<ProtobufMessage> EveryChecking(string everyString, string AdditionalCondition = "")
         {
-            List<Func<byte[]>> ActionsForActions = new List<Func<byte[]>>();
+            List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
 
             string everySeconds = betweenStrings(everyString, "[", "]");
             int seconds = int.Parse(everySeconds);
             
             string doEvery = betweenStrings(everyString, "{", "}");
             ActionsChecking(ActionsForActions, doEvery, $"{AdditionalCondition} every[{everySeconds}]");
-                
-            Thread Thread = new Thread(() => EveryThread(seconds, ActionsForActions ));
-            Thread.Start();
-            return null;
+
+            return () => EveryThread(seconds, ActionsForActions);
         }
 
         
@@ -169,7 +211,7 @@ namespace NodeManager
             string[] conditions = ConditionsString.Split(" && ");
 
             List<Func<bool>> ConditionsActions = new List<Func<bool>>();
-            List<Func<byte[]>> ActionsForActions = new List<Func<byte[]>>();
+            List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
             foreach (string condition in conditions)
             {
                 Console.WriteLine("condition: " + condition);
@@ -178,26 +220,31 @@ namespace NodeManager
                     string[] varible = condition.Split(" == ");
                     Console.WriteLine(varible[0]);
                     string[] dataArg = varible[0].Split(".");
-                    switch (dataArg[0])
+                    switch (dataArg[0]) // switch for conditions with ==
                     {
                         case "Clock":
                             ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
                             break;
+                        case "Browser":
+                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager ,condition));
+                            break;
                         default:
-
-                            // if there will be some special cases that will require that if like Browser.CurrentSite 
-                            if (varible[1].Contains('"'))
-                            {
-                                var base62Converter = new Base62Converter();
-
-                                Console.WriteLine(base62Converter.Decode(betweenStrings(condition, '"'.ToString(), '"'.ToString())));
-                            }
-                            else
-                            {
-                                Console.WriteLine(varible[1]);
-                            }
                             break;
 
+                    }
+                }
+                else { // without ==
+                    string[] dataArg = condition.Split(".");
+                    switch (dataArg[0])
+                    {
+                        case "System":
+                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray()));
+                            break;
+                        case "Browser":
+                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray()));
+                            break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -206,7 +253,7 @@ namespace NodeManager
                 var everys = Regex.Matches(ifString, @"<every>(.*?)</every>");
                 foreach (Match every in everys)
                 {
-                    ActionsForActions.Add(new Func<byte[]>(() => EveryChecking(every.Groups[1].Value, ConditionsString)));
+                    ActionsForActions.Add(EveryChecking(every.Groups[1].Value, ConditionsString));
                 }
                 string temp = Regex.Replace(ifString, @"<every>.*?</every>", "", RegexOptions.Singleline);
                 string dos1 = betweenStrings(ifString, "{", "}");
@@ -222,24 +269,112 @@ namespace NodeManager
                 Thread.Start();
             }
         }
+        public static Func<ProtobufMessage> Browser(string[] argss, string Condition, BrowserManager browser)
+        { // actions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "HistoryDump":
+                    return () => browser.BrowserHistoryDump(Condition);
+            }
+            return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
 
-        public static byte[] Test(string[] argss, string Condition)
+        // Later we can add some system functions here
+        //public static ProtobufMessage System(string[] argss, string Condition) 
+        //{ // actions
+        //    string[] temp = argss[0].Split("(");
+        //    string FuncName = temp[0];
+        //    string FuncArg = betweenStrings(argss[0], "(", ")");
+        //    switch (FuncName)
+        //    {
+        //        case "HistoryDump":
+        //            System.BrowserHistoryDump(Condition);
+        //            break;
+        //    }
+        //    return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        //}
+        public static Func<bool> System(string[] argss, string Condition = "null")
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "IsFocused":
+                    if(FuncArg == "Browsers")
+                    {
+                        return BrowserManager.BrowserIsFocused;
+                    }
+                    return () => ProgramWindow.ProgramIsFocused(FuncArg);
+                case "IsWindowOpened":
+                    if (FuncArg == "Browsers")
+                    {
+                        return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
+                    }
+                    return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
+                default:
+                    return () => false;
+            }
+        }
+        public static Func<bool> Browser(string[] argss, BrowserManager browser = null, string Condition = "null")
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            if (Condition == "null")
+            {
+                switch (FuncName)
+                {
+                    case "IsPrivateMode":
+                        Console.WriteLine("Browser IsPrivateMode check");
+                        return BrowserManager.BrowserIsInPrivateMode;
+                    default:
+                        return () => false;
+                }
+            }
+            else
+            {
+                switch (FuncName)
+                {
+                    case "CurrentSite":
+                        if (browser != null)
+                        {
+                            Console.WriteLine("Browser CurrentSite check");
+                            string requiredURL = GetSensitiveString(Condition);
+                            return () => browser.CompareBrowserCurrentSite(requiredURL);
+                        }
+                        return () => false;
+                    default:
+                        return () => false;
+                }
+            }
+        }
+        public static Func<ProtobufMessage> Test(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
+            Console.WriteLine("FuncArg ->" + FuncArg);
             string FullActionName = "Test.";
             switch (FuncName)
             {
                 case "Print":
                     FullActionName += "Print";
                     SimpleStringOutputt simpleStringOutputt = new SimpleStringOutputt(new RuleIndicatorr(Condition, FullActionName), FuncArg);
+                    ProtobufMessage msg = new ProtobufMessage
+                    {
+                        ProtobufType = "SimpleStringOutput",
+                        ProtobufData = simpleStringOutputt.ToByteArray()
+                    };
                     Console.WriteLine($"RuleIndicator: {Condition}:{FullActionName}");
                     Console.WriteLine(FuncArg);
-                    return simpleStringOutputt.ToByteArray();
+                    
+                    return () => msg;
                 //break;
                 default:
-                    return null;
+                    return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
             }
         }
     }

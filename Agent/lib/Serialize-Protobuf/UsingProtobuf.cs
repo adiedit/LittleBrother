@@ -2,6 +2,11 @@
 
 namespace UsingProtobuf
 {
+    public struct ProtobufMessage {
+        public string ProtobufType;
+        public byte[] ProtobufData;
+    }
+
     public class RuleIndicatorr { 
 
         private RuleIndicator ruleIndicator;
@@ -32,13 +37,18 @@ namespace UsingProtobuf
     public class SimpleStringOutputt {
 
         private SimpleStringOutput simpleStringOutput;
-        public SimpleStringOutputt(RuleIndicatorr ruleIndicatorr, string Output) {
-            simpleStringOutput = new SimpleStringOutput {RuleIndicator = ruleIndicatorr.GetRuleIndicator() , Output = Output };
+        public SimpleStringOutputt(RuleIndicatorr ruleIndicator, string Output) {
+            simpleStringOutput = new SimpleStringOutput {RuleIndicator = ruleIndicator.GetRuleIndicator() , Output = Output };
         }
         public SimpleStringOutputt(RuleIndicator ruleIndicator, string Output)
         {
             simpleStringOutput = new SimpleStringOutput { RuleIndicator = ruleIndicator, Output = Output };
         }
+        public SimpleStringOutputt(string Condition, string action, string Output)
+        {
+            simpleStringOutput = new SimpleStringOutput { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = action } , Output = Output };
+        }
+
         public string GetOutput() {
             return simpleStringOutput.Output;
         }
@@ -51,6 +61,86 @@ namespace UsingProtobuf
         public SimpleStringOutput GetSimpleStringOutput() { return simpleStringOutput; }
         public void FromByteArray(byte[] data) {
             simpleStringOutput = SimpleStringOutput.Parser.ParseFrom(data);
+        }
+    }
+    public class HistoryDumpOutputt
+    {
+        private HistoryDumpOutput simpleDumpOutput;
+
+        public HistoryDumpOutputt(RuleIndicator ruleIndicator, string BrowserName, string UserProfile, byte[] bytes)
+        {
+            simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = ruleIndicator, BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
+        }
+
+        public HistoryDumpOutputt(RuleIndicatorr ruleIndicator, string BrowserName, string UserProfile, byte[] bytes)
+        {
+            simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
+        }
+
+        public HistoryDumpOutputt(string Condition, string Action, string BrowserName, string UserProfile, byte[] bytes)
+        {
+            simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
+        }
+        public RuleIndicator GetRuleIndicator()
+        {
+            return simpleDumpOutput.RuleIndicator;
+        }
+        public void SetRuleIndicator(RuleIndicator ruleIndicator)
+        {
+            simpleDumpOutput.RuleIndicator = ruleIndicator;
+        }
+
+        public string GetCondititon()
+        {
+            return simpleDumpOutput.RuleIndicator.Condition;
+        }
+        public void SetCondition(string condition)
+        {
+            simpleDumpOutput.RuleIndicator.Condition = condition;
+        }
+
+        public string GetAction()
+        {
+            return simpleDumpOutput.RuleIndicator.Action;
+        }
+
+        public void SetAction(string action)
+        {
+            simpleDumpOutput.RuleIndicator.Action = action;
+        }
+
+        public string GetBrowserName()
+        {
+            return simpleDumpOutput.BrowserName;
+        }
+
+        public void SetBrowserName(string browserName)
+        {
+            simpleDumpOutput.BrowserName = browserName;
+        }
+        public string GetUserProfile()
+        {
+            return simpleDumpOutput.UserProfile;
+        }
+
+        public void SetUserProfile(string userProfile)
+        {
+            simpleDumpOutput.UserProfile = userProfile;
+        }
+
+        public byte[] GetHistoryFile()
+        {
+            return simpleDumpOutput.HistoryFile.ToByteArray();
+        }
+
+        public void SetHistoryFile(byte[] bytes)
+        {
+            simpleDumpOutput.HistoryFile = ByteString.CopyFrom(bytes);
+        }
+
+        public byte[] ToByteArray()
+        {
+            return simpleDumpOutput.ToByteArray();
         }
     }
 }

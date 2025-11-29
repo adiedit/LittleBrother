@@ -1,24 +1,33 @@
 ﻿using Base62;
+using Browser;
 using Crypto;
 using DataLocker;
+using Google.Protobuf.WellKnownTypes;
 using InterruptAgent;
+using Microsoft.AspNetCore.Http;
 using Network;
 using NodeManager;
 using System.Buffers.Text;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Web;
+using SystemControl;
 using SystemLibrary;
+using UsingProtobuf;
 internal class Program
 {
+
     private static void Main(string[] args)
     {
+        
 
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
@@ -39,7 +48,7 @@ internal class Program
         SymmetricKey Skey = new SymmetricKey(symmetricKey);
         Net net = new Net(sock, symmetricKey);
         List<string> CommandOutputs = new List<string>();
-        List<byte[]> ProtobufMessages = new List<byte[]>();
+        List<ProtobufMessage> ProtobufMessages = new List<ProtobufMessage>();
         InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs);
 
         net.SendEncryptedStringToServer($"Hello Server!\nMy Version is {version}");
@@ -100,6 +109,7 @@ internal class Program
                 }
                 if (CanHandleInterrupts)
                 {
+                    
                     net.SendEncryptedStringToServer("INTERRUPT_READY_FOR_COMMAND");
                     net.SendEncryptedStringToServer("rules?");
                     answer = net.ReceiveDecryptedMessageToString();
@@ -108,9 +118,7 @@ internal class Program
                         string output = net.ReceiveDecryptedMessageToString();
                         ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
-
-
-                        DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(net, CommandOutputs, ProtobufMessages);
+                        DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 
                         Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
                         //Thread TestThread = new Thread(interruptHandle.TestFunc);
