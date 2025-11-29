@@ -3,6 +3,9 @@ using System.Diagnostics;
 using System.Management;
 using System.Runtime.InteropServices;
 using System.Text;
+using System;
+using System.Drawing;
+using UsingProtobuf;
 namespace SystemControl
 {
     public static class Win32Native
@@ -248,8 +251,69 @@ namespace SystemControl
 
         [DllImport("user32.dll")]
         static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
-        
-        
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto, ExactSpelling = true)]
+        public static extern IntPtr GetDesktopWindow();
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Rect
+        {
+            public int Left;
+            public int Top;
+            public int Right;
+            public int Bottom;
+        }
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetWindowRect(IntPtr hWnd, ref Rect rect);
+
+        private static Image CaptureDesktop()
+        {
+            return CaptureWindow(GetDesktopWindow());
+        }
+
+        private static Bitmap CaptureActiveWindow()
+        {
+            return CaptureWindow(GetForegroundWindow());
+        }
+
+        private static Bitmap CaptureWindow(IntPtr handle)
+        {
+            var rect = new Rect();
+            GetWindowRect(handle, ref rect);
+            var bounds = new Rectangle(rect.Left, rect.Top, rect.Right - rect.Left, rect.Bottom - rect.Top);
+            var result = new Bitmap(bounds.Width, bounds.Height);
+
+            using (var graphics = Graphics.FromImage(result))
+            {
+                graphics.CopyFromScreen(new Point(bounds.Left, bounds.Top), Point.Empty, bounds.Size);
+            }
+
+            return result;
+        }
+        private static byte[] ImageToByte(Image img)
+        {
+            ImageConverter converter = new ImageConverter();
+            return (byte[])converter.ConvertTo(img, typeof(byte[]));
+        }
+
+
+        public static ProtobufMessage ScreenShotActiveWindow(string Condition)
+        {
+            Image img = CaptureActiveWindow();
+            ScreenShotOutputt outputt = new ScreenShotOutputt(Condition, "ScreenShotActiveWindow", ImageToByte(img));
+
+            ProtobufMessage protobuf = new ProtobufMessage() { ProtobufType = "ScreenShotOutput", ProtobufData = outputt.ToByteArray() };
+            return protobuf;
+        }
+        public static ProtobufMessage ScreenShotDesktop(string Condition)
+        {
+            Image img = CaptureDesktop();
+            ScreenShotOutputt outputt = new ScreenShotOutputt(Condition, "ScreenShotDesktop", ImageToByte(img));
+
+            ProtobufMessage protobuf = new ProtobufMessage() { ProtobufType = "ScreenShotOutput", ProtobufData = outputt.ToByteArray() };
+            return protobuf;
+        }
         public static bool ProgramWindowIsOpened(string[] programNames)
         {   
             foreach (string programName in programNames)

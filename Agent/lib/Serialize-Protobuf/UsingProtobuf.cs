@@ -143,4 +143,32 @@ namespace UsingProtobuf
             return simpleDumpOutput.ToByteArray();
         }
     }
+    public class ScreenShotOutputt
+    {
+        private ScreenShotOutput screenShotOutput;
+        public ScreenShotOutputt(RuleIndicator ruleIndicator, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = ruleIndicator, ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public ScreenShotOutputt(RuleIndicatorr ruleIndicator, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public ScreenShotOutputt(string Condition, string Action, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public byte[] GetScreenshotFile()
+        {
+            return screenShotOutput.ScreenshotFile.ToByteArray();
+        }
+        public void SetScreenshotFile(byte[] bytes)
+        {
+            screenShotOutput.ScreenshotFile = ByteString.CopyFrom(bytes);
+        }
+        public byte[] ToByteArray()
+        {
+            return screenShotOutput.ToByteArray();
+        }
+    }
 }

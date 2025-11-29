@@ -27,14 +27,16 @@ public static partial class SerializeReflection {
           "dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4uUnVsZUluZGljYXRvchIOCgZP",
           "dXRwdXQYAiABKAkieQoRSGlzdG9yeUR1bXBPdXRwdXQSJQoNUnVsZUluZGlj",
           "YXRvchgBIAEoCzIOLlJ1bGVJbmRpY2F0b3ISEwoLQnJvd3Nlck5hbWUYAiAB",
-          "KAkSEwoLVXNlclByb2ZpbGUYAyABKAkSEwoLSGlzdG9yeUZpbGUYBCABKAxi",
-          "BnByb3RvMw=="));
+          "KAkSEwoLVXNlclByb2ZpbGUYAyABKAkSEwoLSGlzdG9yeUZpbGUYBCABKAwi",
+          "UQoQU2NyZWVuU2hvdE91dHB1dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4u",
+          "UnVsZUluZGljYXRvchIWCg5TY3JlZW5zaG90RmlsZRgCIAEoDGIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::RuleIndicator), global::RuleIndicator.Parser, new[]{ "Condition", "Action" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::SimpleStringOutput), global::SimpleStringOutput.Parser, new[]{ "RuleIndicator", "Output" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::HistoryDumpOutput), global::HistoryDumpOutput.Parser, new[]{ "RuleIndicator", "BrowserName", "UserProfile", "HistoryFile" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::HistoryDumpOutput), global::HistoryDumpOutput.Parser, new[]{ "RuleIndicator", "BrowserName", "UserProfile", "HistoryFile" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::ScreenShotOutput), global::ScreenShotOutput.Parser, new[]{ "RuleIndicator", "ScreenshotFile" }, null, null, null, null)
         }));
   }
   #endregion
@@ -838,6 +840,253 @@ public sealed partial class HistoryDumpOutput : pb::IMessage<HistoryDumpOutput>
         }
         case 34: {
           HistoryFile = input.ReadBytes();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class ScreenShotOutput : pb::IMessage<ScreenShotOutput>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<ScreenShotOutput> _parser = new pb::MessageParser<ScreenShotOutput>(() => new ScreenShotOutput());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<ScreenShotOutput> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::SerializeReflection.Descriptor.MessageTypes[3]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ScreenShotOutput() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ScreenShotOutput(ScreenShotOutput other) : this() {
+    ruleIndicator_ = other.ruleIndicator_ != null ? other.ruleIndicator_.Clone() : null;
+    screenshotFile_ = other.screenshotFile_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public ScreenShotOutput Clone() {
+    return new ScreenShotOutput(this);
+  }
+
+  /// <summary>Field number for the "RuleIndicator" field.</summary>
+  public const int RuleIndicatorFieldNumber = 1;
+  private global::RuleIndicator ruleIndicator_;
+  /// <summary>
+  /// For ScreenShotOutput
+  /// </summary>
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public global::RuleIndicator RuleIndicator {
+    get { return ruleIndicator_; }
+    set {
+      ruleIndicator_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "ScreenshotFile" field.</summary>
+  public const int ScreenshotFileFieldNumber = 2;
+  private pb::ByteString screenshotFile_ = pb::ByteString.Empty;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pb::ByteString ScreenshotFile {
+    get { return screenshotFile_; }
+    set {
+      screenshotFile_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as ScreenShotOutput);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(ScreenShotOutput other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (!object.Equals(RuleIndicator, other.RuleIndicator)) return false;
+    if (ScreenshotFile != other.ScreenshotFile) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (ruleIndicator_ != null) hash ^= RuleIndicator.GetHashCode();
+    if (ScreenshotFile.Length != 0) hash ^= ScreenshotFile.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (ScreenshotFile.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteBytes(ScreenshotFile);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (ruleIndicator_ != null) {
+      output.WriteRawTag(10);
+      output.WriteMessage(RuleIndicator);
+    }
+    if (ScreenshotFile.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteBytes(ScreenshotFile);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (ruleIndicator_ != null) {
+      size += 1 + pb::CodedOutputStream.ComputeMessageSize(RuleIndicator);
+    }
+    if (ScreenshotFile.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeBytesSize(ScreenshotFile);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(ScreenShotOutput other) {
+    if (other == null) {
+      return;
+    }
+    if (other.ruleIndicator_ != null) {
+      if (ruleIndicator_ == null) {
+        RuleIndicator = new global::RuleIndicator();
+      }
+      RuleIndicator.MergeFrom(other.RuleIndicator);
+    }
+    if (other.ScreenshotFile.Length != 0) {
+      ScreenshotFile = other.ScreenshotFile;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 18: {
+          ScreenshotFile = input.ReadBytes();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          if (ruleIndicator_ == null) {
+            RuleIndicator = new global::RuleIndicator();
+          }
+          input.ReadMessage(RuleIndicator);
+          break;
+        }
+        case 18: {
+          ScreenshotFile = input.ReadBytes();
           break;
         }
       }

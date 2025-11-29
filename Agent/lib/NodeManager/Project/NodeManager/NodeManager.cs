@@ -9,8 +9,8 @@ using System.Reflection.Metadata;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
-using SystemControl;
 using UsingProtobuf;
+using SystemControl;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -186,7 +186,9 @@ namespace NodeManager
                         ListOfListMessages.Add(ListForBrowser);
                         ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
                         break;
-
+                    case "System":
+                        ActionsForActions.Add(System(subactions.Skip(1).ToArray(), Condition));
+                        break;
                 }
             }
         }
@@ -283,20 +285,21 @@ namespace NodeManager
         }
 
         // Later we can add some system functions here
-        //public static ProtobufMessage System(string[] argss, string Condition) 
-        //{ // actions
-        //    string[] temp = argss[0].Split("(");
-        //    string FuncName = temp[0];
-        //    string FuncArg = betweenStrings(argss[0], "(", ")");
-        //    switch (FuncName)
-        //    {
-        //        case "HistoryDump":
-        //            System.BrowserHistoryDump(Condition);
-        //            break;
-        //    }
-        //    return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
-        //}
-        public static Func<bool> System(string[] argss, string Condition = "null")
+        public static Func<ProtobufMessage> System(string[] argss, string Condition)
+        { // actions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "ScreenShotActiveWindow":
+                    return () => ProgramWindow.ScreenShotActiveWindow(Condition);
+                case "ScreenShotDesktop":
+                    return () => ProgramWindow.ScreenShotDesktop(Condition);
+            }
+            return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+        public static Func<bool> System(string[] argss/*, string Condition = "null" no use for this yet*/ )
         { // conditions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
