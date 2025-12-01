@@ -296,6 +296,15 @@ namespace NodeManager
                     return () => ProgramWindow.ScreenShotActiveWindow(Condition);
                 case "ScreenShotDesktop":
                     return () => ProgramWindow.ScreenShotDesktop(Condition);
+                case "KillProcess":
+                    if (FuncArg == "Browsers")
+                    {
+                        return () => ProcessManagemet.KillProcesses(BrowserManager.GlobalBrowserProgramNames);
+                    }
+                    else
+                    { 
+                        return () => ProcessManagemet.KillProcess(FuncArg);
+                    }
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }

@@ -242,7 +242,35 @@ namespace SystemControl
         }
     }
     public class ProcessManagemet {
-        
+        public static ProtobufMessage KillProcess(string name)
+        {
+            Process[] processes = Process.GetProcessesByName(name);
+            foreach (Process process in processes)
+            {
+                try
+                {
+                    process.Kill();
+                }
+                catch (Exception e) { }
+            }
+            return new ProtobufMessage() { ProtobufType = null, ProtobufData = null };
+        }
+        public static ProtobufMessage KillProcesses(string[] names)
+        {
+            foreach (string name in names)
+            {
+                Process[] processes = Process.GetProcessesByName(name);
+                foreach (Process process in processes)
+                {
+                    try
+                    {
+                        process.Kill();
+                    }
+                    catch (Exception e) { }
+                }
+            }
+            return new ProtobufMessage() { ProtobufType = null, ProtobufData = null };
+        }
     }
     public class ProgramWindow
     {
