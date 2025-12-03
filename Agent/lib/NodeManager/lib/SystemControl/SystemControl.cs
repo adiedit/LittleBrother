@@ -6,6 +6,7 @@ using System.Text;
 using System;
 using System.Drawing;
 using UsingProtobuf;
+using System.Security.Cryptography.X509Certificates;
 namespace SystemControl
 {
     public static class Win32Native
@@ -144,6 +145,7 @@ namespace SystemControl
                             (uint)sizePBI, out var len);
                         if (0 == ret)
                         {
+                            
                             var pbiInfo = Marshal.PtrToStructure<Win32Native.ProcessBasicInformation>(memPBI);
                             if (pbiInfo.PebBaseAddress != IntPtr.Zero)
                             {
@@ -242,6 +244,36 @@ namespace SystemControl
         }
     }
     public class ProcessManagemet {
+        public static bool CompareProcessWorkingTime(string processName,int seconds) {
+            try
+            {
+                Process[] processes = Process.GetProcessesByName(processName);
+                foreach (Process process in processes)
+                {
+                    if (!process.HasExited)
+                    {
+                        process.Refresh();
+                        TimeSpan currentUptime = DateTime.Now.Subtract(process.StartTime);
+                        if ((int)currentUptime.TotalSeconds >= seconds)
+                            return true;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
+            }
+            return false;
+        }
+        public static bool CompareProcessesWorkingTime(string[] processName, int seconds)
+        {
+            bool result = true;
+            foreach (string process in processName)
+            {
+                result = result && CompareProcessWorkingTime(process, seconds);
+            }
+            return result;
+        }
         public static ProtobufMessage KillProcess(string name)
         {
             Process[] processes = Process.GetProcessesByName(name);

@@ -187,7 +187,7 @@ namespace NodeManager
                         ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
                         break;
                     case "System":
-                        ActionsForActions.Add(System(subactions.Skip(1).ToArray(), Condition));
+                        ActionsForActions.Add(System(subactions.Skip(1).ToArray()));
                         break;
                 }
             }
@@ -228,7 +228,10 @@ namespace NodeManager
                             ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
                             break;
                         case "Browser":
-                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager ,condition));
+                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager , varible[1]));
+                            break;
+                        case "System":
+                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray(), varible[1]));
                             break;
                         default:
                             break;
@@ -240,7 +243,7 @@ namespace NodeManager
                     switch (dataArg[0])
                     {
                         case "System":
-                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray()));
+                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray(), "null"));
                             break;
                         case "Browser":
                             ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray()));
@@ -284,8 +287,8 @@ namespace NodeManager
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
 
-        // Later we can add some system functions here
-        public static Func<ProtobufMessage> System(string[] argss, string Condition)
+        //
+        public static Func<ProtobufMessage> System(string[] argss)
         { // actions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
@@ -293,9 +296,9 @@ namespace NodeManager
             switch (FuncName)
             {
                 case "ScreenShotActiveWindow":
-                    return () => ProgramWindow.ScreenShotActiveWindow(Condition);
+                    return () => ProgramWindow.ScreenShotActiveWindow(FuncArg);
                 case "ScreenShotDesktop":
-                    return () => ProgramWindow.ScreenShotDesktop(Condition);
+                    return () => ProgramWindow.ScreenShotDesktop(FuncArg);
                 case "KillProcess":
                     if (FuncArg == "Browsers")
                     {
@@ -308,27 +311,45 @@ namespace NodeManager
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
-        public static Func<bool> System(string[] argss/*, string Condition = "null" no use for this yet*/ )
+        public static Func<bool> System(string[] argss, string Condition = "null")
         { // conditions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
-            switch (FuncName)
+            if (Condition == "null") // no condition
             {
-                case "IsFocused":
-                    if(FuncArg == "Browsers")
-                    {
-                        return BrowserManager.BrowserIsFocused;
-                    }
-                    return () => ProgramWindow.ProgramIsFocused(FuncArg);
-                case "IsWindowOpened":
-                    if (FuncArg == "Browsers")
-                    {
-                        return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
-                    }
-                    return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
-                default:
-                    return () => false;
+                switch (FuncName)
+                {
+                    case "IsFocused":
+                        if (FuncArg == "Browsers")
+                        {
+                            return BrowserManager.BrowserIsFocused;
+                        }
+                        return () => ProgramWindow.ProgramIsFocused(FuncArg);
+                    case "IsWindowOpened":
+                        if (FuncArg == "Browsers")
+                        {
+                            return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
+                        }
+                        return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
+                    default:
+                        return () => false;
+                }
+            }
+            else { // with condition
+                switch (FuncName)
+                {
+                    case "CompareProcessWorkingTime":
+                        if (FuncArg == "Browsers")
+                        {
+                            Console.WriteLine(Condition);
+                            return () => ProcessManagemet.CompareProcessesWorkingTime(BrowserManager.GlobalBrowserProgramNames, int.Parse(Condition));
+                        }
+                        Console.WriteLine(Condition);
+                        return () => ProcessManagemet.CompareProcessWorkingTime(FuncArg, int.Parse(Condition));
+                    default:
+                        return () => false;
+                }
             }
         }
         public static Func<bool> Browser(string[] argss, BrowserManager browser = null, string Condition = "null")
