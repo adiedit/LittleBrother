@@ -24,3 +24,7 @@ message ScreenShotOutput {
     RuleIndicator RuleIndicator = 1;
     bytes ScreenshotFile = 2;
 }
+message KeyLoggerOutput {
+    RuleIndicator RuleIndicator = 1;
+    string Log = 2;
+}

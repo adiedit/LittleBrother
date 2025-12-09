@@ -9,8 +9,8 @@ using System.Reflection.Metadata;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
-using UsingProtobuf;
 using SystemControl;
+using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -20,9 +20,19 @@ namespace NodeManager
     {
         private static List<List<ProtobufMessage>> ListOfListMessages = new List<List<ProtobufMessage>>();
         private static BrowserManager browsermanager = new BrowserManager(ListOfListMessages);
-        
+        private static SharedBool KeyLogBool = new SharedBool();
+        private static SharedBool AbleToSendKeyLogBool = new SharedBool();
+
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages) {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
+            if (rule.Contains("System.StartKeyLog()"))
+            {
+                List<ProtobufMessage> messages = new List<ProtobufMessage>();
+                ListOfListMessages.Add(messages);
+                KeyLogBool.Value = false;
+                Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool,AbleToSendKeyLogBool, messages));
+                t.Start();
+            }
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
             foreach (Match iff in ifs) {
                 IfChecking(iff.Groups[1].Value);
@@ -70,17 +80,6 @@ namespace NodeManager
             else
             {
                 return "ERROR_DOESNT_CONTAIN_QUOTES"; 
-            }
-        }
-
-        private class SharedBool
-        {
-            private int _value = 0; // 0 = false, 1 = true
-
-            public bool Value
-            {
-                get => Interlocked.CompareExchange(ref _value, 0, 0) == 1;
-                set => Interlocked.Exchange(ref _value, value ? 1 : 0);
             }
         }
 
@@ -206,7 +205,10 @@ namespace NodeManager
             return () => EveryThread(seconds, ActionsForActions);
         }
 
-        
+        private static Func<bool> MakeOpposite(Func<bool> original)
+        {
+            return () => !original();
+        }
         public static void IfChecking(string ifString)
         {
             string ConditionsString = betweenStrings(ifString, "[", "]");
@@ -217,7 +219,7 @@ namespace NodeManager
             foreach (string condition in conditions)
             {
                 Console.WriteLine("condition: " + condition);
-                if (condition.Contains('='))
+                if (condition.Contains("=="))
                 {
                     string[] varible = condition.Split(" == ");
                     Console.WriteLine(varible[0]);
@@ -235,18 +237,40 @@ namespace NodeManager
 
                     }
                 }
-                else { // without ==
-                    string[] dataArg = condition.Split(".");
-                    switch (dataArg[0])
+                else {
+                    if (condition.Contains("!="))
                     {
-                        case "System":
-                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray()));
-                            break;
-                        case "Browser":
-                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray()));
-                            break;
-                        default:
-                            break;
+                        string[] varible = condition.Split(" != ");
+                        Console.WriteLine(varible[0]);
+                        string[] dataArgs = varible[0].Split(".");
+                        switch (dataArgs[0]) // switch for conditions with !=
+                        {
+                            case "Clock":
+                                ConditionsActions.Add(MakeOpposite(() => ClockChecker(dataArgs.Skip(1).ToArray(), varible[1])));
+                                break;
+                            case "Browser":
+                                ConditionsActions.Add(MakeOpposite(Browser(dataArgs.Skip(1).ToArray(), browsermanager, condition)));
+                                break;
+                            default:
+                                break;
+
+                        }
+                    }
+                    else
+                    {
+                        // without ==
+                        string[] dataArg = condition.Split(".");
+                        switch (dataArg[0])
+                        {
+                            case "System":
+                                ConditionsActions.Add(System(dataArg.Skip(1).ToArray()));
+                                break;
+                            case "Browser":
+                                ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray()));
+                                break;
+                            default:
+                                break;
+                        }
                     }
                 }
             }
@@ -292,6 +316,10 @@ namespace NodeManager
             string FuncArg = betweenStrings(argss[0], "(", ")");
             switch (FuncName)
             {
+                case "StartKeyLog":
+                    return () => KeyLogging.LunchKeyLog(KeyLogBool);
+                case "StopKeyLog":
+                    return () => KeyLogging.StopKeyLog(KeyLogBool);
                 case "ScreenShotActiveWindow":
                     return () => ProgramWindow.ScreenShotActiveWindow(Condition);
                 case "ScreenShotDesktop":

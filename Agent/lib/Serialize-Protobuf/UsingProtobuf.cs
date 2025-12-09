@@ -6,7 +6,16 @@ namespace UsingProtobuf
         public string ProtobufType;
         public byte[] ProtobufData;
     }
+    public class SharedBool
+    {
+        private int _value = 0; // 0 = false, 1 = true
 
+        public bool Value
+        {
+            get => Interlocked.CompareExchange(ref _value, 0, 0) == 1;
+            set => Interlocked.Exchange(ref _value, value ? 1 : 0);
+        }
+    }
     public class RuleIndicatorr { 
 
         private RuleIndicator ruleIndicator;
@@ -171,4 +180,34 @@ namespace UsingProtobuf
             return screenShotOutput.ToByteArray();
         }
     }
+
+    public class KeyLoggerOutputt
+    {
+        private KeyLoggerOutput keyLoggerOutput;
+        public KeyLoggerOutputt(RuleIndicator ruleIndicator, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator, Log = log };
+        }
+        public KeyLoggerOutputt(RuleIndicatorr ruleIndicator, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), Log = log };
+        }
+        public KeyLoggerOutputt(string Condition, string Action, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, Log = log };
+        }
+        public string GetLog()
+        {
+            return keyLoggerOutput.Log;
+        }
+        public void SetScreenshotFile(string log)
+        {
+            keyLoggerOutput.Log = log;
+        }
+        public byte[] ToByteArray()
+        {
+            return keyLoggerOutput.ToByteArray();
+        }
+    }
+
 }
