@@ -26,5 +26,6 @@ message ScreenShotOutput {
 }
 message KeyLoggerOutput {
     RuleIndicator RuleIndicator = 1;
-    string Log = 2;
+    string WindowTitle = 2;
+    string Log = 3;
 }

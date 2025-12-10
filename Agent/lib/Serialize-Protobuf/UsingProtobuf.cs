@@ -184,23 +184,32 @@ namespace UsingProtobuf
     public class KeyLoggerOutputt
     {
         private KeyLoggerOutput keyLoggerOutput;
-        public KeyLoggerOutputt(RuleIndicator ruleIndicator, string log)
+        public KeyLoggerOutputt(RuleIndicator ruleIndicator, string CurrentWindowName, string log)
         {
-            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator, Log = log };
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator, WindowTitle = CurrentWindowName, Log = log };
         }
-        public KeyLoggerOutputt(RuleIndicatorr ruleIndicator, string log)
+        public KeyLoggerOutputt(RuleIndicatorr ruleIndicator, string CurrentWindowName, string log)
         {
-            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), Log = log };
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), WindowTitle = CurrentWindowName, Log = log };
         }
-        public KeyLoggerOutputt(string Condition, string Action, string log)
+        public KeyLoggerOutputt(string Condition, string Action, string CurrentWindowName, string log)
         {
-            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, Log = log };
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, WindowTitle = CurrentWindowName, Log = log };
+        }
+
+        public string GetWindowTitle()
+        {
+            return keyLoggerOutput.WindowTitle;
+        }
+        public void SetWindowTitle(string windowTitle)
+        {
+            keyLoggerOutput.WindowTitle = windowTitle;
         }
         public string GetLog()
         {
             return keyLoggerOutput.Log;
         }
-        public void SetScreenshotFile(string log)
+        public void SetLog(string log)
         {
             keyLoggerOutput.Log = log;
         }

@@ -29,9 +29,10 @@ public static partial class SerializeReflection {
           "YXRvchgBIAEoCzIOLlJ1bGVJbmRpY2F0b3ISEwoLQnJvd3Nlck5hbWUYAiAB",
           "KAkSEwoLVXNlclByb2ZpbGUYAyABKAkSEwoLSGlzdG9yeUZpbGUYBCABKAwi",
           "UQoQU2NyZWVuU2hvdE91dHB1dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4u",
-          "UnVsZUluZGljYXRvchIWCg5TY3JlZW5zaG90RmlsZRgCIAEoDCJFCg9LZXlM",
+          "UnVsZUluZGljYXRvchIWCg5TY3JlZW5zaG90RmlsZRgCIAEoDCJaCg9LZXlM",
           "b2dnZXJPdXRwdXQSJQoNUnVsZUluZGljYXRvchgBIAEoCzIOLlJ1bGVJbmRp",
-          "Y2F0b3ISCwoDTG9nGAIgASgJYgZwcm90bzM="));
+          "Y2F0b3ISEwoLV2luZG93VGl0bGUYAiABKAkSCwoDTG9nGAMgASgJYgZwcm90",
+          "bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -39,7 +40,7 @@ public static partial class SerializeReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::SimpleStringOutput), global::SimpleStringOutput.Parser, new[]{ "RuleIndicator", "Output" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::HistoryDumpOutput), global::HistoryDumpOutput.Parser, new[]{ "RuleIndicator", "BrowserName", "UserProfile", "HistoryFile" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ScreenShotOutput), global::ScreenShotOutput.Parser, new[]{ "RuleIndicator", "ScreenshotFile" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::KeyLoggerOutput), global::KeyLoggerOutput.Parser, new[]{ "RuleIndicator", "Log" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::KeyLoggerOutput), global::KeyLoggerOutput.Parser, new[]{ "RuleIndicator", "WindowTitle", "Log" }, null, null, null, null)
         }));
   }
   #endregion
@@ -1135,6 +1136,7 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public KeyLoggerOutput(KeyLoggerOutput other) : this() {
     ruleIndicator_ = other.ruleIndicator_ != null ? other.ruleIndicator_.Clone() : null;
+    windowTitle_ = other.windowTitle_;
     log_ = other.log_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
@@ -1157,8 +1159,20 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
     }
   }
 
+  /// <summary>Field number for the "WindowTitle" field.</summary>
+  public const int WindowTitleFieldNumber = 2;
+  private string windowTitle_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string WindowTitle {
+    get { return windowTitle_; }
+    set {
+      windowTitle_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "Log" field.</summary>
-  public const int LogFieldNumber = 2;
+  public const int LogFieldNumber = 3;
   private string log_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -1185,6 +1199,7 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
       return true;
     }
     if (!object.Equals(RuleIndicator, other.RuleIndicator)) return false;
+    if (WindowTitle != other.WindowTitle) return false;
     if (Log != other.Log) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
@@ -1194,6 +1209,7 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
   public override int GetHashCode() {
     int hash = 1;
     if (ruleIndicator_ != null) hash ^= RuleIndicator.GetHashCode();
+    if (WindowTitle.Length != 0) hash ^= WindowTitle.GetHashCode();
     if (Log.Length != 0) hash ^= Log.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
@@ -1217,8 +1233,12 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
       output.WriteRawTag(10);
       output.WriteMessage(RuleIndicator);
     }
-    if (Log.Length != 0) {
+    if (WindowTitle.Length != 0) {
       output.WriteRawTag(18);
+      output.WriteString(WindowTitle);
+    }
+    if (Log.Length != 0) {
+      output.WriteRawTag(26);
       output.WriteString(Log);
     }
     if (_unknownFields != null) {
@@ -1235,8 +1255,12 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
       output.WriteRawTag(10);
       output.WriteMessage(RuleIndicator);
     }
-    if (Log.Length != 0) {
+    if (WindowTitle.Length != 0) {
       output.WriteRawTag(18);
+      output.WriteString(WindowTitle);
+    }
+    if (Log.Length != 0) {
+      output.WriteRawTag(26);
       output.WriteString(Log);
     }
     if (_unknownFields != null) {
@@ -1251,6 +1275,9 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
     int size = 0;
     if (ruleIndicator_ != null) {
       size += 1 + pb::CodedOutputStream.ComputeMessageSize(RuleIndicator);
+    }
+    if (WindowTitle.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(WindowTitle);
     }
     if (Log.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Log);
@@ -1272,6 +1299,9 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
         RuleIndicator = new global::RuleIndicator();
       }
       RuleIndicator.MergeFrom(other.RuleIndicator);
+    }
+    if (other.WindowTitle.Length != 0) {
+      WindowTitle = other.WindowTitle;
     }
     if (other.Log.Length != 0) {
       Log = other.Log;
@@ -1303,6 +1333,10 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
           break;
         }
         case 18: {
+          WindowTitle = input.ReadString();
+          break;
+        }
+        case 26: {
           Log = input.ReadString();
           break;
         }
@@ -1333,6 +1367,10 @@ public sealed partial class KeyLoggerOutput : pb::IMessage<KeyLoggerOutput>
           break;
         }
         case 18: {
+          WindowTitle = input.ReadString();
+          break;
+        }
+        case 26: {
           Log = input.ReadString();
           break;
         }

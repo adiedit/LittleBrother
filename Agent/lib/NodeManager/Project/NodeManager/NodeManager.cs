@@ -23,30 +23,34 @@ namespace NodeManager
         private static SharedBool KeyLogBool = new SharedBool();
         private static SharedBool AbleToSendKeyLogBool = new SharedBool();
 
-        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages) {
+        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages)
+        {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             if (rule.Contains("System.StartKeyLog()"))
             {
                 List<ProtobufMessage> messages = new List<ProtobufMessage>();
                 ListOfListMessages.Add(messages);
                 KeyLogBool.Value = false;
-                Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool,AbleToSendKeyLogBool, messages));
+                Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool, AbleToSendKeyLogBool, messages));
                 t.Start();
             }
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
-            foreach (Match iff in ifs) {
+            foreach (Match iff in ifs)
+            {
                 IfChecking(iff.Groups[1].Value);
             }
             string temp = Regex.Replace(rule, @"<if>.*?</if>", "", RegexOptions.Singleline);
             var everys = Regex.Matches(temp, @"<every>(.*?)</every>");
-            foreach (Match every in everys) {
+            foreach (Match every in everys)
+            {
                 EveryChecking(every.Groups[1].Value);
             }
             Thread MessageSender = new Thread(() => MessageSenderThread(ProtobufMessages));
             MessageSender.Start();
         }
 
-        public static void MessageSenderThread(List<ProtobufMessage> ProtobufMessages) {
+        public static void MessageSenderThread(List<ProtobufMessage> ProtobufMessages)
+        {
             while (true)
             {
                 for (int i = 0; i < ListOfListMessages.Count; i++)
@@ -70,7 +74,8 @@ namespace NodeManager
             if (end == "") return (text.Substring(p1));
             else return text.Substring(p1, p2 - p1);
         }
-        public static string GetSensitiveString(string str) {
+        public static string GetSensitiveString(string str)
+        {
             if (str.Contains('"'))
             {
                 var base62Converter = new Base62Converter();
@@ -79,7 +84,7 @@ namespace NodeManager
             }
             else
             {
-                return "ERROR_DOESNT_CONTAIN_QUOTES"; 
+                return "ERROR_DOESNT_CONTAIN_QUOTES";
             }
         }
 
@@ -107,7 +112,8 @@ namespace NodeManager
                 }
             }
         }
-        private static void ifActionThread(List<Func<ProtobufMessage>> actions, SharedBool sharedBool) {
+        private static void ifActionThread(List<Func<ProtobufMessage>> actions, SharedBool sharedBool)
+        {
             List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
             bool isRunned = false;
             ListOfListMessages.Add(MessageList);
@@ -124,7 +130,7 @@ namespace NodeManager
                     }
                     isRunned = true;
                 }
-                if(!sharedBool.Value)
+                if (!sharedBool.Value)
                     isRunned = false;
             }
         }
@@ -155,7 +161,7 @@ namespace NodeManager
                 case "Minute":
                     int currentMinute = DateTime.Now.Minute;
                     int requiredMinute = int.Parse(required);
-                    return currentMinute == requiredMinute;;
+                    return currentMinute == requiredMinute; ;
                 case "Second":
                     int currentSecond = DateTime.Now.Second;
                     int requiredSecond = int.Parse(required);
@@ -168,7 +174,8 @@ namespace NodeManager
                     return false;
             }
         }
-        private static void ActionsChecking(List<Func<ProtobufMessage>> ActionsForActions, string ActionString, string Condition) { 
+        private static void ActionsChecking(List<Func<ProtobufMessage>> ActionsForActions, string ActionString, string Condition)
+        {
             string[] actions = ActionString.Split("; ");
             foreach (string action in actions)
             {
@@ -186,7 +193,7 @@ namespace NodeManager
                         ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
                         break;
                     case "System":
-                        ActionsForActions.Add(System(subactions.Skip(1).ToArray()));
+                        ActionsForActions.Add(System(subactions.Skip(1).ToArray(), Condition));
                         break;
                 }
             }
@@ -198,7 +205,7 @@ namespace NodeManager
 
             string everySeconds = betweenStrings(everyString, "[", "]");
             int seconds = int.Parse(everySeconds);
-            
+
             string doEvery = betweenStrings(everyString, "{", "}");
             ActionsChecking(ActionsForActions, doEvery, $"{AdditionalCondition} every[{everySeconds}]");
 
@@ -230,17 +237,15 @@ namespace NodeManager
                             ConditionsActions.Add(() => ClockChecker(dataArg.Skip(1).ToArray(), varible[1]));
                             break;
                         case "Browser":
-                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager , varible[1]));
-                            break;
-                        case "System":
-                            ConditionsActions.Add(System(dataArg.Skip(1).ToArray(), varible[1]));
+                            ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray(), browsermanager, condition));
                             break;
                         default:
                             break;
 
                     }
                 }
-                else {
+                else
+                {
                     if (condition.Contains("!="))
                     {
                         string[] varible = condition.Split(" != ");
@@ -268,8 +273,14 @@ namespace NodeManager
                             case "System":
                                 ConditionsActions.Add(System(dataArg.Skip(1).ToArray()));
                                 break;
+                            case "!System":
+                                ConditionsActions.Add(MakeOpposite(System(dataArg.Skip(1).ToArray())));
+                                break;
                             case "Browser":
                                 ConditionsActions.Add(Browser(dataArg.Skip(1).ToArray()));
+                                break;
+                            case "!Browser":
+                                ConditionsActions.Add(MakeOpposite(Browser(dataArg.Skip(1).ToArray())));
                                 break;
                             default:
                                 break;
@@ -311,8 +322,8 @@ namespace NodeManager
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
 
-        //
-        public static Func<ProtobufMessage> System(string[] argss)
+        // Later we can add some system functions here
+        public static Func<ProtobufMessage> System(string[] argss, string Condition)
         { // actions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
@@ -324,60 +335,42 @@ namespace NodeManager
                 case "StopKeyLog":
                     return () => KeyLogging.StopKeyLog(KeyLogBool);
                 case "ScreenShotActiveWindow":
-                    return () => ProgramWindow.ScreenShotActiveWindow(FuncArg);
+                    return () => ProgramWindow.ScreenShotActiveWindow(Condition);
                 case "ScreenShotDesktop":
-                    return () => ProgramWindow.ScreenShotDesktop(FuncArg);
+                    return () => ProgramWindow.ScreenShotDesktop(Condition);
                 case "KillProcess":
                     if (FuncArg == "Browsers")
                     {
                         return () => ProcessManagemet.KillProcesses(BrowserManager.GlobalBrowserProgramNames);
                     }
                     else
-                    { 
+                    {
                         return () => ProcessManagemet.KillProcess(FuncArg);
                     }
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
-        public static Func<bool> System(string[] argss, string Condition = "null")
+        public static Func<bool> System(string[] argss/*, string Condition = "null" no use for this yet*/ )
         { // conditions
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
             string FuncArg = betweenStrings(argss[0], "(", ")");
-            if (Condition == "null") // no condition
+            switch (FuncName)
             {
-                switch (FuncName)
-                {
-                    case "IsFocused":
-                        if (FuncArg == "Browsers")
-                        {
-                            return BrowserManager.BrowserIsFocused;
-                        }
-                        return () => ProgramWindow.ProgramIsFocused(FuncArg);
-                    case "IsWindowOpened":
-                        if (FuncArg == "Browsers")
-                        {
-                            return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
-                        }
-                        return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
-                    default:
-                        return () => false;
-                }
-            }
-            else { // with condition
-                switch (FuncName)
-                {
-                    case "CompareProcessWorkingTime":
-                        if (FuncArg == "Browsers")
-                        {
-                            Console.WriteLine(Condition);
-                            return () => ProcessManagemet.CompareProcessesWorkingTime(BrowserManager.GlobalBrowserProgramNames, int.Parse(Condition));
-                        }
-                        Console.WriteLine(Condition);
-                        return () => ProcessManagemet.CompareProcessWorkingTime(FuncArg, int.Parse(Condition));
-                    default:
-                        return () => false;
-                }
+                case "IsFocused":
+                    if (FuncArg == "Browsers")
+                    {
+                        return BrowserManager.BrowserIsFocused;
+                    }
+                    return () => ProgramWindow.ProgramIsFocused(FuncArg);
+                case "IsWindowOpened":
+                    if (FuncArg == "Browsers")
+                    {
+                        return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
+                    }
+                    return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
+                default:
+                    return () => false;
             }
         }
         public static Func<bool> Browser(string[] argss, BrowserManager browser = null, string Condition = "null")
@@ -431,7 +424,7 @@ namespace NodeManager
                     };
                     Console.WriteLine($"RuleIndicator: {Condition}:{FullActionName}");
                     Console.WriteLine(FuncArg);
-                    
+
                     return () => msg;
                 //break;
                 default:

