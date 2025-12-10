@@ -27,3 +27,4 @@ Agent/AgentProject/Properties
 Agent/Installer/Properties
 Agent/AgentProject/Agent.csproj.user
 Agent/AgentProject/__pycache__
+Agent/lib/Serialize-Protobuf/ReadMeToCompile.txt
