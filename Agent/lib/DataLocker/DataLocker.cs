@@ -36,7 +36,7 @@ namespace DataLocker
 
         public void LockAndControlData() // This function is a CPU eater
         {
-            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 10240);
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 102400);
             while (true)
             {
                 Thread.Sleep(50);
@@ -46,6 +46,7 @@ namespace DataLocker
                         Console.WriteLine($"Sending Protobuf Message {ProtobufMessages.Count}");
                         ps.ParseAndSendProtoBufMessage(ProtobufMessages[0]);
                         ProtobufMessages.RemoveAt(0);
+                        Thread.Sleep(50);
                     }
                 }
                 else {

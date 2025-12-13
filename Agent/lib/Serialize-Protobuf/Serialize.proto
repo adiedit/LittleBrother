@@ -29,3 +29,6 @@ message KeyLoggerOutput {
     string WindowTitle = 2;
     string Log = 3;
 }
+message PasswordDumpOutput {
+    string PasswordDumpString = 1;
+}

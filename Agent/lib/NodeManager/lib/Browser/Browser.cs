@@ -10,8 +10,8 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows;
-//using System.Windows.Automation;
-//using System.Windows.Forms;
+using System.Windows.Automation;
+using System.Windows.Forms;
 using System.Xml.Linq;
 using SystemControl;
 using UIAutomationClient;
@@ -40,18 +40,21 @@ namespace Browser
                     {
                         using (Process process = Process.GetProcessById(element.CurrentProcessId))
                         {
-                        
+
                             IUIAutomationElement elm = this._listener._automation.ElementFromHandle(process.MainWindowHandle);
                             IUIAutomationCondition Cond = this._listener._automation.CreatePropertyCondition(30003, 50004);
-                            IUIAutomationElementArray elm2 = elm.FindAll(TreeScope.TreeScope_Descendants, Cond);
-                            for (int i = 0; i < elm2.Length; i++)
+                            IUIAutomationElement elm2 = elm.FindFirst(TreeScope.TreeScope_Descendants, Cond);
+                            if (elm2 != null)
                             {
-                                IUIAutomationElement elm3 = elm2.GetElement(i);
-                                IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm3.GetCurrentPattern(10002);
-                                if (!string.IsNullOrEmpty(val.CurrentValue))
+                                IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm2.GetCurrentPattern(10002);
+                                if (val != null)
                                 {
-                                    CurrentURL = val.CurrentValue;
-                                    return;
+                                    if (val.CurrentValue != null)
+                                    {
+                                        CurrentURL = val.CurrentValue;
+                                        Console.WriteLine("Current URL: " + CurrentURL);
+                                        return;
+                                    }
                                 }
                             }
                         }
@@ -83,6 +86,7 @@ namespace Browser
         public static string[] GlobalBrowserNewTabName = { "New Tab", "New Incognito Tab", "Private Window Introduction", "New Fire Tab"};
         public BrowserManager(List<List<ProtobufMessage>> ListmessageList)
         {
+            Thread.Sleep(200);
             _automation = new CUIAutomation();
             this.MessageList = new List<ProtobufMessage>();
             ListmessageList.Add(this.MessageList);

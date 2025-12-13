@@ -23,16 +23,36 @@ namespace NodeManager
         private static SharedBool KeyLogBool = new SharedBool();
         private static SharedBool AbleToSendKeyLogBool = new SharedBool();
 
-        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages)
+        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages, string passwordString = "null")
         {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
+
+            List<ProtobufMessage> messages = new List<ProtobufMessage>();
+            ListOfListMessages.Add(messages);
+
+
+            if (passwordString != "null") { 
+                messages.Add(new ProtobufMessage
+                {
+                    ProtobufType = "PasswordDumpOutput",
+                    ProtobufData = new PasswordDumpOutputt(passwordString).ToByteArray()
+                });
+                Array.Clear(passwordString.ToCharArray());
+            }
             if (rule.Contains("System.StartKeyLog()"))
             {
-                List<ProtobufMessage> messages = new List<ProtobufMessage>();
-                ListOfListMessages.Add(messages);
                 KeyLogBool.Value = false;
                 Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool, AbleToSendKeyLogBool, messages));
                 t.Start();
+            }
+            if (rule.Contains("<once>"))
+            {
+                string once = betweenStrings(ruleString, "<once>", "</once>");
+                List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
+                ActionsChecking(ActionsForActions, once, "once");
+                foreach (Func<ProtobufMessage> action in ActionsForActions) { 
+                    messages.Add(action());
+                }
             }
             var ifs = Regex.Matches(rule, @"<if>(.*?)</if>");
             foreach (Match iff in ifs)
@@ -43,7 +63,7 @@ namespace NodeManager
             var everys = Regex.Matches(temp, @"<every>(.*?)</every>");
             foreach (Match every in everys)
             {
-                EveryChecking(every.Groups[1].Value);
+                EveryChecking(every.Groups[1].Value, "", new SharedBool(true));
             }
             Thread MessageSender = new Thread(() => MessageSenderThread(ProtobufMessages));
             MessageSender.Start();
@@ -88,10 +108,9 @@ namespace NodeManager
             }
         }
 
-        public static void ifThread(List<Func<bool>> conditions, List<Func<ProtobufMessage>> actions)
+        public static void ifThread(List<Func<bool>> conditions, List<Func<ProtobufMessage>> actions, SharedBool sharedBool)
         {
             bool ThreadIsRunning = false;
-            SharedBool sharedBool = new SharedBool();
             while (true)
             {
                 bool boolean = true;
@@ -99,10 +118,11 @@ namespace NodeManager
                 {
 
                     boolean = boolean && conditions[i]();
-                    Thread.Sleep(50);
+                    Thread.Sleep(20);
                 }
 
                 sharedBool.Value = boolean;
+                Thread.Sleep(30);
                 //Console.WriteLine("SharedBool Value: " + sharedBool.Value);
                 if (!ThreadIsRunning)
                 {
@@ -120,6 +140,7 @@ namespace NodeManager
             while (true)
             {
                 Thread.Sleep(100);
+                Console.WriteLine(sharedBool.Value && !isRunned);
                 if (sharedBool.Value && !isRunned)
                 {
                     for (int j = 0; j < actions.Count; j++)
@@ -135,11 +156,11 @@ namespace NodeManager
             }
         }
 
-        public static ProtobufMessage EveryThread(int seconds, List<Func<ProtobufMessage>> actions)
+        public static ProtobufMessage EveryThread(int seconds, List<Func<ProtobufMessage>> actions, SharedBool sharedBool)
         {
             List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
             ListOfListMessages.Add(MessageList);
-            while (true)
+            while (sharedBool.Value) // HERE IS THE PROBLEM
             {
                 Thread.Sleep(seconds * 1000);
                 for (int j = 0; j < actions.Count; j++)
@@ -147,6 +168,7 @@ namespace NodeManager
                     MessageList.Add(actions[j]());
                 }
             }
+            return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
 
         // later we are going to make a new classes for those types of functions
@@ -184,8 +206,8 @@ namespace NodeManager
                 string category = subactions[0];
                 switch (category)
                 {
-                    case "Test":
-                        ActionsForActions.Add(Test(subactions.Skip(1).ToArray(), Condition));
+                    case "Special":
+                        ActionsForActions.Add(Special(subactions.Skip(1).ToArray(), Condition));
                         break;
                     case "Browser":
                         List<ProtobufMessage> ListForBrowser = new List<ProtobufMessage>();
@@ -199,7 +221,7 @@ namespace NodeManager
             }
         }
 
-        public static Func<ProtobufMessage> EveryChecking(string everyString, string AdditionalCondition = "")
+        public static Func<ProtobufMessage> EveryChecking(string everyString, string AdditionalCondition, SharedBool sharedBool)
         {
             List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
 
@@ -209,7 +231,7 @@ namespace NodeManager
             string doEvery = betweenStrings(everyString, "{", "}");
             ActionsChecking(ActionsForActions, doEvery, $"{AdditionalCondition} every[{everySeconds}]");
 
-            return () => EveryThread(seconds, ActionsForActions);
+            return () => EveryThread(seconds, ActionsForActions, sharedBool);
         }
 
         private static Func<bool> MakeOpposite(Func<bool> original)
@@ -220,7 +242,8 @@ namespace NodeManager
         {
             string ConditionsString = betweenStrings(ifString, "[", "]");
             string[] conditions = ConditionsString.Split(" && ");
-
+            SharedBool sharedBool = new SharedBool();
+            sharedBool.Value = false;
             List<Func<bool>> ConditionsActions = new List<Func<bool>>();
             List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
             foreach (string condition in conditions)
@@ -293,19 +316,19 @@ namespace NodeManager
                 var everys = Regex.Matches(ifString, @"<every>(.*?)</every>");
                 foreach (Match every in everys)
                 {
-                    ActionsForActions.Add(EveryChecking(every.Groups[1].Value, ConditionsString));
+                    ActionsForActions.Add(EveryChecking(every.Groups[1].Value, ConditionsString, sharedBool));
                 }
                 string temp = Regex.Replace(ifString, @"<every>.*?</every>", "", RegexOptions.Singleline);
                 string dos1 = betweenStrings(ifString, "{", "}");
                 ActionsChecking(ActionsForActions, dos1, ConditionsString);
-                Thread Thread1 = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
+                Thread Thread1 = new Thread(() => ifThread(ConditionsActions, ActionsForActions, sharedBool));
                 Thread1.Start();
             }
             else
             {
                 string dos = betweenStrings(ifString, "{", "}");
                 ActionsChecking(ActionsForActions, dos, ConditionsString);
-                Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions));
+                Thread Thread = new Thread(() => ifThread(ConditionsActions, ActionsForActions, sharedBool));
                 Thread.Start();
             }
         }
@@ -347,6 +370,9 @@ namespace NodeManager
                     {
                         return () => ProcessManagemet.KillProcess(FuncArg);
                     }
+                case "ShowMessage":
+                    return () => ProgramWindow.ShowMessageBox(FuncArg);
+
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
@@ -369,6 +395,12 @@ namespace NodeManager
                         return () => ProgramWindow.ProgramWindowIsOpened(BrowserManager.GlobalBrowserProgramNames);
                     }
                     return () => ProgramWindow.ProgramWindowIsOpened(FuncArg);
+                case "IsProcessRunning":
+                    if (FuncArg == "Browsers")
+                    {
+                        return () => ProcessManagemet.IsProcessRunning(BrowserManager.GlobalBrowserProgramNames);
+                    }
+                    return () => ProcessManagemet.IsProcessRunning(FuncArg);
                 default:
                     return () => false;
             }
@@ -405,7 +437,7 @@ namespace NodeManager
                 }
             }
         }
-        public static Func<ProtobufMessage> Test(string[] argss, string Condition)
+        public static Func<ProtobufMessage> Special(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
             string FuncName = temp[0];
@@ -414,15 +446,14 @@ namespace NodeManager
             string FullActionName = "Test.";
             switch (FuncName)
             {
-                case "Print":
-                    FullActionName += "Print";
+                case "SendMessage":
+                    FullActionName += "SendMessage";
                     SimpleStringOutputt simpleStringOutputt = new SimpleStringOutputt(new RuleIndicatorr(Condition, FullActionName), FuncArg);
                     ProtobufMessage msg = new ProtobufMessage
                     {
                         ProtobufType = "SimpleStringOutput",
                         ProtobufData = simpleStringOutputt.ToByteArray()
                     };
-                    Console.WriteLine($"RuleIndicator: {Condition}:{FullActionName}");
                     Console.WriteLine(FuncArg);
 
                     return () => msg;

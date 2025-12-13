@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fSerialize.proto\"2\n\rRuleIndicator\x12\x11\n\tCondition\x18\x01 \x01(\t\x12\x0e\n\x06\x41\x63tion\x18\x02 \x01(\t\"K\n\x12SimpleStringOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x0e\n\x06Output\x18\x02 \x01(\t\"y\n\x11HistoryDumpOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x13\n\x0b\x42rowserName\x18\x02 \x01(\t\x12\x13\n\x0bUserProfile\x18\x03 \x01(\t\x12\x13\n\x0bHistoryFile\x18\x04 \x01(\x0c\"Q\n\x10ScreenShotOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x16\n\x0eScreenshotFile\x18\x02 \x01(\x0c\"Z\n\x0fKeyLoggerOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x13\n\x0bWindowTitle\x18\x02 \x01(\t\x12\x0b\n\x03Log\x18\x03 \x01(\tb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x0fSerialize.proto\"2\n\rRuleIndicator\x12\x11\n\tCondition\x18\x01 \x01(\t\x12\x0e\n\x06\x41\x63tion\x18\x02 \x01(\t\"K\n\x12SimpleStringOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x0e\n\x06Output\x18\x02 \x01(\t\"y\n\x11HistoryDumpOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x13\n\x0b\x42rowserName\x18\x02 \x01(\t\x12\x13\n\x0bUserProfile\x18\x03 \x01(\t\x12\x13\n\x0bHistoryFile\x18\x04 \x01(\x0c\"Q\n\x10ScreenShotOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x16\n\x0eScreenshotFile\x18\x02 \x01(\x0c\"Z\n\x0fKeyLoggerOutput\x12%\n\rRuleIndicator\x18\x01 \x01(\x0b\x32\x0e.RuleIndicator\x12\x13\n\x0bWindowTitle\x18\x02 \x01(\t\x12\x0b\n\x03Log\x18\x03 \x01(\t\"0\n\x12PasswordDumpOutput\x12\x1a\n\x12PasswordDumpString\x18\x01 \x01(\tb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -41,4 +41,6 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_SCREENSHOTOUTPUT']._serialized_end=352
   _globals['_KEYLOGGEROUTPUT']._serialized_start=354
   _globals['_KEYLOGGEROUTPUT']._serialized_end=444
+  _globals['_PASSWORDDUMPOUTPUT']._serialized_start=446
+  _globals['_PASSWORDDUMPOUTPUT']._serialized_end=494
 # @@protoc_insertion_point(module_scope)

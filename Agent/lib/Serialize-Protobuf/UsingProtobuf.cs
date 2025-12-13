@@ -10,6 +10,13 @@ namespace UsingProtobuf
     {
         private int _value = 0; // 0 = false, 1 = true
 
+        public SharedBool(bool boolean) { 
+            _value = boolean ? 1 : 0;
+        }
+        public SharedBool()
+        {
+            
+        }
         public bool Value
         {
             get => Interlocked.CompareExchange(ref _value, 0, 0) == 1;
@@ -216,6 +223,27 @@ namespace UsingProtobuf
         public byte[] ToByteArray()
         {
             return keyLoggerOutput.ToByteArray();
+        }
+    }
+    public class PasswordDumpOutputt
+    {
+        private PasswordDumpOutput passwordDumpOutput;
+        public PasswordDumpOutputt(string PasswordDumpstring)
+        {
+            passwordDumpOutput = new PasswordDumpOutput() { PasswordDumpString = PasswordDumpstring };
+        }
+
+        public string GetPasswordDumpString()
+        {
+            return passwordDumpOutput.PasswordDumpString;
+        }
+        public void SetPasswordDumpString(string passwordDumpString)
+        {
+            passwordDumpOutput.PasswordDumpString = passwordDumpString;
+        }
+        public byte[] ToByteArray()
+        {
+            return passwordDumpOutput.ToByteArray();
         }
     }
 
