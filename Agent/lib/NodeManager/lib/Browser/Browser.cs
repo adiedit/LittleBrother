@@ -1,4 +1,4 @@
-﻿using Microsoft.Win32;
+using Microsoft.Win32;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -41,25 +41,60 @@ namespace Browser
                         using (Process process = Process.GetProcessById(element.CurrentProcessId))
                         {
 
-                            IUIAutomationElement elm = this._listener._automation.ElementFromHandle(process.MainWindowHandle);
-                            IUIAutomationCondition Cond = this._listener._automation.CreatePropertyCondition(30003, 50004);
-                            IUIAutomationElement elm2 = elm.FindFirst(TreeScope.TreeScope_Descendants, Cond);
-                            if (elm2 != null)
+                            // Special handling for DuckDuckGo (uses msedgewebview2 as child process)
+                            if (process.ProcessName.ToLower() == "msedgewebview2")
                             {
-                                IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm2.GetCurrentPattern(10002);
-                                if (val != null)
+                                IntPtr duckDuckGoHandle = FindDuckDuckGoParentWindow(element.CurrentProcessId);
+                                if (duckDuckGoHandle != IntPtr.Zero)
                                 {
-                                    if (val.CurrentValue != null)
+                                    Console.WriteLine("DuckDuckGo detected - using special handler");
+                                    CurrentURL = GetDuckDuckGoURL(duckDuckGoHandle);
+                                    if (!string.IsNullOrEmpty(CurrentURL))
                                     {
-                                        CurrentURL = val.CurrentValue;
-                                        Console.WriteLine("Current URL: " + CurrentURL);
+                                        Console.WriteLine("DuckDuckGo URL: " + CurrentURL);
                                         return;
                                     }
                                 }
                             }
+
+                            // Skip if MainWindowHandle is 0 (child processes)
+                            if (process.MainWindowHandle == IntPtr.Zero)
+                            {
+                                return;
+                            }
+
+                            IUIAutomationElement elm = this._listener._automation.ElementFromHandle(process.MainWindowHandle);
+                            IUIAutomationCondition Cond = this._listener._automation.CreatePropertyCondition(30003, 50004);
+                            IUIAutomationElementArray elm2 = elm.FindAll(TreeScope.TreeScope_Descendants, Cond);
+                            for (int i = 0; i < elm2.Length; i++)
+                            {
+                                IUIAutomationElement elm3 = elm2.GetElement(i);
+                                int controlType = elm3.CurrentControlType;
+                                Console.WriteLine("ControlType: " + controlType);
+
+                                bool supportsValue =
+                                    elm3.GetCurrentPattern(10002) != null;
+                                bool supportsText = 
+                                    elm3.GetCurrentPattern(10014) != null;
+
+                                Console.WriteLine($"ValuePattern: {supportsValue}, TextPattern: {supportsText}");
+                                IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm3.GetCurrentPattern(10002);
+                                Console.WriteLine("val: " + val.CurrentValue);
+                                if (val != null)
+                                {
+                                    Console.WriteLine("val2: " + val.CurrentValue);
+                                    if (!string.IsNullOrEmpty(val.CurrentValue))
+                                    {
+                                        CurrentURL = val.CurrentValue;
+                                        Console.WriteLine("Current URL: " + CurrentURL);
+                                        //return;
+                                    }
+                                }
+                            }
+                            return;
                         }
                     }
-                    catch { CurrentURL = ""; }
+                    catch { Console.WriteLine("HAHAHA"); CurrentURL = ""; }
                 }
             }
 
@@ -67,6 +102,150 @@ namespace Browser
             {
                 HandleFocusChangedEvent(_listener._automation.GetFocusedElement());
                 return CurrentURL;
+            }
+
+            private string GetDuckDuckGoURL(IntPtr windowHandle)
+            {
+                try
+                {
+                    IUIAutomationElement rootElement = this._listener._automation.ElementFromHandle(windowHandle);
+
+                    // Strategy 1: Try TextPattern on Edit controls
+                    IUIAutomationCondition editCondition = this._listener._automation.CreatePropertyCondition(30003, 50004); // Edit control
+                    IUIAutomationElementArray editElements = rootElement.FindAll(TreeScope.TreeScope_Descendants, editCondition);
+
+                    for (int i = 0; i < editElements.Length; i++)
+                    {
+                        IUIAutomationElement editElm = editElements.GetElement(i);
+                        try
+                        {
+                            // Try TextPattern (10014)
+                            IUIAutomationTextPattern textPattern = (IUIAutomationTextPattern)editElm.GetCurrentPattern(10014);
+                            if (textPattern != null)
+                            {
+                                IUIAutomationTextRange textRange = textPattern.DocumentRange;
+                                string text = textRange.GetText(-1);
+                                if (!string.IsNullOrEmpty(text) && (text.StartsWith("http") || text.StartsWith("about:") || text.Contains(".")))
+                                {
+                                    Console.WriteLine("Found via TextPattern: " + text);
+                                    return text;
+                                }
+                            }
+                        }
+                        catch { }
+
+                        try
+                        {
+                            // Try ValuePattern as fallback
+                            IUIAutomationValuePattern valuePattern = (IUIAutomationValuePattern)editElm.GetCurrentPattern(10002);
+                            if (valuePattern != null)
+                            {
+                                string value = valuePattern.CurrentValue;
+                                if (!string.IsNullOrEmpty(value) && (value.StartsWith("http") || value.StartsWith("about:") || value.Contains(".")))
+                                {
+                                    Console.WriteLine("Found via ValuePattern: " + value);
+                                    return value;
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+
+                    // Strategy 2: Search within ToolBar
+                    IUIAutomationCondition toolbarCondition = this._listener._automation.CreatePropertyCondition(30003, 50034); // ToolBar control
+                    IUIAutomationElement toolbar = rootElement.FindFirst(TreeScope.TreeScope_Descendants, toolbarCondition);
+                    if (toolbar != null)
+                    {
+                        IUIAutomationElementArray toolbarEdits = toolbar.FindAll(TreeScope.TreeScope_Descendants, editCondition);
+                        for (int i = 0; i < toolbarEdits.Length; i++)
+                        {
+                            IUIAutomationElement editElm = toolbarEdits.GetElement(i);
+                            try
+                            {
+                                IUIAutomationTextPattern textPattern = (IUIAutomationTextPattern)editElm.GetCurrentPattern(10014);
+                                if (textPattern != null)
+                                {
+                                    string text = textPattern.DocumentRange.GetText(-1);
+                                    if (!string.IsNullOrEmpty(text) && (text.StartsWith("http") || text.StartsWith("about:") || text.Contains(".")))
+                                    {
+                                        Console.WriteLine("Found in toolbar via TextPattern: " + text);
+                                        return text;
+                                    }
+                                }
+                            }
+                            catch { }
+
+                            try
+                            {
+                                IUIAutomationValuePattern valuePattern = (IUIAutomationValuePattern)editElm.GetCurrentPattern(10002);
+                                if (valuePattern != null)
+                                {
+                                    string value = valuePattern.CurrentValue;
+                                    if (!string.IsNullOrEmpty(value) && (value.StartsWith("http") || value.StartsWith("about:") || value.Contains(".")))
+                                    {
+                                        Console.WriteLine("Found in toolbar via ValuePattern: " + value);
+                                        return value;
+                                    }
+                                }
+                            }
+                            catch { }
+                        }
+                    }
+
+                    // Strategy 3: Try Document control (like Chrome when active)
+                    IUIAutomationCondition docCondition = this._listener._automation.CreatePropertyCondition(30003, 50030); // Document control
+                    IUIAutomationElement docElement = rootElement.FindFirst(TreeScope.TreeScope_Descendants, docCondition);
+                    if (docElement != null)
+                    {
+                        try
+                        {
+                            IUIAutomationValuePattern valuePattern = (IUIAutomationValuePattern)docElement.GetCurrentPattern(10002);
+                            if (valuePattern != null)
+                            {
+                                string value = valuePattern.CurrentValue;
+                                if (!string.IsNullOrEmpty(value) && (value.StartsWith("http") || value.StartsWith("about:") || value.Contains(".")))
+                                {
+                                    Console.WriteLine("Found via Document control: " + value);
+                                    return value;
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("DuckDuckGo handler error: " + ex.Message);
+                }
+
+                return "";
+            }
+
+            private IntPtr FindDuckDuckGoParentWindow(int childProcessId)
+            {
+                IntPtr foundHandle = IntPtr.Zero;
+
+                EnumWindows((hWnd, lParam) =>
+                {
+                    if (!IsWindowVisible(hWnd))
+                        return true;
+
+                    StringBuilder sb = new StringBuilder(256);
+                    GetWindowText(hWnd, sb, sb.Capacity);
+                    string windowTitle = sb.ToString();
+
+                    // Check if window title contains DuckDuckGo
+                    if (windowTitle.Contains("DuckDuckGo"))
+                    {
+                        Console.WriteLine("Found DuckDuckGo window: " + windowTitle);
+                        foundHandle = hWnd;
+                        return false; // Stop enumeration
+                    }
+
+                    return true; // Continue enumeration
+                }, IntPtr.Zero);
+
+                return foundHandle;
             }
         }
 
@@ -76,14 +255,25 @@ namespace Browser
         [DllImport("user32.dll")]
         static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int count);
 
+        [DllImport("user32.dll")]
+        static extern bool EnumWindows(EnumWindowsProc enumProc, IntPtr lParam);
+
+        [DllImport("user32.dll")]
+        static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("user32.dll")]
+        static extern bool IsWindowVisible(IntPtr hWnd);
+
+        delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
 
 
         private string[] InstalledBrowsers;
         private List<ProtobufMessage> MessageList;
         private static FocusChangeHandler focusChangeHandler;
-        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "tor", "brave" };
-        public static string[] GlobalBrowserTabName = { "Google", "Firefox", "Vivaldi", "Opera", "Yandex", "Tor", "Brave", "Edge" };
-        public static string[] GlobalBrowserNewTabName = { "New Tab", "New Incognito Tab", "Private Window Introduction", "New Fire Tab"};
+        public static string[] GlobalBrowserProgramNames = { "chrome", "firefox", "vivaldi", "opera", "yandex", "tor", "brave", "duckduckgo" }; // add Duckduckgo
+        public static string[] GlobalBrowserTabName = { "Google", "Firefox", "Vivaldi", "Opera", "Yandex", "Tor", "Brave", "Edge", "DuckDuckGo" };
+        public static string[] GlobalBrowserNewTabName = { "New Tab", "New Incognito Tab", "Private Window Introduction", "New Fire Tab" };
         public BrowserManager(List<List<ProtobufMessage>> ListmessageList)
         {
             Thread.Sleep(200);
@@ -103,6 +293,7 @@ namespace Browser
                 try
                 {
                     string currentUrl = focusChangeHandler.GetCurrentURL();
+                    //Console.WriteLine("Browser: " + currentUrl);
                     if (!string.IsNullOrEmpty(currentUrl))
                     {
                         if (currentUrl.Contains("http"))
@@ -122,6 +313,7 @@ namespace Browser
                             case "Brave":
                             case "Edge":
                             case "Vivaldi":
+                            case "DuckDuckGo":
                             case "Opera":
                             case "Yandex":
                                 Console.WriteLine(currentUrl);
@@ -156,6 +348,7 @@ namespace Browser
                         return false;
                     }
                 }
+
                 foreach (string browser in GlobalBrowserTabName)
                 {
                     if (ProgramName.Contains(browser))
@@ -173,13 +366,14 @@ namespace Browser
             if (BrowserIsFocusedCurrentSite(out CurrentBrowser))
             {
                 string currentUrl = focusChangeHandler.GetCurrentURL().Split("/")[0];
+                Console.WriteLine("Browser: " + CurrentBrowser);
                 if (!string.IsNullOrEmpty(currentUrl))
                 {
                     switch (CurrentBrowser)
                     {
                         case "Tor":
                             foreach (string url in urls)
-                                if(currentUrl.Contains("www.torproject.com"))
+                                if (currentUrl.Contains("www.torproject.com"))
                                     if (currentUrl.Contains(url))
                                         return true;
                             return false;
@@ -188,6 +382,7 @@ namespace Browser
                         case "Brave":
                         case "Edge":
                         case "Vivaldi":
+                        case "DuckDuckGo":
                         case "Opera":
                         case "Yandex":
                             foreach (string url in urls)
@@ -195,15 +390,16 @@ namespace Browser
                                     return true;
                             return false;
                         default:
-                                return false;       
-                            
+                            return false;
+
                     }
                 }
             }
             return false;
         }
 
-        public static bool BrowserIsInPrivateMode() {
+        public static bool BrowserIsInPrivateMode()
+        {
             string[] ChromiumStyleBrowsers = { "chrome", "brave", "msedge", "opera", "vivaldi", "duckduckgo" };
             try
             {
@@ -214,11 +410,11 @@ namespace Browser
                     {
                         if (!string.IsNullOrEmpty(process.MainWindowTitle))
                         {
-                            if (process.MainWindowTitle.Contains("Private Window Introduction") || process.MainWindowTitle.Contains("New Incognito Tab") || process.MainWindowTitle.Contains("Private browsing") || process.MainWindowTitle.Contains("[InPrivate]") || process.MainWindowTitle.Contains("New Fire Tab"))
+                            if (process.MainWindowTitle.Contains("Private Window Introduction") || process.MainWindowTitle.Contains("New Incognito Tab") || process.MainWindowTitle.Contains("Private browsing") || process.MainWindowTitle.Contains("[InPrivate]") || process.MainWindowTitle.Contains("Fire Window"))
                             {
                                 if (process.MainWindowTitle.Contains("-"))
                                 {
-                                    if (process.MainWindowTitle == "New Fire Tab")
+                                    if (process.MainWindowTitle == "Fire Window")
                                         return true;
                                     string[] ProcessTitles = process.MainWindowTitle.Split(" - ");
                                     string TitleStart = ProcessTitles[0];
@@ -275,7 +471,8 @@ namespace Browser
             return false;
         }
 
-        public static bool BrowserIsFocused() {
+        public static bool BrowserIsFocused()
+        {
             const int nChars = 256;
             IntPtr handle;
             StringBuilder Buff = new StringBuilder(nChars);
@@ -286,7 +483,7 @@ namespace Browser
                 string[] ProgramHeader = Buff.ToString().Split(" - ");
                 string ProgramName = ProgramHeader[ProgramHeader.Length - 1];
                 if (ProgramName.Contains("Google") || ProgramName.Contains("Brave") || ProgramName.Contains("Vivaldi") || ProgramName.Contains("Firefox") || ProgramName.Contains("Tor")
-                || ProgramName.Contains("Edge") || ProgramName.Contains("Opera"))
+                || ProgramName.Contains("Edge") || ProgramName.Contains("Opera") || ProgramName.Contains("DuckDuckGo"))
                 {
                     return true;
                 }
@@ -306,7 +503,7 @@ namespace Browser
             protobufMessage.ProtobufType = "HistoryDumpOutput";
             for (int i = 0; i < InstalledBrowsers.Length; i++)
             {
-                
+
                 switch (InstalledBrowsers[i])
                 {
                     case "Google Chrome":
@@ -332,6 +529,13 @@ namespace Browser
                         }
                         Thread.Sleep(1000);
                         break;
+                    case "DuckDuckGo":
+                        HistoryLocation = localPath + @"Packages\";
+                        string[] di = Directory.GetDirectories(HistoryLocation, "DuckDuckGo.*");
+                        HistoryLocation = di[0] + @"\LocalState\EBWebView";
+                        ChromeManager.PutHistoryFilesToList(MSG, InstalledBrowsers[i], HistoryLocation, MessageList);
+                        break;
+
                     case "Tor":
                         RegistryKey TorKey = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Tor Project\Firefox\DllPrefetchExperiment");
                         string[] names = TorKey.GetValueNames();
@@ -366,7 +570,7 @@ namespace Browser
             }
             return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
-        
+
         public static string[] GetAllBrowsers()
         { // checks for google chrome, firefox, edge, ie, opera, brave, vivaldi, yandex, tor, duckduckgo
             string[] Browsers = new string[1];
@@ -449,6 +653,19 @@ namespace Browser
                 }
 
             }
+
+            browserKeys = Registry.ClassesRoot.OpenSubKey(@"Extensions\ContractId\Windows.AppService\PackageId\");
+            browserNames = browserKeys.GetSubKeyNames();
+            for (int i = 0; i < browserNames.Length; i++)
+            {
+                if (browserNames[i].Contains("DuckDuckGo"))
+                {
+                    Browsers[Browsers.Length - 1] = "DuckDuckGo";
+                    Console.WriteLine("Found DuckDuckGo Browser");
+                    Array.Resize<string>(ref Browsers, Browsers.Length + 1);
+                }
+
+            }
             Array.Resize<string>(ref Browsers, Browsers.Length - 1);
             return Browsers;
         }
@@ -485,7 +702,7 @@ namespace Browser
 
         public static byte[] GetTheChromiumTypeHistoryFile(string FilePath) // this function is CPU eater
         {
-            
+
             string HistoryLocation = FilePath + @"\History";
             if (File.Exists(HistoryLocation))
             {
@@ -545,7 +762,3 @@ namespace Browser
     }
 
 }
-
-
-
-
