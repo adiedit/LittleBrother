@@ -34,18 +34,19 @@ namespace DataLocker
 
         public void SetProtobufMessages(List<ProtobufMessage> ProtobufMessages) { this.ProtobufMessages = ProtobufMessages; }
 
-        public void LockAndControlData()
+        public void LockAndControlData() // This function is a CPU eater
         {
-            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 10240);
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 102400);
             while (true)
             {
+                Thread.Sleep(50);
                 if (CommandOutputs.Count == 0)
                 {
                     if (ProtobufMessages.Count != 0) {
                         Console.WriteLine($"Sending Protobuf Message {ProtobufMessages.Count}");
-                        Thread.Sleep(50);
                         ps.ParseAndSendProtoBufMessage(ProtobufMessages[0]);
                         ProtobufMessages.RemoveAt(0);
+                        Thread.Sleep(50);
                     }
                 }
                 else {

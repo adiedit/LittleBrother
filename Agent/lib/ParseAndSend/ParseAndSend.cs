@@ -79,6 +79,7 @@ namespace ParseAndSend
             foreach (byte[] bytes in list)
             {
                 net.SendEncryptedBytesToServer(bytes);
+                Thread.Sleep(1);
             }
         }
 

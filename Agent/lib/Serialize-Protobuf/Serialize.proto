@@ -19,3 +19,16 @@ message HistoryDumpOutput {
     string UserProfile = 3;
     bytes HistoryFile = 4;
 }
+message ScreenShotOutput {
+    // For ScreenShotOutput
+    RuleIndicator RuleIndicator = 1;
+    bytes ScreenshotFile = 2;
+}
+message KeyLoggerOutput {
+    RuleIndicator RuleIndicator = 1;
+    string WindowTitle = 2;
+    string Log = 3;
+}
+message PasswordDumpOutput {
+    string PasswordDumpString = 1;
+}

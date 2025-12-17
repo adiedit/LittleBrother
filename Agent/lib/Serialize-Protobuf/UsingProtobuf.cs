@@ -6,7 +6,23 @@ namespace UsingProtobuf
         public string ProtobufType;
         public byte[] ProtobufData;
     }
+    public class SharedBool
+    {
+        private int _value = 0; // 0 = false, 1 = true
 
+        public SharedBool(bool boolean) { 
+            _value = boolean ? 1 : 0;
+        }
+        public SharedBool()
+        {
+            
+        }
+        public bool Value
+        {
+            get => Interlocked.CompareExchange(ref _value, 0, 0) == 1;
+            set => Interlocked.Exchange(ref _value, value ? 1 : 0);
+        }
+    }
     public class RuleIndicatorr { 
 
         private RuleIndicator ruleIndicator;
@@ -81,6 +97,33 @@ namespace UsingProtobuf
         {
             simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
         }
+        public RuleIndicator GetRuleIndicator()
+        {
+            return simpleDumpOutput.RuleIndicator;
+        }
+        public void SetRuleIndicator(RuleIndicator ruleIndicator)
+        {
+            simpleDumpOutput.RuleIndicator = ruleIndicator;
+        }
+
+        public string GetCondititon()
+        {
+            return simpleDumpOutput.RuleIndicator.Condition;
+        }
+        public void SetCondition(string condition)
+        {
+            simpleDumpOutput.RuleIndicator.Condition = condition;
+        }
+
+        public string GetAction()
+        {
+            return simpleDumpOutput.RuleIndicator.Action;
+        }
+
+        public void SetAction(string action)
+        {
+            simpleDumpOutput.RuleIndicator.Action = action;
+        }
 
         public string GetBrowserName()
         {
@@ -116,4 +159,92 @@ namespace UsingProtobuf
             return simpleDumpOutput.ToByteArray();
         }
     }
+    public class ScreenShotOutputt
+    {
+        private ScreenShotOutput screenShotOutput;
+        public ScreenShotOutputt(RuleIndicator ruleIndicator, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = ruleIndicator, ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public ScreenShotOutputt(RuleIndicatorr ruleIndicator, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public ScreenShotOutputt(string Condition, string Action, byte[] bytes)
+        {
+            screenShotOutput = new ScreenShotOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, ScreenshotFile = ByteString.CopyFrom(bytes) };
+        }
+        public byte[] GetScreenshotFile()
+        {
+            return screenShotOutput.ScreenshotFile.ToByteArray();
+        }
+        public void SetScreenshotFile(byte[] bytes)
+        {
+            screenShotOutput.ScreenshotFile = ByteString.CopyFrom(bytes);
+        }
+        public byte[] ToByteArray()
+        {
+            return screenShotOutput.ToByteArray();
+        }
+    }
+
+    public class KeyLoggerOutputt
+    {
+        private KeyLoggerOutput keyLoggerOutput;
+        public KeyLoggerOutputt(RuleIndicator ruleIndicator, string CurrentWindowName, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator, WindowTitle = CurrentWindowName, Log = log };
+        }
+        public KeyLoggerOutputt(RuleIndicatorr ruleIndicator, string CurrentWindowName, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = ruleIndicator.GetRuleIndicator(), WindowTitle = CurrentWindowName, Log = log };
+        }
+        public KeyLoggerOutputt(string Condition, string Action, string CurrentWindowName, string log)
+        {
+            keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, WindowTitle = CurrentWindowName, Log = log };
+        }
+
+        public string GetWindowTitle()
+        {
+            return keyLoggerOutput.WindowTitle;
+        }
+        public void SetWindowTitle(string windowTitle)
+        {
+            keyLoggerOutput.WindowTitle = windowTitle;
+        }
+        public string GetLog()
+        {
+            return keyLoggerOutput.Log;
+        }
+        public void SetLog(string log)
+        {
+            keyLoggerOutput.Log = log;
+        }
+        public byte[] ToByteArray()
+        {
+            return keyLoggerOutput.ToByteArray();
+        }
+    }
+    public class PasswordDumpOutputt
+    {
+        private PasswordDumpOutput passwordDumpOutput;
+        public PasswordDumpOutputt(string PasswordDumpstring)
+        {
+            passwordDumpOutput = new PasswordDumpOutput() { PasswordDumpString = PasswordDumpstring };
+        }
+
+        public string GetPasswordDumpString()
+        {
+            return passwordDumpOutput.PasswordDumpString;
+        }
+        public void SetPasswordDumpString(string passwordDumpString)
+        {
+            passwordDumpOutput.PasswordDumpString = passwordDumpString;
+        }
+        public byte[] ToByteArray()
+        {
+            return passwordDumpOutput.ToByteArray();
+        }
+    }
+
 }

