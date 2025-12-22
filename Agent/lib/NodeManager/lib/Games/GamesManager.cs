@@ -213,21 +213,21 @@ namespace Games
                 throw new InvalidOperationException("Monitoring already started");
             }
 
-            Console.WriteLine("[DEBUG] StartMonitoring called");
+            //Console.WriteLine("[DEBUG] StartMonitoring called");
 
             // Start ETW session for frame presentation (requires admin)
-            Console.WriteLine("[DEBUG] Starting ETW frame presentation monitoring thread...");
+            //Console.WriteLine("[DEBUG] Starting ETW frame presentation monitoring thread...");
             Task.Run(() => StartETWMonitoring());
 
             // Start kernel session for process start/stop events (requires admin)
-            Console.WriteLine("[DEBUG] Starting kernel process monitoring thread...");
+            //.WriteLine("[DEBUG] Starting kernel process monitoring thread...");
             Task.Run(() => StartKernelMonitoring());
 
             // Monitor for process exits
-            Console.WriteLine("[DEBUG] Starting process exit monitoring thread...");
+            //Console.WriteLine("[DEBUG] Starting process exit monitoring thread...");
             Task.Run(() => MonitorProcessExits());
 
-            Console.WriteLine("[DEBUG] All monitoring threads started");
+            //Console.WriteLine("[DEBUG] All monitoring threads started");
         }
 
         /// <summary>
@@ -302,7 +302,7 @@ namespace Games
                 {
                     try
                     {
-                        Console.WriteLine($"[DEBUG] ProcessStart event: {data.ProcessName} (PID: {data.ProcessID})");
+                        //Console.WriteLine($"[DEBUG] ProcessStart event: {data.ProcessName} (PID: {data.ProcessID})");
                         OnProcessStart(data);
                     }
                     catch (Exception ex)
@@ -316,7 +316,7 @@ namespace Games
                 {
                     try
                     {
-                        Console.WriteLine($"[DEBUG] ProcessStop event: {data.ProcessName} (PID: {data.ProcessID})");
+                        //Console.WriteLine($"[DEBUG] ProcessStop event: {data.ProcessName} (PID: {data.ProcessID})");
                         OnProcessStop(data);
                     }
                     catch (Exception ex)
@@ -325,13 +325,13 @@ namespace Games
                     }
                 };
 
-                Console.WriteLine("[DEBUG] Kernel event handlers registered");
+                //Console.WriteLine("[DEBUG] Kernel event handlers registered");
                 Console.WriteLine("Kernel monitoring started. Listening for new processes...");
 
                 // Process events (blocking call)
                 _kernelSession.Source.Process();
 
-                Console.WriteLine("[DEBUG] Kernel session ended");
+                //Console.WriteLine("[DEBUG] Kernel session ended");
             }
             catch (UnauthorizedAccessException)
             {
@@ -389,11 +389,11 @@ namespace Games
                 processName.Equals("conhost.exe", StringComparison.OrdinalIgnoreCase) ||
                 processName.Equals("csrss.exe", StringComparison.OrdinalIgnoreCase))
             {
-                Console.WriteLine($"[DEBUG] Skipping system process: {processName}");
+                //Console.WriteLine($"[DEBUG] Skipping system process: {processName}");
                 return;
             }
 
-            Console.WriteLine($"[DEBUG] New process detected: {processName} (PID: {processId})");
+            //Console.WriteLine($"[DEBUG] New process detected: {processName} (PID: {processId})");
 
             // Initial delay to let basic DLLs load
             System.Threading.Thread.Sleep(500);
@@ -403,12 +403,12 @@ namespace Games
                 // Do an initial quick check
                 var initialResult = AnalyzeProcess(processId);
 
-                Console.WriteLine($"[DEBUG] Initial analysis for {processName}:");
-                Console.WriteLine($"[DEBUG]   Graphics APIs: {initialResult.GraphicsAPIs.Count}");
-                Console.WriteLine($"[DEBUG]   Game Engines: {initialResult.GameEngines.Count}");
-                Console.WriteLine($"[DEBUG]   Platforms: {initialResult.GamePlatformDLLs.Count}");
-                Console.WriteLine($"[DEBUG]   Input: {initialResult.GameInputDLLs.Count}");
-                Console.WriteLine($"[DEBUG]   Anti-Cheat: {initialResult.AntiCheatSystems.Count}");
+                //Console.WriteLine($"[DEBUG] Initial analysis for {processName}:");
+                //Console.WriteLine($"[DEBUG]   Graphics APIs: {initialResult.GraphicsAPIs.Count}");
+                //Console.WriteLine($"[DEBUG]   Game Engines: {initialResult.GameEngines.Count}");
+                //Console.WriteLine($"[DEBUG]   Platforms: {initialResult.GamePlatformDLLs.Count}");
+                //Console.WriteLine($"[DEBUG]   Input: {initialResult.GameInputDLLs.Count}");
+                //Console.WriteLine($"[DEBUG]   Anti-Cheat: {initialResult.AntiCheatSystems.Count}");
 
                 // Check if we have gaming-specific indicators but no graphics APIs yet
                 // This means graphics DLLs are still loading - we should retry!
@@ -428,21 +428,21 @@ namespace Games
                 {
                     // We found game controller input / Steam API / etc. but no graphics yet
                     // This is almost certainly a game that's still loading - RETRY!
-                    Console.WriteLine($"[DEBUG] Found gaming indicators ({GetIndicatorSummary(initialResult)}) but NO graphics APIs - will retry (graphics DLLs still loading)");
-                    Console.WriteLine($"[DEBUG] Will check every few seconds for up to 60 seconds...");
+                    //Console.WriteLine($"[DEBUG] Found gaming indicators ({GetIndicatorSummary(initialResult)}) but NO graphics APIs - will retry (graphics DLLs still loading)");
+                    //Console.WriteLine($"[DEBUG] Will check every few seconds for up to 60 seconds...");
                     AnalyzeProcessWithRetry(processId, processName, alreadyWaited: 500);
                 }
                 else if (isSlowLoadingType && !hasGraphicsAPIs)
                 {
                     // Slow-loading runtime (Java, .NET, Mono) with no graphics yet - RETRY
-                    Console.WriteLine($"[DEBUG] Slow-loading process type with no graphics APIs - will retry");
-                    Console.WriteLine($"[DEBUG] Will check every few seconds for up to 60 seconds...");
+                    //Console.WriteLine($"[DEBUG] Slow-loading process type with no graphics APIs - will retry");
+                    //Console.WriteLine($"[DEBUG] Will check every few seconds for up to 60 seconds...");
                     AnalyzeProcessWithRetry(processId, processName, alreadyWaited: 500);
                 }
                 else if (hasGraphicsAPIs)
                 {
                     // Graphics APIs loaded, we can make a final determination
-                    Console.WriteLine($"[DEBUG] Graphics APIs loaded, making final determination");
+                    //Console.WriteLine($"[DEBUG] Graphics APIs loaded, making final determination");
 
                     if (initialResult.IsGame)
                     {
@@ -450,18 +450,18 @@ namespace Games
                     }
                     else
                     {
-                        Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", initialResult.DetectionReasons)}");
+                        //Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", initialResult.DetectionReasons)}");
                     }
                 }
                 else
                 {
                     // No gaming indicators and no graphics APIs - probably not a game
-                    Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", initialResult.DetectionReasons)}");
+                    //Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", initialResult.DetectionReasons)}");
                 }
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[ERROR] Failed to analyze process {processName}: {ex.Message}");
+                //Console.WriteLine($"[ERROR] Failed to analyze process {processName}: {ex.Message}");
             }
         }
 
@@ -517,17 +517,17 @@ namespace Games
                     // Show progress every few seconds so user knows we're still checking
                     if (attempt == 0 || attempt == 2 || attempt == 5 || attempt == 8 || attempt == 11)
                     {
-                        Console.WriteLine($"[DEBUG] Still loading... waited {totalWaited / 1000}s for {processName} (checking for graphics APIs)");
+                        //Console.WriteLine($"[DEBUG] Still loading... waited {totalWaited / 1000}s for {processName} (checking for graphics APIs)");
                     }
 
-                    Console.WriteLine($"[DEBUG] Retry attempt {attempt + 1}/{additionalDelays.Length} for {processName} (waited {totalWaited}ms total):");
-                    Console.WriteLine($"[DEBUG]   Graphics APIs: {result.GraphicsAPIs.Count}");
-                    Console.WriteLine($"[DEBUG]   Gaming indicators: {GetIndicatorSummary(result)}");
+                    //Console.WriteLine($"[DEBUG] Retry attempt {attempt + 1}/{additionalDelays.Length} for {processName} (waited {totalWaited}ms total):");
+                    //Console.WriteLine($"[DEBUG]   Graphics APIs: {result.GraphicsAPIs.Count}");
+                    //Console.WriteLine($"[DEBUG]   Gaming indicators: {GetIndicatorSummary(result)}");
 
                     // If we found graphics APIs, we can make a determination
                     if (result.GraphicsAPIs.Any())
                     {
-                        Console.WriteLine($"[DEBUG] Graphics APIs loaded after {totalWaited / 1000}s! Making final determination");
+                        //Console.WriteLine($"[DEBUG] Graphics APIs loaded after {totalWaited / 1000}s! Making final determination");
 
                         if (result.IsGame)
                         {
@@ -535,7 +535,7 @@ namespace Games
                         }
                         else
                         {
-                            Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", result.DetectionReasons)}");
+                            //Console.WriteLine($"[DEBUG] Not a game: {processName} - {string.Join(", ", result.DetectionReasons)}");
                         }
                         return; // Done - we made a determination
                     }
@@ -543,7 +543,7 @@ namespace Games
                 catch (ArgumentException)
                 {
                     // Process exited
-                    Console.WriteLine($"[DEBUG] Process {processName} exited before graphics APIs loaded (waited {totalWaited / 1000}s)");
+                    //Console.WriteLine($"[DEBUG] Process {processName} exited before graphics APIs loaded (waited {totalWaited / 1000}s)");
                     return;
                 }
                 catch (Exception ex)
@@ -553,7 +553,7 @@ namespace Games
                 }
             }
 
-            Console.WriteLine($"[DEBUG] Gave up on {processName} after {totalWaited / 1000}s (no graphics APIs detected - may not be a game or still loading)");
+           // Console.WriteLine($"[DEBUG] Gave up on {processName} after {totalWaited / 1000}s (no graphics APIs detected - may not be a game or still loading)");
         }
 
         /// <summary>
@@ -620,7 +620,7 @@ namespace Games
         {
             int processId = data.ProcessID;
 
-            Console.WriteLine($"[DEBUG] ProcessStop: {data.ProcessName} (PID: {processId})");
+            //Console.WriteLine($"[DEBUG] ProcessStop: {data.ProcessName} (PID: {processId})");
 
             lock (_lock)
             {

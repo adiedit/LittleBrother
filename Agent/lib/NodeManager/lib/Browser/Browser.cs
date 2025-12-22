@@ -79,10 +79,8 @@ namespace Browser
 
                                 Console.WriteLine($"ValuePattern: {supportsValue}, TextPattern: {supportsText}");
                                 IUIAutomationValuePattern val = (IUIAutomationValuePattern)elm3.GetCurrentPattern(10002);
-                                Console.WriteLine("val: " + val.CurrentValue);
                                 if (val != null)
                                 {
-                                    Console.WriteLine("val2: " + val.CurrentValue);
                                     if (!string.IsNullOrEmpty(val.CurrentValue))
                                     {
                                         CurrentURL = val.CurrentValue;
