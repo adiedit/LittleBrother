@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Utils\Crypto\Crypto.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\NodeManager\lib\SystemControl\SystemControl.csproj" />
+    <ProjectReference Include="..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+  </ItemGroup>
+
+</Project>

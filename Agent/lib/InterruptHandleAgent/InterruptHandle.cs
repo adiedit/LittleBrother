@@ -11,10 +11,13 @@ namespace InterruptAgent
     {
         private Net net;
         private SymmetricKey Skey;
-        public InterruptHandle(Net net, SymmetricKey skey)
+        private List<string> CommandOutputs;
+
+        public InterruptHandle(Net net, SymmetricKey skey, List<string> commandOutputs)
         {
             this.net = net;
             Skey = skey;
+            CommandOutputs = commandOutputs;
         }
 
         public bool StartUpCheckForInterrupts()
@@ -45,38 +48,52 @@ namespace InterruptAgent
                 return false;
             }
         }
-        private bool HasNewProtoBufMessages = false;
+
         public void CheckForInterrupts()
         {
+            Dictionary<int, string> InterruptsHistory = new Dictionary<int, string>();
+
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
             while (true)
             {
-                if (HasNewProtoBufMessages)
-                {
-                    net.SendEncryptedStringToServer("PROTOBUF_MESSAGES_INCOMING");
-                    //net.SendEncryptedBytesToServer(program.ToByteArray());
-                    net.SendEncryptedStringToServer("PROTOBUF_MESSAGES_INCOMING_DONE");
-                    HasNewProtoBufMessages = !HasNewProtoBufMessages;
-                }
-                else
-                {
-                    Thread.Sleep(200);
-                    net.SendEncryptedStringToServer("PROTOBUF_NO_MESSAGES");
-                    string msg = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
-                    switch (msg)
-                    {
-                        case "INTERRUPT_OBEY_TO_SERVER":
-                            string command = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString(10240))));
-                            Console.WriteLine(command);
-                            string output = SystemFunctions.RunCommandOnCMD(command);
-                            net.SendEncryptedStringToServer(output);
-                            break;
+                string msg = net.ReceiveDecryptedMessageToString();
+                Console.WriteLine(msg);
+                string[] InterruptAndArgs = msg.Split("<|:|>");
 
-                        default:
-                            net.SendEncryptedStringToServer("INTERRUPT_DONT_EXIST");
-                            break;
-                    }
+                switch (InterruptAndArgs[0])
+                {
+                    case "INTERRUPT_OBEY_TO_SERVER":
+                        string command = InterruptAndArgs[2]; //net.ReceiveDecryptedMessageToString(10240);
+                        int id = int.Parse(InterruptAndArgs[1]);
+                        Console.WriteLine(command);
+                        string output = SystemFunctions.RunCommandOnCMD(command);
+                        InterruptsHistory.Add(id, output);
+                        CommandOutputs.Add(id + "|<:>|" + output);
+                        break;
+                    
+                    case "INTERRUPT_MESSAGE_VALID":
+                        Console.WriteLine("VALID INTERRUPT");
+                        id = int.Parse(InterruptAndArgs[1]);
+                        if (InterruptsHistory.ContainsKey(id))
+                            InterruptsHistory.Remove(int.Parse(InterruptAndArgs[1]));
+                        else
+                            net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
+                        break;
+                    
+                    case "INTERRUPT_MESSAGE_INVALID":
+                        Console.WriteLine("INVALID INTERRUPT");
+                        id = int.Parse(InterruptAndArgs[1]);
+                        if (InterruptsHistory.ContainsKey(id))
+                            CommandOutputs.Add(id + "|<:>|" + (InterruptsHistory[id]));
+                        else
+                            net.SendEncryptedStringToServer("COMMAND_ID_DOESNT_EXIST");
+                        break;
+
+                    default:
+                        Console.WriteLine("Unknown Interrupt");
+                        net.SendEncryptedStringToServer("INTERRUPT_DOESNT_EXIST");
+                        break;
                 }
             }
         }

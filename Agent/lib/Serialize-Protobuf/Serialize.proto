@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+message RuleIndicator {
+    // For Indentifying where the message comes from
+    string Condition = 1;
+    string Action = 2;
+}
+
+message SimpleStringOutput {
+    // For Simple Output like keylogs and so on
+    RuleIndicator RuleIndicator = 1;
+    string Output = 2;
+}
+
+message HistoryDumpOutput {
+    // For History Dump Output
+    RuleIndicator RuleIndicator = 1;
+    string BrowserName = 2;
+    string UserProfile = 3;
+    bytes HistoryFile = 4;
+}
+message ScreenShotOutput {
+    // For ScreenShotOutput
+    RuleIndicator RuleIndicator = 1;
+    bytes ScreenshotFile = 2;
+}
+message KeyLoggerOutput {
+    RuleIndicator RuleIndicator = 1;
+    string WindowTitle = 2;
+    string Log = 3;
+}
+message PasswordDumpOutput {
+    string PasswordDumpString = 1;
+}
