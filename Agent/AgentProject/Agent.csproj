@@ -2,10 +2,16 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net9.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <Platforms>AnyCPU;x64;ARM64</Platforms>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Base62" Version="1.3.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.0" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
@@ -13,25 +19,17 @@
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+    <ProjectReference Include="..\lib\NodeManager\lib\Browser\Browser.csproj" />
+    <ProjectReference Include="..\lib\NodeManager\lib\SystemControl\SystemControl.csproj" />
+    <ProjectReference Include="..\lib\NodeManager\Project\NodeManager\NodeManager.csproj" />
     <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Crypto">
-      <HintPath>..\..\Utils\Crypto\bin\Debug\net8.0\Crypto.dll</HintPath>
-    </Reference>
-    <Reference Include="DataLocker">
-      <HintPath>..\lib\DataLocker\bin\Debug\net8.0\DataLocker.dll</HintPath>
-    </Reference>
-    <Reference Include="InterruptHandleAgent">
-      <HintPath>..\lib\InterruptHandleAgent\bin\Debug\net8.0\InterruptHandleAgent.dll</HintPath>
-    </Reference>
-    <Reference Include="Network">
-      <HintPath>..\..\Utils\Network\bin\Debug\net8.0\Network.dll</HintPath>
-    </Reference>
-    <Reference Include="SystemLibrary">
-      <HintPath>..\..\Utils\System\bin\Debug\net8.0\SystemLibrary.dll</HintPath>
+    <Reference Include="WindowsBase">
+      <HintPath>..\..\..\..\..\..\..\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.11\WindowsBase.dll</HintPath>
     </Reference>
   </ItemGroup>
+
 
 </Project>
