@@ -1,5 +1,6 @@
 ﻿using Base62;
 using Browser;
+using Games;
 using System;
 using System.Data;
 using System.Diagnostics;
@@ -9,6 +10,7 @@ using System.Reflection.Metadata;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Automation;
 using SystemControl;
 using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
@@ -22,6 +24,13 @@ namespace NodeManager
         private static BrowserManager browsermanager = new BrowserManager(ListOfListMessages);
         private static SharedBool KeyLogBool = new SharedBool();
         private static SharedBool AbleToSendKeyLogBool = new SharedBool();
+        private static GamesManager gamesManager;
+
+        public static void InitializeGamesManager()
+        {
+            gamesManager = new GamesManager();
+            gamesManager.GameDetectionUpdater();
+        }
 
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages, string passwordString = "null")
         {
@@ -43,6 +52,10 @@ namespace NodeManager
             {
                 KeyLogBool.Value = false;
                 Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool, AbleToSendKeyLogBool, messages));
+                t.Start();
+            }
+            if (rule.Contains("Games.")) {
+                Thread t = new Thread(InitializeGamesManager);
                 t.Start();
             }
             if (rule.Contains("<once>"))
@@ -140,7 +153,6 @@ namespace NodeManager
             while (true)
             {
                 Thread.Sleep(100);
-                Console.WriteLine(sharedBool.Value && !isRunned);
                 if (sharedBool.Value && !isRunned)
                 {
                     for (int j = 0; j < actions.Count; j++)
@@ -213,6 +225,9 @@ namespace NodeManager
                         List<ProtobufMessage> ListForBrowser = new List<ProtobufMessage>();
                         ListOfListMessages.Add(ListForBrowser);
                         ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
+                        break;
+                    case "Games":
+                        ActionsForActions.Add(Games(subactions.Skip(1).ToArray(), Condition));
                         break;
                     case "System":
                         ActionsForActions.Add(System(subactions.Skip(1).ToArray(), Condition));
@@ -305,6 +320,12 @@ namespace NodeManager
                             case "!Browser":
                                 ConditionsActions.Add(MakeOpposite(Browser(dataArg.Skip(1).ToArray())));
                                 break;
+                            case "Games":
+                                ConditionsActions.Add(Games(dataArg.Skip(1).ToArray()));
+                                break;
+                            case "!Games":
+                                ConditionsActions.Add(MakeOpposite(Games(dataArg.Skip(1).ToArray())));
+                                break;
                             default:
                                 break;
                         }
@@ -376,6 +397,20 @@ namespace NodeManager
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
+
+        public static Func<ProtobufMessage> Games(string[] argss, string condition = "null")
+        { // actions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "KillAll":
+                    return () => gamesManager.KillAll();
+            }
+            return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+
         public static Func<bool> System(string[] argss/*, string Condition = "null" no use for this yet*/ )
         { // conditions
             string[] temp = argss[0].Split("(");
@@ -437,6 +472,21 @@ namespace NodeManager
                 }
             }
         }
+
+        public static Func<bool> Games(string[] argss)
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "PlayTime":
+                    return () => gamesManager.PlayTime(int.Parse(FuncArg));
+                default:
+                    return () => false;
+            }
+        }
+
         public static Func<ProtobufMessage> Special(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");
@@ -457,7 +507,6 @@ namespace NodeManager
                     Console.WriteLine(FuncArg);
 
                     return () => msg;
-                //break;
                 default:
                     return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
             }
