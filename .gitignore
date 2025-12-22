@@ -30,3 +30,5 @@ Agent/AgentProject/__pycache__
 Agent/lib/Serialize-Protobuf/ReadMeToCompile.txt
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/obj/
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/bin/
+Agent/lib/NodeManager/lib/Games/obj/
+Agent/lib/NodeManager/lib/Games/bin/
