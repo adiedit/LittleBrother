@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using UsingProtobuf;
 
 namespace Games
 {
@@ -153,73 +154,7 @@ namespace Games
             // mhyprot (Genshin Impact)
             "mhyprot2.sys", "mhyprot3.sys"
         };
-
-        // Known 3D modeling/CAD/creative apps to exclude (prevents false positives)
-        private static readonly string[] ExcludedProcesses =
-        {
-            // 3D Modeling & Animation
-            "blender", "maya", "3dsmax", "cinema4d", "modo",
-            "lightwave", "clarisse", "katana", "houdini",
-            
-            // CAD & Engineering
-            "autocad", "solidworks", "catia", "inventor", "fusion360",
-            "sketchup", "rhinoceros", "rhino", "revit", "archicad",
-            "freecad", "librecad", "onshape",
-            
-            // 3D Printing & Slicing (like Cura!)
-            "cura", "ultimaker", "prusaslicer", "slic3r", "simplify3d",
-            "creality", "flashprint", "ideamaker", "repetier",
-            
-            // Sculpting & Texturing
-            "zbrush", "mudbox", "substance", "substancepainter", "substancedesigner",
-            "mari", "bodypaint",
-            
-            // Rendering Engines
-            "vray", "corona", "octane", "redshift", "arnold",
-            
-            // Compositing & VFX
-            "nuke", "fusion", "flame", "smoke",
-            
-            // Video Editing
-            "aftereffects", "premiere", "davinci", "resolve",
-            "vegas", "finalcut", "avid",
-            
-            // 2D Graphics
-            "photoshop", "gimp", "krita", "affinity", "corel",
-            
-            // Windows System Processes
-            "svchost", "explorer", "dwm", "csrss", "winlogon",
-            "services", "lsass", "smss", "wininit", "taskhost",
-            "taskhostw", "sihost", "ctfmon", "conhost",
-            
-            // Windows UI/UWP Apps
-            "startmenuexperiencehost", "searchhost", "lockapp",
-            "textinputhost", "shellexperiencehost", "applicationframehost",
-            "systemsettings", "securityhealthsystray", "windowsinternal.composableshell",
-            
-            // Browsers (unless you want to detect browser games)
-            "chrome", "firefox", "msedge", "opera", "brave",
-            "iexplore", "microsoftedge", "microsoftedgecp",
-            
-            // IDEs & Development Tools
-            "devenv", "code", "rider", "pycharm", "intellij",
-            "visualstudio", "vscode", "eclipse", "netbeans",
-            
-            // Office & Productivity
-            "winword", "excel", "powerpnt", "outlook",
-            "onenote", "teams", "slack", "discord",
-            
-            // Antivirus & Security
-            "avastui", "avgsvc", "mbam", "malwarebytes",
-            "defender", "mssense",
-            
-            // Other Common Apps
-            "spotify", "whatsapp", "telegram", "zoom",
-            "copilot", "m365copilot", "cortana",
-            "fdm", "utorrent", "qbittorrent",
-            "nvidia", "radeon", "geforce",
-            "edgegameassist", "xboxgamebar", "xboxpcappft", "xboxgamebarspotify"
-        };
+        
 
         public event EventHandler<GameDetectedEventArgs> GameDetected;
         public event EventHandler<GameExitedEventArgs> GameExited;
@@ -1314,7 +1249,7 @@ namespace Games
                             Console.WriteLine($"  • {game.ProcessName} (PID: {game.ProcessId}) - Playtime: {FormatPlaytime(game.GetPlaytime())}");
                         }
                         Console.WriteLine("----------------------------\n");
-
+                        
                     }
                 }
             });
@@ -1327,6 +1262,21 @@ namespace Games
         {
             return stopwatch.Elapsed.TotalSeconds >= seconds;
         }
+
+        public ProtobufMessage KillAll()
+        {
+            if (detector.GetActiveGameCount() > 0)
+            {
+                var list = detector.GetActiveGames();
+                foreach (var game in list)
+                {
+                    Console.WriteLine($"Killing {game.ProcessName} (PID: {game.ProcessId})");
+                    Process.GetProcessById(game.ProcessId).Kill();
+                }
+            }
+            return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+        
         string FormatPlaytime(TimeSpan playtime)
         {
             if (playtime.TotalHours >= 1)

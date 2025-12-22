@@ -10,6 +10,7 @@ using System.Reflection.Metadata;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Windows.Automation;
 using SystemControl;
 using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
@@ -225,6 +226,9 @@ namespace NodeManager
                         ListOfListMessages.Add(ListForBrowser);
                         ActionsForActions.Add(Browser(subactions.Skip(1).ToArray(), Condition, browsermanager));
                         break;
+                    case "Games":
+                        ActionsForActions.Add(Games(subactions.Skip(1).ToArray(), Condition));
+                        break;
                     case "System":
                         ActionsForActions.Add(System(subactions.Skip(1).ToArray(), Condition));
                         break;
@@ -393,6 +397,20 @@ namespace NodeManager
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
         }
+
+        public static Func<ProtobufMessage> Games(string[] argss, string condition = "null")
+        { // actions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "KillAll":
+                    return () => gamesManager.KillAll();
+            }
+            return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+
         public static Func<bool> System(string[] argss/*, string Condition = "null" no use for this yet*/ )
         { // conditions
             string[] temp = argss[0].Split("(");
@@ -489,7 +507,6 @@ namespace NodeManager
                     Console.WriteLine(FuncArg);
 
                     return () => msg;
-                //break;
                 default:
                     return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
             }
