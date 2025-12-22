@@ -1,5 +1,6 @@
 ﻿using Base62;
 using Browser;
+using Games;
 using System;
 using System.Data;
 using System.Diagnostics;
@@ -22,6 +23,13 @@ namespace NodeManager
         private static BrowserManager browsermanager = new BrowserManager(ListOfListMessages);
         private static SharedBool KeyLogBool = new SharedBool();
         private static SharedBool AbleToSendKeyLogBool = new SharedBool();
+        private static GamesManager gamesManager;
+
+        public static void InitializeGamesManager()
+        {
+            gamesManager = new GamesManager();
+            gamesManager.GameDetectionUpdater();
+        }
 
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages, string passwordString = "null")
         {
@@ -43,6 +51,10 @@ namespace NodeManager
             {
                 KeyLogBool.Value = false;
                 Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool, AbleToSendKeyLogBool, messages));
+                t.Start();
+            }
+            if (rule.Contains("Games.")) {
+                Thread t = new Thread(InitializeGamesManager);
                 t.Start();
             }
             if (rule.Contains("<once>"))
@@ -140,7 +152,6 @@ namespace NodeManager
             while (true)
             {
                 Thread.Sleep(100);
-                Console.WriteLine(sharedBool.Value && !isRunned);
                 if (sharedBool.Value && !isRunned)
                 {
                     for (int j = 0; j < actions.Count; j++)
@@ -305,6 +316,12 @@ namespace NodeManager
                             case "!Browser":
                                 ConditionsActions.Add(MakeOpposite(Browser(dataArg.Skip(1).ToArray())));
                                 break;
+                            case "Games":
+                                ConditionsActions.Add(Games(dataArg.Skip(1).ToArray()));
+                                break;
+                            case "!Games":
+                                ConditionsActions.Add(MakeOpposite(Games(dataArg.Skip(1).ToArray())));
+                                break;
                             default:
                                 break;
                         }
@@ -437,6 +454,21 @@ namespace NodeManager
                 }
             }
         }
+
+        public static Func<bool> Games(string[] argss)
+        { // conditions
+            string[] temp = argss[0].Split("(");
+            string FuncName = temp[0];
+            string FuncArg = betweenStrings(argss[0], "(", ")");
+            switch (FuncName)
+            {
+                case "PlayTime":
+                    return () => gamesManager.PlayTime(int.Parse(FuncArg));
+                default:
+                    return () => false;
+            }
+        }
+
         public static Func<ProtobufMessage> Special(string[] argss, string Condition)
         {
             string[] temp = argss[0].Split("(");

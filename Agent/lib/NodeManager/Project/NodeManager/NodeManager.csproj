@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\..\lib\Browser\Browser.csproj" />
+    <ProjectReference Include="..\..\lib\Games\Games.csproj" />
     <ProjectReference Include="..\..\lib\SystemControl\SystemControl.csproj" />
   </ItemGroup>
 </Project>

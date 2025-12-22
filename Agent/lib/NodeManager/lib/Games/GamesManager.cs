@@ -1239,93 +1239,95 @@ namespace Games
     {
         public int ProcessId { get; set; }
     }
-    // Example usage
-    class GamesManager
+    public class GamesManager
     {
+        public GamesManager() { }
         private static Stopwatch stopwatch = new Stopwatch();
-        public static void GameDetectionUpdater()
+        private static GameDetector detector = new GameDetector();
+        public void GameDetectionUpdater()
         {
-            using (var detector = new GameDetector())
+            Console.WriteLine("Initializing Games Manager...");
+            // Subscribe to events
+            detector.GameDetected += (s, e) =>
             {
-                // Subscribe to events
-                detector.GameDetected += (s, e) =>
+                if (!stopwatch.IsRunning)
+                    stopwatch.Start();
+                Console.WriteLine($"🎮 GAME DETECTED: {e.ProcessName} (PID: {e.ProcessId})");
+                Console.WriteLine($"   Method: {e.DetectionMethod}");
+
+                // Get detailed analysis
+                var analysis = detector.AnalyzeProcess(e.ProcessId);
+                Console.WriteLine($"   Score: {analysis.Score} ({analysis.Confidence} confidence)");
+                Console.WriteLine($"   Reasons: {string.Join(", ", analysis.DetectionReasons)}");
+                if (analysis.GameEngines.Any())
                 {
-                    if (!stopwatch.IsRunning)
-                        stopwatch.Start();
-                    Console.WriteLine($"🎮 GAME DETECTED: {e.ProcessName} (PID: {e.ProcessId})");
-                    Console.WriteLine($"   Method: {e.DetectionMethod}");
-
-                    // Get detailed analysis
-                    var analysis = detector.AnalyzeProcess(e.ProcessId);
-                    Console.WriteLine($"   Score: {analysis.Score} ({analysis.Confidence} confidence)");
-                    Console.WriteLine($"   Reasons: {string.Join(", ", analysis.DetectionReasons)}");
-                    if (analysis.GameEngines.Any())
-                    {
-                        Console.WriteLine($"   Engines: {string.Join(", ", analysis.GameEngines)}");
-                    }
-                    if (analysis.GamePlatformDLLs.Any())
-                    {
-                        Console.WriteLine($"   Platforms: {string.Join(", ", analysis.GamePlatformDLLs)}");
-                    }
-                    if (analysis.GameInputDLLs.Any())
-                    {
-                        Console.WriteLine($"   Input: {string.Join(", ", analysis.GameInputDLLs)}");
-                    }
-                };
-
-                detector.GameExited += (s, e) =>
-                {
-                    if (stopwatch.IsRunning && detector.GetActiveGameCount() == 0)
-                    {
-                        stopwatch.Stop();
-                        Console.WriteLine($"   Total Monitoring Time: {stopwatch.Elapsed.TotalSeconds} seconds");
-                    }
-                    Console.WriteLine($"❌ Game exited (PID: {e.ProcessId})");
-                };
-
-                Console.WriteLine("Starting game detection...");
-                Console.WriteLine("NOTE: Requires Administrator privileges for ETW monitoring");
-                Console.WriteLine();
-
-                // Start real-time monitoring (ETW frame presentation + kernel process monitoring)
-                detector.StartMonitoring();
-
-                Console.WriteLine("========================================");
-                Console.WriteLine("✓ Real-time monitoring is now ACTIVE");
-                Console.WriteLine("  - Watching for NEW game launches");
-                Console.WriteLine("  - Tracking game exits");
-                Console.WriteLine("Press Enter to stop monitoring...");
-                Console.WriteLine("========================================\n");
-
-                // Start a background thread to periodically display active games (NEW)
-                var displayTask = Task.Run(() =>
-                {
-                    while (true)
-                    {
-                        System.Threading.Thread.Sleep(5000); // Every 5 seconds
-
-                        var activeGames = detector.GetActiveGames();
-                        if (activeGames.Any())
-                        {
-                            Console.WriteLine($"\n--- ACTIVE GAMES ({activeGames.Count}) ---");
-                            Console.WriteLine(stopwatch.Elapsed.TotalSeconds);
-                            foreach (var game in activeGames)
-                            {
-                                Console.WriteLine($"  • {game.ProcessName} (PID: {game.ProcessId}) - Playtime: {FormatPlaytime(game.GetPlaytime())}");
-                            }
-                            Console.WriteLine("----------------------------\n");
-
-                        }
-                    }
-                });
-
-                while (true) { 
-                    Thread.Sleep(1000);
+                    Console.WriteLine($"   Engines: {string.Join(", ", analysis.GameEngines)}");
                 }
+                if (analysis.GamePlatformDLLs.Any())
+                {
+                    Console.WriteLine($"   Platforms: {string.Join(", ", analysis.GamePlatformDLLs)}");
+                }
+                if (analysis.GameInputDLLs.Any())
+                {
+                    Console.WriteLine($"   Input: {string.Join(", ", analysis.GameInputDLLs)}");
+                }
+            };
+
+            detector.GameExited += (s, e) =>
+            {
+                if (stopwatch.IsRunning && detector.GetActiveGameCount() == 0)
+                {
+                    stopwatch.Stop();
+                    Console.WriteLine($"   Total Monitoring Time: {stopwatch.Elapsed.TotalSeconds} seconds");
+                }
+                Console.WriteLine($"❌ Game exited (PID: {e.ProcessId})");
+            };
+
+            Console.WriteLine("Starting game detection...");
+            Console.WriteLine("NOTE: Requires Administrator privileges for ETW monitoring");
+            Console.WriteLine();
+
+            // Start real-time monitoring (ETW frame presentation + kernel process monitoring)
+            detector.StartMonitoring();
+
+            Console.WriteLine("========================================");
+            Console.WriteLine("✓ Real-time monitoring is now ACTIVE");
+            Console.WriteLine("  - Watching for NEW game launches");
+            Console.WriteLine("  - Tracking game exits");
+            Console.WriteLine("Press Enter to stop monitoring...");
+            Console.WriteLine("========================================\n");
+
+            // Start a background thread to periodically display active games (NEW)
+            var displayTask = Task.Run(() =>
+            {
+                while (true)
+                {
+                    System.Threading.Thread.Sleep(5000); // Every 5 seconds
+
+                    var activeGames = detector.GetActiveGames();
+                    if (activeGames.Any())
+                    {
+                        Console.WriteLine($"\n--- ACTIVE GAMES ({activeGames.Count}) ---");
+                        Console.WriteLine(stopwatch.Elapsed.TotalSeconds);
+                        foreach (var game in activeGames)
+                        {
+                            Console.WriteLine($"  • {game.ProcessName} (PID: {game.ProcessId}) - Playtime: {FormatPlaytime(game.GetPlaytime())}");
+                        }
+                        Console.WriteLine("----------------------------\n");
+
+                    }
+                }
+            });
+
+            while (true) {
+                Thread.Sleep(1000);
             }
         }
-
-        static string FormatPlaytime(TimeSpan playtime)
+        public bool PlayTime(int seconds)
+        {
+            return stopwatch.Elapsed.TotalSeconds >= seconds;
+        }
+        string FormatPlaytime(TimeSpan playtime)
         {
             if (playtime.TotalHours >= 1)
                 return $"{(int)playtime.TotalHours}h {playtime.Minutes}m";
