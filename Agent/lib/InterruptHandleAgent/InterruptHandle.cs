@@ -71,7 +71,26 @@ namespace InterruptAgent
                         InterruptsHistory.Add(id, output);
                         CommandOutputs.Add(id + "|<:>|" + output);
                         break;
-                    
+                    case "INTERRUPT_POWER":
+                        string ChangeStatus = InterruptAndArgs[1];
+                        if (ChangeStatus == "SHUTDOWN")
+                        {
+                            Process.Start("shutdown", "/s /t 0");
+                        }
+                        else if (ChangeStatus == "RESTART")
+                        {
+                            Process.Start("shutdown", "/r /t 0");
+                        }
+                        break;
+                    case "INTERRUPT_AGENT":
+                        string AgentAction = InterruptAndArgs[1];
+                        if (AgentAction == "RESTART")
+                        {
+                            Console.WriteLine(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+                            Process.Start(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+                            Environment.Exit(0);
+                        }
+                        break;
                     case "INTERRUPT_MESSAGE_VALID":
                         Console.WriteLine("VALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);

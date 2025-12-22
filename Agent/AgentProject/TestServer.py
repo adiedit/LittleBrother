@@ -326,6 +326,12 @@ def CommandTheAgent(conn, symmetricKey):
             inputParam = inputt.split(":")[1]
             if inputType == "cmd":
                 conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER<|:|>" + f"{i}".encode() + b"<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+            elif inputType == "Power":
+                conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_POWER<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+            elif inputType == "Agent":
+                if inputParam == "RESTART":
+                    conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_AGENT<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+                    main("")
             else:
                 print("Invalid command format. Use <type>:<parameter>")
         except Exception:
