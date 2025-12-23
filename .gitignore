@@ -5,6 +5,8 @@ Utils/Network/bin
 Utils/Network/obj
 Utils/System/obj
 Utils/System/bin
+Utils/Protocol/obj
+Utils/Protocol/bin
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj

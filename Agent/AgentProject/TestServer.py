@@ -326,6 +326,12 @@ def CommandTheAgent(conn, symmetricKey):
             inputParam = inputt.split(":")[1]
             if inputType == "cmd":
                 conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_OBEY_TO_SERVER<|:|>" + f"{i}".encode() + b"<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+            elif inputType == "Power":
+                conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_POWER<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+            elif inputType == "Agent":
+                if inputParam == "RESTART":
+                    conn.send(ConvertToClientReadableMessage(encrypt(b"INTERRUPT_AGENT<|:|>" + inputParam.encode(), symmetricKey)).decode().encode('utf-8'))
+                    main("")
             else:
                 print("Invalid command format. Use <type>:<parameter>")
         except Exception:
@@ -421,9 +427,9 @@ def main(oldKey):
                                         conn.send(ConvertToClientReadableMessage(encrypt(b'yes', symmetricKey)).decode().encode('utf-8'))
                                         link = base62.encodebytes(b'minecraft.net')
                                         # + b'"' + link.encode('utf-8') + b'"'
-                                        conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Games.PlayTime(60)]{Games.KillAll()}</if></rule>', symmetricKey)).decode().encode('utf-8'))
+                                        #conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Games.PlayTime(60)]{Games.KillAll()}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                         #conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Games.PlayTime(60)]{Special.SendMessage(You are OverPlaying!)}</if></rule>', symmetricKey)).decode().encode('utf-8'))
-                                        #conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><once>Browser.HistoryDump()</once><if>[Browser.IsPrivateMode()]{<every>[5]{System.ScreenShotDesktop()}</every>}</if><if>[System.IsProcessRunning(steam)]{System.ShowMessage(No more Playing!); System.KillProcess(steam)}</if><if>[Browser.CurrentSite() == "2vpklZMd2e6dNM17XY"]{Special.SendMessage(Your son is a blocker)}</if></rule>', symmetricKey)).decode().encode('utf-8'))
+                                        conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><once>Browser.HistoryDump()</once><if>[Browser.IsPrivateMode()]{<every>[5]{System.ScreenShotDesktop()}</every>}</if><if>[System.IsProcessRunning(steam)]{System.ShowMessage(No more Playing!); System.KillProcess(steam)}</if><if>[Browser.CurrentSite() == "2vpklZMd2e6dNM17XY"]{Special.SendMessage(Your son is a blocker)}</if><if>[Games.PlayTime(60)]{Games.KillAll()}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                         #conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Browser.CurrentSite() == "BpvTv9A46Pl6Ent"]{System.StartKeyLog()}</if><if>[Browser.CurrentSite() != "BpvTv9A46Pl6Ent"]{System.StopKeyLog()}</if><if>[Browser.IsPrivateMode()]{System.StartKeyLog()}</if><if>[!Browser.IsPrivateMode()]{System.StopKeyLog()}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                         # conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Browser.CurrentSite() == "BpvTv9A46Pl6Ent"]{System.ScreenShotDesktop()}</if><if>[Browser.IsPrivateMode()]{<every>[1]{Test.Print(The best2)}</every>}</if></rule>', symmetricKey)).decode().encode('utf-8'))
                                         #conn.send(ConvertToClientReadableMessage(encrypt(b'<rule><if>[Browser.IsPrivateMode()]{<every>[1]{Test.Print(The best2)}</every>}</if></rule>', symmetricKey)).decode().encode('utf-8'))
