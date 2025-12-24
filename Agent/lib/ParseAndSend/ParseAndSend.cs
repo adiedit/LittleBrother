@@ -18,7 +18,7 @@ namespace ParseAndSend
 
         public void ParseAndSendCommandOutput(string Command, int id = -1)
         {
-            net.SendEncryptedStringToServer("Command" + ":" + Encoding.UTF8.GetByteCount(Command) + ":" + id);
+            net.SendEncryptedStringToServer(Protocol.MessageTypes.Command + ":" + Encoding.UTF8.GetByteCount(Command) + ":" + id);
             SendAllStringLists(ParseStringByByteLimit(Command, limit));
         }
 
@@ -95,7 +95,7 @@ namespace ParseAndSend
         {
             if (message.ProtobufData != null)
             {
-                net.SendEncryptedStringToServer("ProtoBuf:" + message.ProtobufData.Length + ":" + message.ProtobufType);
+                net.SendEncryptedStringToServer(Protocol.MessageTypes.Protobuf +":" + message.ProtobufData.Length + ":" + message.ProtobufType);
                 SendAllByteLists(ParseBytesByFixedSize(data: message.ProtobufData, chunkSize: limit));
             }
         }

@@ -36,24 +36,24 @@ namespace DataLocker
 
         public void LockAndControlData() // This function is a CPU eater
         {
-            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, 102400);
+            ParseAndSend.ParseAndSend ps = new ParseAndSend.ParseAndSend(net, Protocol.Settings.NetworkSettings.MaxChunkSize);
             while (true)
             {
-                Thread.Sleep(50);
+                Thread.Sleep(Protocol.Settings.NetworkSettings.PollingIntervalMs);
                 if (CommandOutputs.Count == 0)
                 {
                     if (ProtobufMessages.Count != 0) {
                         Console.WriteLine($"Sending Protobuf Message {ProtobufMessages.Count}");
                         ps.ParseAndSendProtoBufMessage(ProtobufMessages[0]);
                         ProtobufMessages.RemoveAt(0);
-                        Thread.Sleep(50);
+                        Thread.Sleep(Protocol.Settings.NetworkSettings.PollingIntervalMs);
                     }
                 }
                 else {
                     while (CommandOutputs.Count != 0) {
                         Console.WriteLine($"Sending Command Output {CommandOutputs.Count}");
                         
-                        string[] Output = CommandOutputs[0].Split("|<:>|");
+                        string[] Output = CommandOutputs[0].Split(Protocol.Delimiters.Output);
 
                         //net.SendEncryptedStringToServer(CommandOutputs[0]);
                         ps.ParseAndSendCommandOutput(Output[1], int.Parse(Output[0]));

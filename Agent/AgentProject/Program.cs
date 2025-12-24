@@ -108,7 +108,7 @@ internal class Program
                 if (CanHandleInterrupts)
                 {
                     
-                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.ReadyForCommand);
+                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand);
                     net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.AskRules);
                     answer = net.ReceiveDecryptedMessageToString();
                     if (answer == Protocol.FunctionalMessages.RuleProcess.YesAnswer)

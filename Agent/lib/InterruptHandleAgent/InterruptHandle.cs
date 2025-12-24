@@ -24,7 +24,7 @@ namespace InterruptAgent
         {
 
             MessageFormating MF = new MessageFormating();
-            net.SendEncryptedStringToServer("INTERRUPT_TEST");
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Test);
             try
             {
                 string output = SystemFunctions.RunCommandOnCMD(Encoding.UTF8.GetString(net.GetSymmetricKey().DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString()))));
@@ -32,10 +32,10 @@ namespace InterruptAgent
                 Console.WriteLine(output);
 
                 net.SendEncryptedStringToServer(output);
-                net.SendEncryptedStringToServer("INTERRUPT_TEST_WAIT_FOR_CONFIRM");
-                if (net.ReceiveDecryptedMessageToString() == "INTERRUPT_TEST_SERVER_CONFIRM")
+                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.WaitToConfirm);
+                if (net.ReceiveDecryptedMessageToString() == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ServerConfirm)
                 {
-                    Console.WriteLine("INTERRUPT_TEST_SERVER_CONFIRM");
+                    Console.WriteLine(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ServerConfirm);
                     return true;
                 }
                 else
@@ -43,8 +43,8 @@ namespace InterruptAgent
             }
             catch
             {
-                net.SendEncryptedStringToServer("INTERRUPT_TEST_FAIL");
-                Console.WriteLine("INTERRUPT_TEST_FAIL");
+                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Fail);
+                Console.WriteLine(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Fail);
                 return false;
             }
         }
@@ -59,11 +59,11 @@ namespace InterruptAgent
             {
                 string msg = net.ReceiveDecryptedMessageToString();
                 Console.WriteLine(msg);
-                string[] InterruptAndArgs = msg.Split("<|:|>");
+                string[] InterruptAndArgs = msg.Split(Protocol.Delimiters.Interrupt);
 
                 switch (InterruptAndArgs[0])
                 {
-                    case "INTERRUPT_OBEY_TO_SERVER":
+                    case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer:
                         string command = InterruptAndArgs[2]; //net.ReceiveDecryptedMessageToString(10240);
                         int id = int.Parse(InterruptAndArgs[1]);
                         Console.WriteLine(command);
@@ -71,47 +71,47 @@ namespace InterruptAgent
                         InterruptsHistory.Add(id, output);
                         CommandOutputs.Add(id + "|<:>|" + output);
                         break;
-                    case "INTERRUPT_POWER":
+                    case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power:
                         string ChangeStatus = InterruptAndArgs[1];
-                        if (ChangeStatus == "SHUTDOWN")
+                        if (ChangeStatus == Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown)
                         {
                             Process.Start("shutdown", "/s /t 0");
                         }
-                        else if (ChangeStatus == "RESTART")
+                        else if (ChangeStatus == Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart)
                         {
                             Process.Start("shutdown", "/r /t 0");
                         }
                         break;
-                    case "INTERRUPT_AGENT":
+                    case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent:
                         string AgentAction = InterruptAndArgs[1];
-                        if (AgentAction == "RESTART")
+                        if (AgentAction == Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart)
                         {
                             Console.WriteLine(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
                             Process.Start(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
                             Environment.Exit(0);
                         }
                         break;
-                    case "INTERRUPT_MESSAGE_VALID":
+                    case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageValid:
                         Console.WriteLine("VALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);
                         if (InterruptsHistory.ContainsKey(id))
                             InterruptsHistory.Remove(int.Parse(InterruptAndArgs[1]));
                         else
-                            net.SendEncryptedStringToServer("COMMAND_ID_DONT_EXIST");
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.CommandIdNotExist);
                         break;
                     
-                    case "INTERRUPT_MESSAGE_INVALID":
+                    case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageInvalid:
                         Console.WriteLine("INVALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);
                         if (InterruptsHistory.ContainsKey(id))
                             CommandOutputs.Add(id + "|<:>|" + (InterruptsHistory[id]));
                         else
-                            net.SendEncryptedStringToServer("COMMAND_ID_DOESNT_EXIST");
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.CommandIdNotExist);
                         break;
 
                     default:
                         Console.WriteLine("Unknown Interrupt");
-                        net.SendEncryptedStringToServer("INTERRUPT_DOESNT_EXIST");
+                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.InterruptDoesNotExist);
                         break;
                 }
             }
