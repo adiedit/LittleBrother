@@ -144,7 +144,7 @@ namespace Network
     {
         public string ConvertToServerReadableMessage(string message)
         {
-            return "|Little->" + message + "<-Brother|";
+            return Protocol.PrefixSuffix.MessagePrefix + message + Protocol.PrefixSuffix.MessageSuffix;
         }
         public string ConvertToReadableMessage(string message)
         {
@@ -153,7 +153,7 @@ namespace Network
         }
         public bool CheckIfMessageIsValid(string message)
         {
-            if (message.StartsWith("|Little->") && message.EndsWith("<-Brother|"))
+            if (message.StartsWith(Protocol.PrefixSuffix.MessagePrefix) && message.EndsWith(Protocol.PrefixSuffix.MessageSuffix))
                 return true;
             return false;
         }
@@ -206,11 +206,11 @@ namespace Network
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(2048);
+            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
             string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
             string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
-            net.SendStringToServer("Public:");
+            net.SendStringToServer(Protocol.FunctionalMessages.KeyExchange.PublicKeySent);
             net.SendStringToServer(publicKey);
 
 
@@ -224,7 +224,7 @@ namespace Network
                 Console.WriteLine("Got the Symmetric Key!!!");
 
                 //byte[] bytes = Skey.Encrypt(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY"));
-                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY")));
+                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(Protocol.FunctionalMessages.KeyExchange.GotSymmetricKey)));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -233,7 +233,7 @@ namespace Network
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
                     MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
-                    if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
+                    if (MSG == Protocol.FunctionalMessages.KeyExchange.VerifedSymmetricKey)
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
                         return Skey.GetKey();
