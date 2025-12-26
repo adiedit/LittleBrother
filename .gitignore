@@ -11,6 +11,8 @@ Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj
 Agent/Installer/bin
+Agent/lib/MainFunctions/obj
+Agent/lib/MainFunctions/bin
 Agent/lib/InterruptHandleAgent/obj
 Agent/lib/InterruptHandleAgent/bin
 Agent/lib/DataLocker/obj
