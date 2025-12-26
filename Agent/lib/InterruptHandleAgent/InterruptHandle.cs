@@ -64,7 +64,7 @@ namespace InterruptAgent
                 switch (InterruptAndArgs[0])
                 {
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer:
-                        string command = InterruptAndArgs[2]; //net.ReceiveDecryptedMessageToString(10240);
+                        string command = InterruptAndArgs[2]; 
                         int id = int.Parse(InterruptAndArgs[1]);
                         Console.WriteLine(command);
                         string output = SystemFunctions.RunCommandOnCMD(command);

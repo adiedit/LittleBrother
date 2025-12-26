@@ -104,9 +104,7 @@ namespace Functions
                 DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 
                 Thread DataLockerThread = new Thread(dataLocker.LockAndControlData);
-                //Thread TestThread = new Thread(interruptHandle.TestFunc);
                 DataLockerThread.Start();
-                //Thread.Sleep(200);
                 interruptHandle.CheckForInterrupts();
 
             }

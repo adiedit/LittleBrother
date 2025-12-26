@@ -55,7 +55,7 @@ namespace DataLocker
                         
                         string[] Output = CommandOutputs[0].Split(Protocol.Delimiters.Output);
 
-                        //net.SendEncryptedStringToServer(CommandOutputs[0]);
+
                         ps.ParseAndSendCommandOutput(Output[1], int.Parse(Output[0]));
                         CommandOutputs.RemoveAt(0);
                     }

@@ -136,7 +136,6 @@ namespace NodeManager
 
                 sharedBool.Value = boolean;
                 Thread.Sleep(30);
-                //Console.WriteLine("SharedBool Value: " + sharedBool.Value);
                 if (!ThreadIsRunning)
                 {
                     ThreadPool.QueueUserWorkItem(new WaitCallback(delegate (object state) { ifActionThread(actions, sharedBool); }), null);
