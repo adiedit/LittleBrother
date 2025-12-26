@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\ParseAndSend\ParseAndSend.csproj" />
     <ProjectReference Include="..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>

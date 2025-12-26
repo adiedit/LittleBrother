@@ -25,6 +25,7 @@
     <ProjectReference Include="..\lib\NodeManager\lib\SystemControl\SystemControl.csproj" />
     <ProjectReference Include="..\lib\NodeManager\Project\NodeManager\NodeManager.csproj" />
     <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+    <ProjectReference Include="..\lib\Update\MainFunctions.csproj" />
   </ItemGroup>
 
   <ItemGroup>

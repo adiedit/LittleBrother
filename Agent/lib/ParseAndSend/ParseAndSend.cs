@@ -23,39 +23,34 @@ namespace ParseAndSend
         }
 
 
-        private List<string> ParseStringByByteLimit(string input, int maxLength)
+        private List<string> ParseStringByByteLimit(ReadOnlySpan<char> input, int maxLength)
         {
-            List<string> res = new List<string>();
-            if (Encoding.UTF8.GetByteCount(input) < maxLength)
-            {
-                res.Add(input);
-            }
-            else
-            {
-                for (int i = input.Length - 1; i >= 0; i--)
-                {
-                    if (Encoding.UTF8.GetByteCount(input.Substring(0, i + 1)) <= maxLength)
-                    {
-                        int pivot = 0;
+            var result = new List<string>();
+            var encoder = Encoding.UTF8.GetEncoder();
 
-                        while (true)
-                        {
-                            Console.WriteLine("i " + i);
-                            Console.WriteLine("pivot " + pivot);
-                            res.Add(input.Substring(pivot, i + 1));  // Fixed: length is i+1, not pivot + i + 1
-                            pivot += i + 1;
-                            if (pivot + i + 1 > input.Length)
-                            {
-                                if (pivot < input.Length)
-                                    res.Add(input.Substring(pivot, input.Length - pivot));
-                                break;
-                            }
-                        }
-                        break;  // Exit the for loop once we've successfully parsed the string
+            int start = 0;
+            while (start < input.Length)
+            {
+                int byteCount = 0;
+                int charCount = 0;
+
+                // Single forward pass
+                while (start + charCount < input.Length && byteCount < maxLength)
+                {
+                    charCount++;
+                    byteCount = Encoding.UTF8.GetByteCount(input.Slice(start, charCount));
+                    if (byteCount > maxLength)
+                    {
+                        charCount--;
+                        break;
                     }
                 }
+
+                result.Add(input.Slice(start, charCount).ToString());
+                start += charCount;
             }
-            return res;
+
+            return result;
         }
         private static byte[][] ParseBytesByFixedSize(byte[] data, int chunkSize)
         {

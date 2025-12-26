@@ -10,6 +10,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\..\..\Utils\System\SystemLibrary.csproj" />
   </ItemGroup>
 

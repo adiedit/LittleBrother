@@ -172,7 +172,7 @@ namespace NodeManager
         {
             List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
             ListOfListMessages.Add(MessageList);
-            while (sharedBool.Value) // HERE IS THE PROBLEM
+            while (sharedBool.Value)
             {
                 Thread.Sleep(seconds * 1000);
                 for (int j = 0; j < actions.Count; j++)
