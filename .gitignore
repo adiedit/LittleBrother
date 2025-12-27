@@ -7,6 +7,7 @@ Utils/System/obj
 Utils/System/bin
 Utils/Protocol/obj
 Utils/Protocol/bin
+Utils/Protocol/Protocol
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj
