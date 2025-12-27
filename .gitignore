@@ -31,6 +31,7 @@ Agent/AgentProject/Properties
 Agent/Installer/Properties
 Agent/AgentProject/Agent.csproj.user
 Agent/AgentProject/__pycache__
+Agent/AgentProject/TestServerGUI/__pycache__
 Agent/lib/Serialize-Protobuf/ReadMeToCompile.txt
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/obj/
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/bin/
