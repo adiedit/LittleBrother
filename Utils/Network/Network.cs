@@ -41,23 +41,6 @@ namespace Network
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
 
-            //using var file = File.Create(savePath);
-
-            //var buffer = new byte[1024];
-            //int bytesRead;
-            //int totalRead = 0;
-
-            //while (totalRead < fileSize &&
-            //      (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-            //{
-            //    Console.WriteLine(BitConverter.ToString(buffer));
-            //    await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
-            //    totalRead += bytesRead;
-            //    Console.WriteLine($"Progress: {totalRead}/{fileSize}");
-            //}
-
-            //Console.WriteLine($"File saved: {savePath}");
-
             using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
             {
                 byte[] lenBuffer = new byte[4];
@@ -223,7 +206,6 @@ namespace Network
 
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-                //byte[] bytes = Skey.Encrypt(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY"));
                 net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(Protocol.FunctionalMessages.KeyExchange.GotSymmetricKey)));
 
                 Console.WriteLine("Sent the confirmation message!!!");

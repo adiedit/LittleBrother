@@ -39,8 +39,30 @@
         }
         public static class HandleInterrupt
         {
-            public const string ReadyForCommand = "INTERRUPT_READY_FOR_COMMAND";
-            public const string Test = "INTERRUPT_TEST";
+            public static class StartUpCheck
+            {
+                public const string ReadyForCommand = "INTERRUPT_READY_FOR_COMMAND";
+                public const string Test = "INTERRUPT_TEST";
+                public const string WaitToConfirm = "INTERRUPT_TEST_WAIT_FOR_CONFIRM";
+                public const string ServerConfirm = "INTERRUPT_TEST_SERVER_CONFIRM";
+                public const string Fail = "INTERRUPT_TEST_FAIL";
+            }
+
+            public static class Interrupts
+            {
+                public const string ObeyToServer = "INTERRUPT_OBEY_TO_SERVER";
+                public const string Power = "INTERRUPT_POWER";
+                public static class PowerCommands
+                {
+                    public const string Shutdown = "SHUTDOWN";
+                    public const string Restart = "RESTART";
+                }
+                public const string Agent = "INTERRUPT_AGENT";
+                public const string MessageValid = "INTERRUPT_MESSAGE_VALID";
+                public const string MessageInvalid = "INTERRUPT_MESSAGE_INVALID";
+                public const string CommandIdNotExist = "COMMAND_ID_DONT_EXIST";
+                public const string InterruptDoesNotExist = "INTERRUPT_DOESNT_EXIST";
+            }
         }
 
         public static class RuleProcess
