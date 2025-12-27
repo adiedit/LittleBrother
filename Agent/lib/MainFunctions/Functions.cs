@@ -15,6 +15,57 @@ namespace Functions
 {
     public class Update
     {
+        private static bool TryMoveFileWithRetry(string sourceFile, string targetFile, int maxRetries = 3)
+        {
+            if (!File.Exists(sourceFile))
+            {
+                Console.WriteLine($"ERROR: Source file not found: {sourceFile}");
+                return false;
+            }
+
+            int attempt = 0;
+            while (attempt < maxRetries)
+            {
+                attempt++;
+                try
+                {
+                    if (File.Exists(targetFile))
+                    {
+                        File.Delete(targetFile);
+                        Thread.Sleep(100);
+                    }
+
+                    File.Move(sourceFile, targetFile);
+
+                    if (File.Exists(targetFile))
+                    {
+                        Console.WriteLine($"✓ File moved successfully (attempt {attempt})");
+                        return true;
+                    }
+                }
+                catch (IOException ex) when (attempt < maxRetries)
+                {
+                    Console.WriteLine($"× Retry {attempt}/{maxRetries}: {ex.Message}");
+                    Thread.Sleep(attempt * 1000);
+                }
+                catch (IOException ex)
+                {
+                    Console.WriteLine($"× Failed after {maxRetries} attempts: {ex.Message}");
+                    return false;
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    Console.WriteLine($"× Permission denied. Try running as administrator.");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"× Unexpected error: {ex.Message}");
+                    throw;
+                }
+            }
+            return false;
+        }
         public static void UpdateAndLunchNewVersion(Net net, Socket sock, string destinationPath, SymmetricKey Skey)
         {
             Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.Update);
@@ -29,7 +80,9 @@ namespace Functions
             SystemFunctions.RunAnyApplication(NameOfFile, $"{Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument} {Convert.ToBase64String(Skey.GetKey())}");
 
             Thread.Sleep(2000);
-            try { File.Move(NameOfFile, Protocol.Settings.AppName); } catch { Console.WriteLine("Cannot finish the replacing process"); }
+            if (TryMoveFileWithRetry(NameOfFile, Protocol.Settings.AppName)) { 
+                Console.WriteLine("New version replaced successfully.");
+            }
             SystemFunctions.RunAnyApplication(Protocol.Settings.AppName);
         }
 
@@ -50,6 +103,10 @@ namespace Functions
                         {
                             Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.OldKeyConfirm);
                             File.Move(Protocol.Settings.AppName, Protocol.Settings.ReplacementAppName);
+                            if (TryMoveFileWithRetry(Protocol.Settings.AppName, Protocol.Settings.ReplacementAppName))
+                            {
+                                Console.WriteLine("Old version replaced successfully.");
+                            }
                             Thread.Sleep(3000);
                             File.Delete(Protocol.Settings.ReplacementAppName);
                         }
@@ -72,6 +129,7 @@ namespace Functions
         static List<ProtobufMessage> ProtobufMessages = new List<ProtobufMessage>();
 
         public static void ConnectToStart(Socket sock) {
+            //sock.ReceiveTimeout = 10000; // 10 seconds
             try
             {
                 sock.Connect("localhost", Protocol.Settings.NetworkSettings.DefaultServerPort);

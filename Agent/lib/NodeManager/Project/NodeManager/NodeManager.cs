@@ -35,12 +35,13 @@ namespace NodeManager
         public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages, string passwordString = "null")
         {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
-
+            rule = rule.Replace("\n", "");
             List<ProtobufMessage> messages = new List<ProtobufMessage>();
             ListOfListMessages.Add(messages);
 
 
-            if (passwordString != "null") { 
+            if (passwordString != "null")
+            {
                 messages.Add(new ProtobufMessage
                 {
                     ProtobufType = "PasswordDumpOutput",
@@ -54,7 +55,8 @@ namespace NodeManager
                 Thread t = new Thread(() => KeyLogging.KeyLog(KeyLogBool, AbleToSendKeyLogBool, messages));
                 t.Start();
             }
-            if (rule.Contains("Games.")) {
+            if (rule.Contains("Games."))
+            {
                 Thread t = new Thread(InitializeGamesManager);
                 t.Start();
             }
@@ -63,7 +65,8 @@ namespace NodeManager
                 string once = betweenStrings(ruleString, "<once>", "</once>");
                 List<Func<ProtobufMessage>> ActionsForActions = new List<Func<ProtobufMessage>>();
                 ActionsChecking(ActionsForActions, once, "once");
-                foreach (Func<ProtobufMessage> action in ActionsForActions) { 
+                foreach (Func<ProtobufMessage> action in ActionsForActions)
+                {
                     messages.Add(action());
                 }
             }
@@ -136,6 +139,7 @@ namespace NodeManager
 
                 sharedBool.Value = boolean;
                 Thread.Sleep(30);
+                //Console.WriteLine("SharedBool Value: " + sharedBool.Value);
                 if (!ThreadIsRunning)
                 {
                     ThreadPool.QueueUserWorkItem(new WaitCallback(delegate (object state) { ifActionThread(actions, sharedBool); }), null);
@@ -171,7 +175,7 @@ namespace NodeManager
         {
             List<ProtobufMessage> MessageList = new List<ProtobufMessage>();
             ListOfListMessages.Add(MessageList);
-            while (sharedBool.Value)
+            while (sharedBool.Value) // HERE IS THE PROBLEM
             {
                 Thread.Sleep(seconds * 1000);
                 for (int j = 0; j < actions.Count; j++)

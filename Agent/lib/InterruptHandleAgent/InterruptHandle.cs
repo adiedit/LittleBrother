@@ -110,6 +110,7 @@ namespace InterruptAgent
                         break;
 
                     default:
+                        Console.WriteLine(InterruptAndArgs[0]);
                         Console.WriteLine("Unknown Interrupt");
                         net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.InterruptDoesNotExist);
                         break;

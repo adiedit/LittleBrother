@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Drawing;
-//using System.Management;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
@@ -492,7 +491,6 @@ namespace SystemControl
             string SendWindowName = "";
             ProtobufMessage message;
             message.ProtobufType = "KeyLoggerOutput";
-            //SharedBool ableToSend = new SharedBool();
             ableToSend.Value = false;
             Thread t = new Thread(() =>
             {

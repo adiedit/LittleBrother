@@ -21,11 +21,11 @@
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
+    <ProjectReference Include="..\lib\MainFunctions\MainFunctions.csproj" />
     <ProjectReference Include="..\lib\NodeManager\lib\Browser\Browser.csproj" />
     <ProjectReference Include="..\lib\NodeManager\lib\SystemControl\SystemControl.csproj" />
     <ProjectReference Include="..\lib\NodeManager\Project\NodeManager\NodeManager.csproj" />
     <ProjectReference Include="..\lib\Serialize-Protobuf\Serialize-Protobuf.csproj" />
-    <ProjectReference Include="..\lib\Update\MainFunctions.csproj" />
   </ItemGroup>
 
   <ItemGroup>
