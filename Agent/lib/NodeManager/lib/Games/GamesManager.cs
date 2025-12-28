@@ -1178,7 +1178,6 @@ namespace Games
                 while (true)
                 {
                     System.Threading.Thread.Sleep(5000); // Every 5 seconds
-
                     var activeGames = detector.GetActiveGames();
                     if (activeGames.Any())
                     {
@@ -1200,7 +1199,14 @@ namespace Games
         }
         public bool PlayTime(int seconds)
         {
-            return stopwatch.Elapsed.TotalSeconds >= seconds;
+            if (detector.GetActiveGameCount() > 0)
+            {
+                return stopwatch.Elapsed.TotalSeconds > seconds;
+            }
+            else
+            {
+                return false;
+            }
         }
 
         public ProtobufMessage KillAll()
