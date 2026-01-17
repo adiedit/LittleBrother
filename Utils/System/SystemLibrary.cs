@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System;
 using System.Diagnostics;
+using System.Reflection;
 
 namespace SystemLibrary
 {
@@ -34,6 +35,7 @@ namespace SystemLibrary
 
         public static string RunCommandOnCMD(string command)
         {
+            string output = ""; 
             Process process = new Process();
             // Create a new Process object.
             // Set the StartInfo.FileName property to the path of the CMD executable.
@@ -41,14 +43,12 @@ namespace SystemLibrary
             // Set the StartInfo.Arguments property to the CMD command that you want to execute.
             process.StartInfo.Arguments = $"/c {command}";
             process.StartInfo.UseShellExecute = false;
-
             //Set output of program to be written to process output stream
             process.StartInfo.RedirectStandardOutput = true;
-
             // Start the process.
             process.Start();
             // Read the output of the process.
-            string output = process.StandardOutput.ReadToEnd();
+            output = process.StandardOutput.ReadToEnd();
             // Wait for the process to finish.
             process.WaitForExit();
             // Display the output of the process.

@@ -41,23 +41,6 @@ namespace Network
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
 
-            //using var file = File.Create(savePath);
-
-            //var buffer = new byte[1024];
-            //int bytesRead;
-            //int totalRead = 0;
-
-            //while (totalRead < fileSize &&
-            //      (bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
-            //{
-            //    Console.WriteLine(BitConverter.ToString(buffer));
-            //    await file.WriteAsync(Convert.FromBase64String(/*(Skey.Decrypt(MF.ConvertToReadableMessage(*/Encoding.ASCII.GetString(buffer)/*))*/), 0, bytesRead);
-            //    totalRead += bytesRead;
-            //    Console.WriteLine($"Progress: {totalRead}/{fileSize}");
-            //}
-
-            //Console.WriteLine($"File saved: {savePath}");
-
             using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
             {
                 byte[] lenBuffer = new byte[4];
@@ -85,6 +68,7 @@ namespace Network
             }
 
             Console.WriteLine("File received successfully.");
+
         }
 
         private static int ReceiveAll(byte[] buffer, int size)
@@ -99,7 +83,6 @@ namespace Network
             }
             return total;
         }
-
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -116,17 +99,11 @@ namespace Network
         }
         public string ReceiveDecryptedMessageToString(int size = 1024)
         {
-            byte[] buffer = new byte[size];
-            int received = sock.Receive(buffer, 0, buffer.Length, 0);
-            Array.Resize(ref buffer, received);
-            string str = Encoding.UTF8.GetString(buffer);
-            str = MF.ConvertToReadableMessage(str);
-            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(str));
+            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(ReceiveMessageToString(size))));
         }
 
         public void SendStringToServer(string message)
         {
-
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
         }
 
@@ -150,7 +127,7 @@ namespace Network
     {
         public string ConvertToServerReadableMessage(string message)
         {
-            return "|Little->" + message + "<-Brother|";
+            return Protocol.PrefixSuffix.MessagePrefix + message + Protocol.PrefixSuffix.MessageSuffix;
         }
         public string ConvertToReadableMessage(string message)
         {
@@ -159,7 +136,7 @@ namespace Network
         }
         public bool CheckIfMessageIsValid(string message)
         {
-            if (message.StartsWith("|Little->") && message.EndsWith("<-Brother|"))
+            if (message.StartsWith(Protocol.PrefixSuffix.MessagePrefix) && message.EndsWith(Protocol.PrefixSuffix.MessageSuffix))
                 return true;
             return false;
         }
@@ -212,11 +189,11 @@ namespace Network
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(2048);
+            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
             string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
             string privateKey = rsa.ExportPkcs8PrivateKeyPem();
 
-            net.SendStringToServer("Public:");
+            net.SendStringToServer(Protocol.FunctionalMessages.KeyExchange.PublicKeySent);
             net.SendStringToServer(publicKey);
 
 
@@ -229,8 +206,7 @@ namespace Network
 
                 Console.WriteLine("Got the Symmetric Key!!!");
 
-                //byte[] bytes = Skey.Encrypt(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY"));
-                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes("GOT_SYMMETRIC_KEY")));
+                net.SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(Protocol.FunctionalMessages.KeyExchange.GotSymmetricKey)));
 
                 Console.WriteLine("Sent the confirmation message!!!");
 
@@ -239,7 +215,7 @@ namespace Network
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
                     MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
-                    if (MSG == "VERIFIED_CLIENT_SERVER_SYMMETRIC_KEY")
+                    if (MSG == Protocol.FunctionalMessages.KeyExchange.VerifedSymmetricKey)
                     {
                         Console.WriteLine("Symmetric Key exchange was successful!");
                         return Skey.GetKey();

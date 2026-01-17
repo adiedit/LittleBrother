@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <PackageReference Include="Cryptography.Fernet" Version="1.1.1" />
+    <PackageReference Include="Google.Protobuf" Version="3.32.1" />
   </ItemGroup>
 
 </Project>
