@@ -38,5 +38,5 @@ Agent/lib/NodeManager/lib/Browser/PasswordDumper/obj/
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/bin/
 Agent/lib/NodeManager/lib/Games/obj/
 Agent/lib/NodeManager/lib/Games/bin/
-Server/ServerProgram/bin
-Server/ServerProgram/obj
+Server/ServerProgram/bin/
+Server/ServerProgram/obj/
