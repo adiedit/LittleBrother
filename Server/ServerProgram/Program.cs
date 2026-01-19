@@ -3,6 +3,80 @@ using System.Data;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
 
+public static class ManagementDatabaseUsage {
+
+    public static PostgresUsage SetupConnection()
+    {
+        try
+        {
+            return new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return null;
+        }
+    }
+
+    public static void SetupConnection(PostgresUsage postgres)
+    {
+        try
+        {
+            postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+        }
+    }
+    public static void CreateNewUser(PostgresUsage postgres, string username, string password)
+    {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO login(username, password) VALUES(@username, @password);";
+            cmd.Parameters.AddWithValue("username", username);
+            cmd.Parameters.AddWithValue("password", password);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in user creation :\n" + ex.ToString());
+        }
+    }
+    public static void DeleteUser(PostgresUsage postgres, string username)
+    {
+        Console.WriteLine("Deleting user: " + username);
+        try
+        {
+            postgres.ExecuteWithOutOutput("DELETE FROM connected_computer WHERE client_id = (SELECT client_id FROM login WHERE username = '" + username + "');");
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "DELETE FROM login WHERE username = @username;";
+            cmd.Parameters.AddWithValue("username", username);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in user deletion :\n" + ex.ToString());
+        }
+    }
+
+    public static string GetClientIDByUsername(PostgresUsage postgres, string userName) {
+        var reader = postgres.GetOutputFromExecution("SELECT client_id FROM login WHERE username = '" + userName + "';");
+        string res = reader.GetValue(0).ToString();
+        Console.WriteLine("Client ID for user " + userName + " is: " + res);
+        reader.Close();
+        return res;
+    }
+
+    public static void ConnectClientwithComputer(PostgresUsage postgres, string userName, string computerID) {
+        string clientID = GetClientIDByUsername(postgres, userName);
+        postgres.ExecuteWithOutOutput("INSERT INTO connected_computer(client_id, computer_id) VALUES('" + clientID + "', '" + computerID + "');");
+    }
+}
+
 public static class AgentDatabaseUsage {
     public static void DeleteMessage(PostgresUsage postgres, string message)
     {
@@ -20,24 +94,37 @@ public static class AgentDatabaseUsage {
             Console.WriteLine("There's a problem in message deletion :\n" + ex.ToString());
         }
     }
-    public static void InsertMessage(PostgresUsage postgres, string message) {
-        NpgsqlCommand cmd = postgres.GetCmdObject();
-        cmd.Parameters.Clear();
-        cmd.CommandText = "INSERT INTO messages(message) VALUES(@msg)";
-        cmd.Parameters.AddWithValue("msg", message);
-        cmd.ExecuteNonQuery();
+    public static void InsertMessage(PostgresUsage postgres, string message)
+    {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO messages(message) VALUES(@msg)";
+            cmd.Parameters.AddWithValue("msg", message);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in message insertion :\n" + ex.ToString());
+        }
     }
     public static void PrintAllMessages(PostgresUsage postgres) {
         try
         {
             var reader = postgres.GetOutputFromExecution("SELECT message FROM messages;");
-            Console.WriteLine(reader.GetValue(0));
-            while (reader.Read())
+            if (reader.HasRows)
             {
                 Console.WriteLine(reader.GetValue(0));
+                while (reader.Read())
+                {
+                    Console.WriteLine(reader.GetValue(0));
+                }
+            }else
+            {
+                Console.WriteLine("No messages found.");
             }
             reader.Close();
-
         }
         catch(Exception ex) { 
             Console.WriteLine("There's a problem in message reading :\n" + ex.ToString());
@@ -46,6 +133,7 @@ public static class AgentDatabaseUsage {
 
     private static void CreateAgentDatabase(PostgresUsage postgres)
     {
+        Console.WriteLine("Creating tables for new Agent Database...");
         postgres.ExecuteWithOutOutput("CREATE TABLE messages (" +
                                       "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
                                       "condition VARCHAR(50)," +
@@ -90,13 +178,11 @@ public static class AgentDatabaseUsage {
                                       "hostname VARCHAR(40)" +
                                       ");");
     }
-    public static PostgresUsage SetupConnection()
+    public static PostgresUsage SetupConnection(string database)
     {
-
-        string database = "wdad1";
         try
         {
-            PostgresUsage postgres = new PostgresUsage($"Host=localhost;Username=postgres;Password=postgres;Database={database}");
+            PostgresUsage postgres = new PostgresUsage($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
             return postgres;
         }
         catch (Exception ex)
@@ -107,10 +193,10 @@ public static class AgentDatabaseUsage {
                 PostgresUsage postgres = null;
                 try
                 {
-                    postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
-                    postgres.ExecuteWithOutOutput($"CREATE DATABASE {database};");
+                    postgres = ManagementDatabaseUsage.SetupConnection();
+                    postgres.ExecuteWithOutOutput($"CREATE DATABASE d{database};");
                     postgres.CloseAll();
-                    postgres.Reconnect($"Host=localhost;Username=postgres;Password=postgres;Database={database}");
+                    postgres.Reconnect($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
 
                 }
                 catch(Exception exFatal)
@@ -198,13 +284,25 @@ internal class Program
 {
     private static void Main(string[] args)
     {
-        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection();
-        Console.WriteLine("What Message you want to add:");
-        string msg = Console.ReadLine();
-        AgentDatabaseUsage.InsertMessage(postgres, msg);
-        AgentDatabaseUsage.PrintAllMessages(postgres);
-        Console.WriteLine("Deleting the message you just added...");
-        AgentDatabaseUsage.DeleteMessage(postgres, msg);
-        AgentDatabaseUsage.PrintAllMessages(postgres);
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        if (postgres != null)
+        {
+            Console.WriteLine("Username: ");
+            string username = Console.ReadLine();
+            Console.WriteLine("Password: ");
+            string password = Console.ReadLine();
+            ManagementDatabaseUsage.CreateNewUser(postgres, username, password);
+            string computerID = Console.ReadLine();
+            ManagementDatabaseUsage.ConnectClientwithComputer(postgres, username, computerID);
+
+            postgres = AgentDatabaseUsage.SetupConnection(computerID);
+            Console.WriteLine("What Message you want to add:");
+            string msg = Console.ReadLine();
+            AgentDatabaseUsage.InsertMessage(postgres, msg);
+            AgentDatabaseUsage.PrintAllMessages(postgres);
+            Console.WriteLine("Deleting the message you just added...");
+            AgentDatabaseUsage.DeleteMessage(postgres, msg);
+            AgentDatabaseUsage.PrintAllMessages(postgres);
+        }
     }
 }
