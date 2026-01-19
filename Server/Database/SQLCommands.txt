@@ -87,4 +87,6 @@ CREATE TABLE connected_computer(
 
 INSERT INTO login(username, password) VALUES('test', '123456');
 
-INSERT INTO connected_computer(special_id, computer_id) VALUES('1', '11111'); 
+
+### Change the client ID ###
+INSERT INTO connected_computer(client_id, computer_id) VALUES('1', '11111'); 
