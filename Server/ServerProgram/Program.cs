@@ -4,6 +4,22 @@ using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
 
 public static class AgentDatabaseUsage {
+    public static void DeleteMessage(PostgresUsage postgres, string message)
+    {
+        Console.WriteLine("Deleting message: " + message);
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "DELETE FROM messages WHERE message = @msg;";
+            cmd.Parameters.AddWithValue("msg", message);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in message deletion :\n" + ex.ToString());
+        }
+    }
     public static void InsertMessage(PostgresUsage postgres, string message) {
         NpgsqlCommand cmd = postgres.GetCmdObject();
         cmd.Parameters.Clear();
@@ -20,7 +36,8 @@ public static class AgentDatabaseUsage {
             {
                 Console.WriteLine(reader.GetValue(0));
             }
-            
+            reader.Close();
+
         }
         catch(Exception ex) { 
             Console.WriteLine("There's a problem in message reading :\n" + ex.ToString());
@@ -185,6 +202,9 @@ internal class Program
         Console.WriteLine("What Message you want to add:");
         string msg = Console.ReadLine();
         AgentDatabaseUsage.InsertMessage(postgres, msg);
+        AgentDatabaseUsage.PrintAllMessages(postgres);
+        Console.WriteLine("Deleting the message you just added...");
+        AgentDatabaseUsage.DeleteMessage(postgres, msg);
         AgentDatabaseUsage.PrintAllMessages(postgres);
     }
 }
