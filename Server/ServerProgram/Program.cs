@@ -2,6 +2,12 @@
 using System.Data;
 using System.Globalization;
 using System.Security.Cryptography.X509Certificates;
+using System.Runtime.Serialization.Json;
+using UsingProtobuf;
+using System.Diagnostics.CodeAnalysis;
+using System.Net.Sockets;
+using System.Net;
+using Network;
 
 public static class ManagementDatabaseUsage {
 
@@ -50,6 +56,24 @@ public static class ManagementDatabaseUsage {
         Console.WriteLine("Deleting user: " + username);
         try
         {
+            string client_id = GetClientIDByUsername(postgres, username);
+            var reader = postgres.GetOutputFromExecution("SELECT computer_id FROM connected_computer WHERE client_id = '" + client_id + "';");
+            List<string> DatabaseNames = new List<string>();
+            if (reader.HasRows)
+            {
+                DatabaseNames.Add(reader.GetValue(0).ToString());
+                while (reader.Read())
+                {
+                    DatabaseNames.Add(reader.GetValue(0).ToString());
+                }
+            }
+            reader.Close();
+
+            foreach (string dbName in DatabaseNames)
+            {
+                Console.WriteLine("deleting Agent Database: d" + dbName);
+                postgres.ExecuteWithOutOutput("DROP DATABASE IF EXISTS d" + dbName + ";");
+            }
             postgres.ExecuteWithOutOutput("DELETE FROM connected_computer WHERE client_id = (SELECT client_id FROM login WHERE username = '" + username + "');");
             NpgsqlCommand cmd = postgres.GetCmdObject();
             cmd.Parameters.Clear();
@@ -78,6 +102,28 @@ public static class ManagementDatabaseUsage {
 }
 
 public static class AgentDatabaseUsage {
+    public static string GetLastRule(PostgresUsage postgres) {
+        string rules = "";
+        try
+        {
+            var reader = postgres.GetOutputFromExecution("SELECT rules FROM rules ORDER BY received_time DESC LIMIT 1;");
+            if (reader.HasRows)
+            {
+                rules = reader.GetValue(0).ToString();
+            }
+            else
+            {
+                Console.WriteLine("No rules found.");
+            }
+            reader.Close();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in rules reading :\n" + ex.ToString());
+        }
+        return rules;
+    }
+
     public static void DeleteMessage(PostgresUsage postgres, string message)
     {
         Console.WriteLine("Deleting message: " + message);
@@ -284,25 +330,106 @@ internal class Program
 {
     private static void Main(string[] args)
     {
-        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
-        if (postgres != null)
-        {
-            Console.WriteLine("Username: ");
-            string username = Console.ReadLine();
-            Console.WriteLine("Password: ");
-            string password = Console.ReadLine();
-            ManagementDatabaseUsage.CreateNewUser(postgres, username, password);
-            string computerID = Console.ReadLine();
-            ManagementDatabaseUsage.ConnectClientwithComputer(postgres, username, computerID);
+        string NewstVersion = "V1.1";
 
-            postgres = AgentDatabaseUsage.SetupConnection(computerID);
-            Console.WriteLine("What Message you want to add:");
-            string msg = Console.ReadLine();
-            AgentDatabaseUsage.InsertMessage(postgres, msg);
-            AgentDatabaseUsage.PrintAllMessages(postgres);
-            Console.WriteLine("Deleting the message you just added...");
-            AgentDatabaseUsage.DeleteMessage(postgres, msg);
-            AgentDatabaseUsage.PrintAllMessages(postgres);
+
+        Console.WriteLine("Starting Server...");
+        Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+        socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
+        socket.Listen(0);
+        Socket sock = socket.Accept();
+
+
+
+        Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
+        
+        string MSG = net.ReceiveDecryptedMessageToString();
+        Console.WriteLine("Received Message: " + MSG);
+        string ClientVersion = MSG.Split("is ")[1];
+        Console.WriteLine("Client Version is: " + ClientVersion);
+
+        if (ClientVersion == NewstVersion)
+        {
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.None);
+            Console.WriteLine("Client is up to date.");
+            MSG = net.ReceiveDecryptedMessageToString();
+            if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Test) {
+                net.SendEncryptedStringToServer("whoami");
+                MSG = net.ReceiveDecryptedMessageToString();
+                if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Fail)
+                {
+                    Console.WriteLine("Client failed whoami command.");
+                    return;
+                }
+                Console.WriteLine("Received whoami output: " + MSG);
+                MSG = net.ReceiveDecryptedMessageToString();
+                if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.WaitToConfirm)
+                {
+                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ServerConfirm);
+                    MSG = net.ReceiveDecryptedMessageToString();
+                    Console.WriteLine(MSG);
+                    if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand)
+                    {
+                        Console.WriteLine("Client is ready for commands.");
+                        MSG = net.ReceiveDecryptedMessageToString();
+                        if (MSG == Protocol.FunctionalMessages.RuleProcess.AskRules)
+                        {
+                            Console.WriteLine("Client is asking for rules.");
+
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.YesAnswer);
+                            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection("wdad1");
+                            net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("Client failed to be ready for commands.");
+                        //return;
+                    }
+                }
+                else {
+                    Console.WriteLine("OTHER MESSAGE: " + MSG);
+                }
+            }
+
         }
+        else 
+        {
+        
+        }
+
+        Console.ReadLine();
+
+        //PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        //if (postgres != null)
+        //{
+        //    UsingProtobuf.SimpleStringOutputt testing = new SimpleStringOutputt("condition", "action", "this is a test");
+        //    Console.WriteLine("The Output -> " + testing.GetOutput());
+        //    Console.WriteLine("converting to byte array");
+        //    byte[] byteArray = testing.ToByteArray();
+        //    Console.WriteLine("Byte array length: " + byteArray.Length);
+
+        //    SimpleStringOutputt simpleString = new SimpleStringOutputt(byteArray);
+
+        //    Console.WriteLine("The Output from byte array -> " + simpleString.GetOutput());
+
+        //    //Console.WriteLine("Username: ");
+        //    //string username = Console.ReadLine();
+        //    //Console.WriteLine("Password: ");
+        //    //string password = Console.ReadLine();
+        //    //ManagementDatabaseUsage.CreateNewUser(postgres, username, password);
+        //    //string computerID = Console.ReadLine().ToLower();
+        //    //ManagementDatabaseUsage.ConnectClientwithComputer(postgres, username, computerID);
+
+        //    //postgres = AgentDatabaseUsage.SetupConnection(computerID);
+        //    //Console.WriteLine("What Message you want to add:");
+        //    //string msg = Console.ReadLine();
+        //    //AgentDatabaseUsage.InsertMessage(postgres, msg);
+        //    //AgentDatabaseUsage.PrintAllMessages(postgres);
+        //    //Console.WriteLine("Deleting the message you just added...");
+        //    //AgentDatabaseUsage.DeleteMessage(postgres, msg);
+        //    //AgentDatabaseUsage.PrintAllMessages(postgres);
+        //}
     }
 }
