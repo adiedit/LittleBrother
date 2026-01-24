@@ -8,6 +8,8 @@ Utils/System/bin
 Utils/Protocol/obj
 Utils/Protocol/bin
 Utils/Protocol/Protocol
+Utils/Serialize-Protobuf/bin
+Utils/Serialize-Protobuf/obj
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj
