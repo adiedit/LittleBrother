@@ -20,6 +20,11 @@ namespace Network
             return Skey;
         }
 
+        public void SetSymmetricKey(SymmetricKey key)
+        {
+            Skey = key;
+        }
+
         public Net()
         {
             sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -30,10 +35,10 @@ namespace Network
             sock = socket;
         }
 
-        public Net(Socket socket, byte[] Stringkey)
+        public Net(Socket socket, byte[] key)
         {
             sock = socket;
-            Skey = new SymmetricKey(Stringkey);
+            Skey = new SymmetricKey(key);
         }
 
         public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
@@ -99,8 +104,31 @@ namespace Network
         }
         public string ReceiveDecryptedMessageToString(int size = 1024)
         {
-            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(ReceiveMessageToString(size))));
+            string MSG = ReceiveMessageToString(size);
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
+                 return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(MSG)));
+            }
+            else { 
+                Console.WriteLine("Invalid Message Received!");
+                return string.Empty;
+            }
         }
+        public byte[] ReceiveDecryptedMessageToBytes(int size = 1024)
+        {
+            string MSG = ReceiveMessageToString(size);
+            Console.WriteLine(MSG);
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
+                return Skey.DecryptWithBase64(MF.ConvertToReadableMessage(MSG));
+            }
+            else
+            {
+                Console.WriteLine("Invalid Message Received!");
+                return null;
+            }
+        }
+
 
         public void SendStringToServer(string message)
         {
@@ -185,6 +213,57 @@ namespace Network
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
 
+        // Server side key exchange
+        public static byte[] ManageAndGetSymmetricKeyExchange(Socket sock) {
+            byte[] res = null;
+            Net net = new Net(sock);
+            MessageFormating MF = new MessageFormating();
+            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
+            string MSG = net.ReceiveMessageToString();
+            if (MF.CheckIfMessageIsValid(MSG)) { 
+                Console.WriteLine("Client Sent Public Key");
+                MSG = net.ReceiveMessageToString(2048);
+                if (MF.CheckIfMessageIsValid(MSG))
+                {
+                    MSG = MF.ConvertToReadableMessage(MSG);
+                    SetPublicKey(MSG);
+                    SymmetricKey Skey = new SymmetricKey();
+                    res = Skey.GetKey();
+                    net.SetSymmetricKey(Skey);
+                    Console.WriteLine("Generated Symmetric Key");
+                    byte[] EncryptedSymmetricKey = ClientRSA.EncryptData(Skey.GetKey());
+                    net.SendStringToServer(Convert.ToBase64String(EncryptedSymmetricKey));
+                    Console.WriteLine("Sent the Symmetric Key to Client");
+                    MSG = net.ReceiveMessageToString();
+                    if (MF.CheckIfMessageIsValid(MSG))
+                    {
+                        MSG = MF.ConvertToReadableMessage(MSG);
+                        MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
+                        if (MSG == Protocol.FunctionalMessages.KeyExchange.GotSymmetricKey)
+                        {
+                            Console.WriteLine("Client confirmed receiving the Symmetric Key");
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.KeyExchange.VerifedSymmetricKey);
+                            Console.WriteLine("Symmetric Key exchange was successful!");
+                        }
+                        else
+                        {
+                            Console.WriteLine("ERR: the client's message is not correct");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("ERR: didn't get the confirmation message from Client");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("ERR: didn't get the Public Key from Client");
+                }
+            }
+            return res;
+        }
+
+        // client side key exchange
         public static byte[] GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net(sock);
@@ -198,9 +277,11 @@ namespace Network
 
 
             string SymmetricKeyText = net.ReceiveMessageToString();
+            Console.WriteLine(SymmetricKeyText);
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
+                Console.WriteLine(SymmetricKeyText);
                 byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
                 SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
 
@@ -211,6 +292,7 @@ namespace Network
                 Console.WriteLine("Sent the confirmation message!!!");
 
                 string MSG = net.ReceiveMessageToString();
+                Console.WriteLine(MSG);
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);

@@ -1,13 +1,19 @@
-﻿using Npgsql;
-using System.Data;
-using System.Globalization;
-using System.Security.Cryptography.X509Certificates;
-using System.Runtime.Serialization.Json;
-using UsingProtobuf;
-using System.Diagnostics.CodeAnalysis;
-using System.Net.Sockets;
-using System.Net;
+﻿using Crypto;
 using Network;
+using Npgsql;
+using System.Data;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Runtime.Serialization.Json;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using UsingProtobuf;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 public static class ManagementDatabaseUsage {
 
@@ -102,6 +108,7 @@ public static class ManagementDatabaseUsage {
 }
 
 public static class AgentDatabaseUsage {
+
     public static string GetLastRule(PostgresUsage postgres) {
         string rules = "";
         try
@@ -155,6 +162,24 @@ public static class AgentDatabaseUsage {
             Console.WriteLine("There's a problem in message insertion :\n" + ex.ToString());
         }
     }
+
+    public static void InsertMessage(PostgresUsage postgres, string condition, string message)
+    {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO messages(condition,message) VALUES(@conditon,@msg)";
+            cmd.Parameters.AddWithValue("msg", message);
+            cmd.Parameters.AddWithValue("conditon", condition);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("There's a problem in message insertion :\n" + ex.ToString());
+        }
+    }
+
     public static void PrintAllMessages(PostgresUsage postgres) {
         try
         {
@@ -328,6 +353,81 @@ public class PostgresUsage {
 
 internal class Program
 {
+    public static void ReceiveAndProcessCommandOrProtobuf(PostgresUsage postgres, Net net)
+    {
+        while (true)
+        {
+            string MSG = net.ReceiveDecryptedMessageToString();
+            string[] split = MSG.Split(Protocol.Delimiters.Field);
+            Console.WriteLine("Type: " + split[0] + " Size: " + split[1] + " ID/ProtobufType: " + split[2]);
+            if(split[0] == Protocol.MessageTypes.Command)
+            {
+                
+            }
+            else if (split[0] == Protocol.MessageTypes.Protobuf)
+            {
+                Console.WriteLine("Received Protobuf");
+                HandleProtobufMessage(postgres, net, int.Parse(split[1]), split[2]);
+
+            }
+            else
+            {
+                Console.WriteLine("Unknown message type received: " + MSG);
+            }
+        }
+    }
+    public static void HandleProtobufMessage(PostgresUsage postgres, Net net, int size, string protobufType)
+    {
+        try
+        {
+            Console.WriteLine($"Size: {size}");
+
+            int totalDecrypted = 0;
+            List<byte> buffer = new List<byte>();
+
+            // Process chunks
+            while (totalDecrypted < size)
+            {
+                    byte[] data = net.ReceiveDecryptedMessageToBytes(Protocol.Settings.NetworkSettings.MaxChunkSize);
+                    if (data == null || data.Length == 0)
+                        break;
+
+                    buffer.AddRange(data);
+                    totalDecrypted += data.Length;
+                
+                // Process all complete chunks in buffer
+                
+
+                if (totalDecrypted >= size)
+                    break;
+            }
+
+            byte[] outputb = buffer.ToArray();
+            Console.WriteLine($"Final decrypted size: {outputb.Length} bytes");
+
+            // Process based on type
+            ProcessProtoBufMessage(postgres,protobufType, outputb);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"ProtoBuf handler error: {ex.Message}");
+        }
+    }
+    public static void ProcessProtoBufMessage(PostgresUsage postgres, string protobufType, byte[] data)
+    {
+        if (protobufType == "SimpleStringOutput")
+        {
+            UsingProtobuf.SimpleStringOutputt message = new UsingProtobuf.SimpleStringOutputt(data);
+            Console.WriteLine("Condition: " + message.GetCondition());
+            Console.WriteLine("Output: " + message.GetOutput());
+
+            AgentDatabaseUsage.InsertMessage(postgres, message.GetCondition(), message.GetOutput());
+        }
+        else
+        {
+            Console.WriteLine("Unknown Protobuf type: " + protobufType);
+        }
+    }
     private static void Main(string[] args)
     {
         string NewstVersion = "V1.1";
@@ -380,6 +480,7 @@ internal class Program
                             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.YesAnswer);
                             PostgresUsage postgres = AgentDatabaseUsage.SetupConnection("wdad1");
                             net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
+                            ReceiveAndProcessCommandOrProtobuf(postgres, net);
                         }
                     }
                     else
