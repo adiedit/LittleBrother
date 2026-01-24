@@ -43,7 +43,7 @@ CREATE TABLE system_info (
 	working_time timestamp NOT NULL,
 	hostname VARCHAR(40)
 );
-
+/// ADD COMMAND OUTPUT
 
 
 ####### TESTING FILLUP #######
@@ -55,6 +55,9 @@ INSERT INTO history_dump(condition, site, browser, profile) VALUES('because I wa
 INSERT INTO screenshots(condition, file) VALUES('test', '\x0102030004');
 
 INSERT INTO rules(rules) VALUES('<rule><once>Browser.HistoryDump()</once><if>[Browser.IsPrivateMode()]{<every>[5]{System.ScreenShotDesktop()}</every>}</if><if>[System.IsProcessRunning(steam)]{System.ShowMessage(No more Playing!); System.KillProcess(steam)}</if><if>[Browser.CurrentSite() == "2vpklZMd2e6dNM17XY"]{Special.SendMessage(Your son is a blocker)}</if><if>[Games.PlayTime(60)]{Games.KillAll()}</if></rule>');
+
+INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
+
 
 INSERT INTO keylog(condition, key_interval) VALUES('test', 'Yeah buddy, LIGHT WEIGHT!!!');
 
@@ -87,6 +90,9 @@ CREATE TABLE connected_computer(
 
 INSERT INTO login(username, password) VALUES('test', '123456');
 
-
-### Change the client ID ###
 INSERT INTO connected_computer(client_id, computer_id) VALUES('1', '11111'); 
+
+
+INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
+
+
