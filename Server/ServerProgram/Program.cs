@@ -1,6 +1,10 @@
 ﻿using Crypto;
+using Google.Protobuf;
 using Network;
 using Npgsql;
+using Npgsql.PostgresTypes;
+using Npgsql.Replication.PgOutput.Messages;
+using System.ComponentModel.Design;
 using System.Data;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
@@ -108,6 +112,50 @@ public static class ManagementDatabaseUsage {
 }
 
 public static class AgentDatabaseUsage {
+    public static void ClearCommandOutputLog(PostgresUsage postgres) {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.CommandText = "TRUNCATE TABLE command_output_log";
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Theres a error in clearing command output log : " + ex.Message);
+        }
+    }
+    public static void InsertCommandOutputToLog(PostgresUsage postgres, int id, string commandOutput) {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "UPDATE command_output_log SET output = @output WHERE id = @id";
+            cmd.Parameters.AddWithValue("id", id);
+            cmd.Parameters.AddWithValue("output", commandOutput);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Theres a error in adding command output to table : " + ex.Message);
+        }
+    }
+    public static void InsertCommandToLog(PostgresUsage postgres, int id, string command)
+    {
+        try
+        {
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO command_output_log(id,command) VALUES(@id,@command)";
+            cmd.Parameters.AddWithValue("id", id);
+            cmd.Parameters.AddWithValue("command", command);
+            cmd.ExecuteNonQuery();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Parameters: id {id}, command, {command}");
+            Console.WriteLine("Theres a error in adding command to table : " + ex.Message);
+        }
+    }
 
     public static string GetLastRule(PostgresUsage postgres) {
         string rules = "";
@@ -248,6 +296,11 @@ public static class AgentDatabaseUsage {
                                       "working_time timestamp NOT NULL," +
                                       "hostname VARCHAR(40)" +
                                       ");");
+        postgres.ExecuteWithOutOutput("CREATE TABLE command_output_log (" +
+                                      "id BIGSERIAL NOT NULL UNIQUE," +
+                                      "command TEXT NOT NULL," +
+                                      "output TEXT" +
+                                      ");");
     }
     public static PostgresUsage SetupConnection(string database)
     {
@@ -353,28 +406,155 @@ public class PostgresUsage {
 
 internal class Program
 {
-    public static void ReceiveAndProcessCommandOrProtobuf(PostgresUsage postgres, Net net)
+    public static void CommandAndReceiveMessagesFromAgent(PostgresUsage postgres, Net net) { 
+        Thread receiveMessagesThread = new Thread(() => ProcessMessages(postgres, net));
+        receiveMessagesThread.IsBackground = true;
+        receiveMessagesThread.Start();
+        int i = 1;
+        while (true)
+        {
+            Console.Write("Enter Command to send to Agent: ");
+            string command = Console.ReadLine();
+            try
+            {
+                string[] split = command.Split(Protocol.Delimiters.Field);
+                if (split.Length > 2)
+                {
+                    Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
+                }
+                else
+                {
+                    switch (split[0])
+                    {
+                        case "cmd":
+                            AgentDatabaseUsage.InsertCommandToLog(postgres, i, command);
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1]);
+                            break;
+                        case "Power":
+                            switch (split[1])
+                            {
+                                case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown:
+                                    AgentDatabaseUsage.InsertCommandToLog(postgres, i, command);
+                                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown);
+                                    break;
+                            }
+                            break;
+                        case "Agent":
+                            switch (split[1])
+                            {
+                                case "Restart":
+                                    AgentDatabaseUsage.InsertCommandToLog(postgres, i, command);
+                                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1]);
+                                    break;
+                                default:
+                                    Console.WriteLine("Unknown Agent command. Use 'Restart'.");
+                                    break;
+                            }
+                            break;
+
+
+                        default:
+                            Console.WriteLine("Unknown command type. Use 'cmd' or 'Power'.");
+                            break;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error sending command: " + ex.ToString());
+            }
+        }
+    }
+
+    public static void ProcessMessages(PostgresUsage postgres, Net net)
     {
         while (true)
         {
-            string MSG = net.ReceiveDecryptedMessageToString();
-            string[] split = MSG.Split(Protocol.Delimiters.Field);
-            Console.WriteLine("Type: " + split[0] + " Size: " + split[1] + " ID/ProtobufType: " + split[2]);
-            if(split[0] == Protocol.MessageTypes.Command)
+            try
             {
-                
-            }
-            else if (split[0] == Protocol.MessageTypes.Protobuf)
-            {
-                Console.WriteLine("Received Protobuf");
-                HandleProtobufMessage(postgres, net, int.Parse(split[1]), split[2]);
+                string MSG = net.ReceiveDecryptedMessageToString();
+                string[] split = MSG.Split(Protocol.Delimiters.Field);
+                Console.WriteLine("Type: " + split[0] + " Size: " + split[1] + " ID/ProtobufType: " + split[2]);
+                if (split[0] == Protocol.MessageTypes.Command)
+                {
+                    Console.WriteLine("Received Command Output");
 
+                    HandleCommandOutput(postgres, net, int.Parse(split[1]), split[2]);
+                }
+                else if (split[0] == Protocol.MessageTypes.Protobuf)
+                {
+                    Console.WriteLine("Received Protobuf");
+                    HandleProtobufMessage(postgres, net, int.Parse(split[1]), split[2]);
+
+                }
+                else
+                {
+                    Console.WriteLine("Unknown message type received: " + MSG);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Theres an error in receving message: " + ex.ToString());
+            }
+        }
+    }
+    public static void HandleCommandOutput(PostgresUsage postgres, Net net, int size, string id ,int count = 3)
+    {
+        try
+        {
+            Console.WriteLine($"Size: {size}");
+
+            int totalDecrypted = 0;
+            List<string> buffer = new List<string>();
+
+            // Process chunks
+            while (totalDecrypted < size)
+            {
+                string data = net.ReceiveDecryptedMessageToString(Protocol.Settings.NetworkSettings.MaxChunkSize);
+                if (data == null || data.Length == 0)
+                    break;
+
+                buffer.AddRange(data);
+                totalDecrypted += data.Length;
+
+                if (totalDecrypted >= size)
+                    break;
+            }
+            if (totalDecrypted != size)
+            {
+                if (count != 0)
+                {
+                    Console.WriteLine("GOT INVALID MESSAGE");
+                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageInvalid + Protocol.Delimiters.Interrupt + id);
+                    HandleCommandOutput(postgres, net, size, id, count - 1);
+                }
+                else { 
+                    return;
+                }
             }
             else
             {
-                Console.WriteLine("Unknown message type received: " + MSG);
+                
+                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageValid + Protocol.Delimiters.Interrupt + id);
+                Console.WriteLine("Total Decrypted: " + totalDecrypted);
+                string[] outputb = buffer.ToArray();
+                string output = "";
+                Console.WriteLine($"Final decrypted size: {outputb.Length} bytes");
+                Console.WriteLine("The Output is:");
+                foreach (string outputString in outputb)
+                {
+                    Console.Write(output);
+                    output += outputString;
+                }
+                AgentDatabaseUsage.InsertCommandOutputToLog(postgres, int.Parse(id), output);
             }
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"ProtoBuf handler error: {ex.Message}");
+        }
+        // Placeholder for command output handling logic
+        Console.WriteLine("Handling command output...");
     }
     public static void HandleProtobufMessage(PostgresUsage postgres, Net net, int size, string protobufType)
     {
@@ -415,17 +595,16 @@ internal class Program
     }
     public static void ProcessProtoBufMessage(PostgresUsage postgres, string protobufType, byte[] data)
     {
-        if (protobufType == "SimpleStringOutput")
-        {
-            UsingProtobuf.SimpleStringOutputt message = new UsingProtobuf.SimpleStringOutputt(data);
-            Console.WriteLine("Condition: " + message.GetCondition());
-            Console.WriteLine("Output: " + message.GetOutput());
-
-            AgentDatabaseUsage.InsertMessage(postgres, message.GetCondition(), message.GetOutput());
-        }
-        else
-        {
-            Console.WriteLine("Unknown Protobuf type: " + protobufType);
+        switch (protobufType) {
+            case "SimpleStringOutput":
+                UsingProtobuf.SimpleStringOutputt message = new UsingProtobuf.SimpleStringOutputt(data);
+                Console.WriteLine("Condition: " + message.GetCondition());
+                Console.WriteLine("Output: " + message.GetOutput());
+                AgentDatabaseUsage.InsertMessage(postgres, message.GetCondition(), message.GetOutput());
+                break;
+                default:
+                Console.WriteLine("Unknown Protobuf type: " + protobufType);
+                break;
         }
     }
     private static void Main(string[] args)
@@ -480,7 +659,8 @@ internal class Program
                             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.YesAnswer);
                             PostgresUsage postgres = AgentDatabaseUsage.SetupConnection("wdad1");
                             net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
-                            ReceiveAndProcessCommandOrProtobuf(postgres, net);
+                            AgentDatabaseUsage.ClearCommandOutputLog(postgres);
+                            CommandAndReceiveMessagesFromAgent(postgres, net);
                         }
                     }
                     else
