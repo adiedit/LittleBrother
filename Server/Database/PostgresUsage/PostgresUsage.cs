@@ -100,6 +100,91 @@ namespace PostgresUsageClass
 
     public static class AgentDatabaseUsage
     {
+        public static void InsertHistoryBatch(PostgresUsage postgres, string condition, string browser, string profile, List<(string url, DateTime visitTime)> entries)
+        {
+            if (entries == null || entries.Count == 0)
+            {
+                Console.WriteLine("No history entries to insert");
+                return;
+            }
+
+            try
+            {
+                using (var transaction = postgres.GetConnection().BeginTransaction())
+                {
+                    using (var cmd = postgres.CreateCommand())
+                    {
+                        cmd.Transaction = transaction;
+
+                        cmd.CommandText = @"INSERT INTO history_dump(condition, site, browser, profile, visit_time) 
+                               VALUES(@condition, @site, @browser, @profile, @visit_time)";
+
+                        // Prepare parameters once
+                        cmd.Parameters.Add("condition", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("site", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("browser", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("profile", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("visit_time", NpgsqlTypes.NpgsqlDbType.Timestamp);
+
+                        int inserted = 0;
+                        int errors = 0;
+
+                        foreach (var (url, visitTime) in entries)
+                        {
+                            try
+                            {
+                                // Condition can be NULL
+                                cmd.Parameters["condition"].Value = string.IsNullOrWhiteSpace(condition)
+                                    ? (object)DBNull.Value
+                                    : condition;
+
+                                cmd.Parameters["site"].Value = string.IsNullOrWhiteSpace(url)
+                                    ? "unknown"
+                                    : (url.Length > 32779 ? url.Substring(0, 32779) : url);
+
+                                cmd.Parameters["browser"].Value = string.IsNullOrWhiteSpace(browser)
+                                    ? "unknown"
+                                    : (browser.Length > 20 ? browser.Substring(0, 20) : browser);
+
+                                cmd.Parameters["profile"].Value = string.IsNullOrWhiteSpace(profile)
+                                    ? "default"
+                                    : (profile.Length > 30 ? profile.Substring(0, 30) : profile);
+
+                                cmd.Parameters["visit_time"].Value = visitTime.ToLocalTime();
+
+                                cmd.ExecuteNonQuery();
+                                inserted++;
+
+                                if (inserted % 1000 == 0)
+                                {
+                                    Console.WriteLine($"Progress: {inserted}/{entries.Count} entries inserted...");
+                                }
+                            }
+                            catch (Exception ex1)
+                            {
+                                errors++;
+                                if (errors <= 5)
+                                {
+                                    Console.WriteLine($"⚠️ Error inserting entry #{inserted + errors}: {ex1.Message}");
+                                    Console.WriteLine($"   URL: {url ?? "NULL"}");
+                                    Console.WriteLine($"   Browser: {browser ?? "NULL"}");
+                                    Console.WriteLine($"   Profile: {profile ?? "NULL"}");
+                                }
+                            }
+                        }
+
+                        transaction.Commit();
+                        Console.WriteLine($"Inserted {inserted}/{entries.Count} history entries" +
+                                        (errors > 0 ? $" ({errors} errors)" : ""));
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in batch insert: {ex.Message}");
+            }
+        }
+
         public static void ClearCommandOutputLog(PostgresUsage postgres)
         {
             try
@@ -288,7 +373,7 @@ namespace PostgresUsageClass
             postgres.ExecuteWithOutOutput("CREATE TABLE history_dump (" +
                                           "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
                                           "condition VARCHAR(50)," +
-                                          "site VARCHAR(50) NOT NULL," +
+                                          "site VARCHAR(32779) NOT NULL," +
                                           "browser VARCHAR(20) NOT NULL," +
                                           "profile VARCHAR(30) NOT NULL," +
                                           "visit_time timestamp" +
@@ -408,7 +493,9 @@ namespace PostgresUsageClass
             conn = new NpgsqlConnection(connStr);
             SetupCmdAndOpenConn();
         }
-
+        public NpgsqlConnection GetConnection() { 
+            return conn;
+        }
         private void SetupCmdAndOpenConn()
         {
             conn.Open();
@@ -419,6 +506,15 @@ namespace PostgresUsageClass
         {
             return cmd;
         }
+
+        public NpgsqlCommand CreateCommand()
+        {
+            var newCmd = new NpgsqlCommand();
+            newCmd.Connection = conn;
+            newCmd.CommandType = CommandType.Text;
+            return newCmd;
+        }
+
         public NpgsqlDataReader GetOutputFromExecution(string SQLCommand)
         {
             cmd.CommandText = SQLCommand;

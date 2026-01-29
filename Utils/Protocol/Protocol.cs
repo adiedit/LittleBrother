@@ -82,7 +82,7 @@
         {
             public const int DefaultServerPort = 8999;
             public const int SocketBufferSize = 1024;
-            public const int MaxChunkSize = 100 * 1024; // 100 KB
+            public const int MaxChunkSize = 1000 * 1024; // 1000 KB
             public const int PollingIntervalMs = 50;
         }
 

@@ -117,7 +117,6 @@ namespace Network
         public byte[] ReceiveDecryptedMessageToBytes(int size = 1024)
         {
             string MSG = ReceiveMessageToString(size);
-            Console.WriteLine(MSG);
             if (MF.CheckIfMessageIsValid(MSG))
             {
                 return Skey.DecryptWithBase64(MF.ConvertToReadableMessage(MSG));
@@ -170,7 +169,6 @@ namespace Network
         }
 
     }
-
     public class ClientRSA
     {
 
@@ -277,11 +275,9 @@ namespace Network
 
 
             string SymmetricKeyText = net.ReceiveMessageToString();
-            Console.WriteLine(SymmetricKeyText);
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
-                Console.WriteLine(SymmetricKeyText);
                 byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
                 SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
 

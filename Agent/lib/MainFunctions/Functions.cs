@@ -88,7 +88,6 @@ namespace Functions
 
         public static void ReplaceOldVersion(string[] args, Net net, SymmetricKey Skey, bool CanHandleInterrupts)
         {
-            MessageFormating MF = new MessageFormating();
             if (args.Length > 0)
             {
                 if (args[0] == Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument)
@@ -96,6 +95,8 @@ namespace Functions
                     Console.WriteLine($"Got arg {Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument}");
                     if (CanHandleInterrupts)
                     {
+                        MessageFormating MF = new MessageFormating();
+
                         string GivenKey = args[1];
                         net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
                         string answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));
