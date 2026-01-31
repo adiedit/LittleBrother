@@ -44,4 +44,6 @@ Server/ServerProgram/bin/
 Server/ServerProgram/obj/
 Server/Database/PostgresUsage/obj/
 Server/Database/PostgresUsage/bin/
+Server/lib/HandleCommandProtoBufMSG/bin/
+Server/lib/HandleCommandProtoBufMSG/obj/
 
