@@ -1,5 +1,6 @@
 ﻿using Npgsql;
 using System.Data;
+using System.Transactions;
 
 namespace PostgresUsageClass
 {
@@ -100,6 +101,49 @@ namespace PostgresUsageClass
 
     public static class AgentDatabaseUsage
     {
+        public static void InsertPasswordDump(PostgresUsage postgres, string[] Strings) {
+            try
+            {
+                using (var transaction = postgres.GetConnection().BeginTransaction())
+                {
+                    using (var cmd = postgres.CreateCommand())
+                    {
+                        cmd.Transaction = transaction;
+
+                        cmd.CommandText = "INSERT INTO password_dump(site, username, password) VALUES(@url, @username, @password)";
+                        cmd.Parameters.Add("url", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("username", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("password", NpgsqlTypes.NpgsqlDbType.Varchar);
+
+
+
+
+                        foreach (string str in Strings)
+                        {
+                            try
+                            {
+                                string[] split = str.Split(" ");
+                                string url = split[0], email = split[1], password = split[2];
+                                Console.WriteLine("url : " + url + " email : " + email + " password : " + password);
+                                cmd.Parameters["url"].Value = url;
+                                cmd.Parameters["username"].Value = email;
+                                cmd.Parameters["password"].Value = password;
+                                cmd.ExecuteNonQuery();
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine("Theres a problem with inserting one of the passwords : " + ex.ToString());
+                            }
+                        }
+                        transaction.Commit();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Theres a problem in Password Inserting");
+            }
+        }
         public static void InsertHistoryBatch(PostgresUsage postgres, string condition, string browser, string profile, List<(string url, DateTime visitTime)> entries)
         {
             if (entries == null || entries.Count == 0)

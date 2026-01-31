@@ -294,7 +294,13 @@ internal class Program
                 t.IsBackground = true;
                 t.Start();
                 break;
-                
+            case "PasswordDumpOutput":
+                UsingProtobuf.PasswordDumpOutputt passwords = new PasswordDumpOutputt(data);
+                string[] passwordStrings = passwords.GetPasswordDumpString().Split('\n');
+                Thread ttt = new Thread(() => AgentDatabaseUsage.InsertPasswordDump(postgres, passwordStrings));
+                ttt.IsBackground = true;
+                ttt.Start();
+                break;
             default:
                 Console.WriteLine("Unknown Protobuf type: " + protobufType);
                 break;
