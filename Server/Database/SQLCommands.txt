@@ -1,0 +1,98 @@
+CREATE DATABASE d{:>ID<:};
+\c d{:>ID<:}
+CREATE TABLE messages (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	condition VARCHAR(50),
+	received_time timestamp default current_timestamp,
+	message TEXT NOT NULL 
+);
+CREATE TABLE history_dump (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	condition VARCHAR(50),
+	site VARCHAR(50) NOT NULL,
+	browser VARCHAR(20) NOT NULL,
+	profile VARCHAR(30) NOT NULL,
+	visit_time timestamp 
+);
+CREATE TABLE screenshots (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	condition VARCHAR(50),
+	received_time timestamp default current_timestamp,
+	file BYTEA NOT NULL
+);
+CREATE TABLE rules (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	rules TEXT NOT NULL,
+	received_time timestamp default current_timestamp
+);
+CREATE TABLE keylog (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	condition VARCHAR(50),
+	received_time timestamp default current_timestamp,
+	key_interval TEXT NOT NULL
+);
+CREATE TABLE password_dump (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+	site VARCHAR(50) NOT NULL,
+	username VARCHAR(30) NOT NULL,
+	password VARCHAR(30) NOT NULL
+);
+CREATE TABLE system_info (
+	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,	
+	process_name VARCHAR(40) NOT NULL,
+	working_time timestamp NOT NULL,
+	hostname VARCHAR(40)
+);
+/// ADD COMMAND OUTPUT
+
+
+####### TESTING FILLUP #######
+
+INSERT INTO messages(condition, message) VALUES('test','hello, world!');
+
+INSERT INTO history_dump(condition, site, browser, profile) VALUES('because I want to', 'www.youtube.com', 'chrome', 'profile 2');
+
+INSERT INTO screenshots(condition, file) VALUES('test', '\x0102030004');
+
+INSERT INTO rules(rules) VALUES('<rule><once>Browser.HistoryDump()</once><if>[Browser.IsPrivateMode()]{<every>[5]{System.ScreenShotDesktop()}</every>}</if><if>[System.IsProcessRunning(steam)]{System.ShowMessage(No more Playing!); System.KillProcess(steam)}</if><if>[Browser.CurrentSite() == "2vpklZMd2e6dNM17XY"]{Special.SendMessage(Your son is a blocker)}</if><if>[Games.PlayTime(60)]{Games.KillAll()}</if></rule>');
+
+INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
+
+
+INSERT INTO keylog(condition, key_interval) VALUES('test', 'Yeah buddy, LIGHT WEIGHT!!!');
+
+INSERT INTO password_dump(site, username, password) VALUES('www.example.com', 'testing1234', 'password123');
+
+INSERT INTO system_info(process_name, working_time) VALUES('system', '2020-12-30 13:08:54.193');
+
+
+###############################
+
+
+CREATE DATABASE management;
+\c management
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+CREATE TABLE login (
+	client_id TEXT DEFAULT encode(gen_random_bytes(16), 'hex') NOT NULL UNIQUE PRIMARY KEY,
+	username VARCHAR(20) NOT NULL,
+	password VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE connected_computer(
+	id BIGSERIAL NOT NULL PRIMARY KEY,
+	client_id TEXT NOT NULL,
+	computer_id TEXT NOT NULL,
+	FOREIGN KEY(client_id) REFERENCES login(client_id)
+);
+
+####### TESTING FILLUP #######
+
+INSERT INTO login(username, password) VALUES('test', '123456');
+
+INSERT INTO connected_computer(client_id, computer_id) VALUES('1', '11111'); 
+
+
+INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
+
+

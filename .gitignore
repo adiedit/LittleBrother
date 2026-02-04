@@ -8,6 +8,8 @@ Utils/System/bin
 Utils/Protocol/obj
 Utils/Protocol/bin
 Utils/Protocol/Protocol
+Utils/Serialize-Protobuf/bin
+Utils/Serialize-Protobuf/obj
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj
@@ -30,6 +32,7 @@ Agent/lib/NodeManager/lib/Browser/obj
 Agent/lib/NodeManager/lib/Browser/bin
 Agent/AgentProject/Properties
 Agent/Installer/Properties
+Agent/AgentProject/Versions/
 Agent/AgentProject/Agent.csproj.user
 Agent/AgentProject/__pycache__
 Agent/AgentProject/TestServerGUI/__pycache__
@@ -38,3 +41,10 @@ Agent/lib/NodeManager/lib/Browser/PasswordDumper/obj/
 Agent/lib/NodeManager/lib/Browser/PasswordDumper/bin/
 Agent/lib/NodeManager/lib/Games/obj/
 Agent/lib/NodeManager/lib/Games/bin/
+Server/ServerProgram/bin/
+Server/ServerProgram/obj/
+Server/Database/PostgresUsage/obj/
+Server/Database/PostgresUsage/bin/
+Server/lib/HandleCommandProtoBufMSG/bin/
+Server/lib/HandleCommandProtoBufMSG/obj/
+

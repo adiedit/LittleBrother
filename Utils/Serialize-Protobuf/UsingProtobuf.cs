@@ -64,6 +64,19 @@ namespace UsingProtobuf
         {
             simpleStringOutput = new SimpleStringOutput { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = action } , Output = Output };
         }
+        public SimpleStringOutputt(byte[] byteArray) {
+            simpleStringOutput = SimpleStringOutput.Parser.ParseFrom(byteArray);
+        }
+
+        public string GetCondition()
+        {
+            return simpleStringOutput.RuleIndicator.Condition;
+        }
+
+        public void SetCondition(string condition)
+        {
+            simpleStringOutput.RuleIndicator.Condition = condition;
+        }
 
         public string GetOutput() {
             return simpleStringOutput.Output;
@@ -97,6 +110,10 @@ namespace UsingProtobuf
         {
             simpleDumpOutput = new HistoryDumpOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, BrowserName = BrowserName, UserProfile = UserProfile, HistoryFile = ByteString.CopyFrom(bytes) };
         }
+        public HistoryDumpOutputt(byte[] byteArray)
+        {
+            simpleDumpOutput = HistoryDumpOutput.Parser.ParseFrom(byteArray);
+        }
         public RuleIndicator GetRuleIndicator()
         {
             return simpleDumpOutput.RuleIndicator;
@@ -106,7 +123,7 @@ namespace UsingProtobuf
             simpleDumpOutput.RuleIndicator = ruleIndicator;
         }
 
-        public string GetCondititon()
+        public string GetCondition()
         {
             return simpleDumpOutput.RuleIndicator.Condition;
         }
@@ -174,6 +191,19 @@ namespace UsingProtobuf
         {
             screenShotOutput = new ScreenShotOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, ScreenshotFile = ByteString.CopyFrom(bytes) };
         }
+        public string GetConditon()
+        {
+            return screenShotOutput.RuleIndicator.Condition;
+        }
+        public void SetCondition(string condition)
+        {
+            screenShotOutput.RuleIndicator.Condition = condition;
+        }
+        public ScreenShotOutputt(byte[] byteArray)
+        {
+            screenShotOutput = ScreenShotOutput.Parser.ParseFrom(byteArray);
+        }
+
         public byte[] GetScreenshotFile()
         {
             return screenShotOutput.ScreenshotFile.ToByteArray();
@@ -203,7 +233,19 @@ namespace UsingProtobuf
         {
             keyLoggerOutput = new KeyLoggerOutput() { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = Action }, WindowTitle = CurrentWindowName, Log = log };
         }
+        public KeyLoggerOutputt(byte[] byteArray)
+        {
+            keyLoggerOutput = KeyLoggerOutput.Parser.ParseFrom(byteArray);
+        }
 
+        public string GetConditon()
+        {
+            return keyLoggerOutput.RuleIndicator.Condition;
+        }
+        public void SetCondition(string condition)
+        {
+            keyLoggerOutput.RuleIndicator.Condition = condition;
+        }
         public string GetWindowTitle()
         {
             return keyLoggerOutput.WindowTitle;
@@ -232,7 +274,10 @@ namespace UsingProtobuf
         {
             passwordDumpOutput = new PasswordDumpOutput() { PasswordDumpString = PasswordDumpstring };
         }
-
+        public PasswordDumpOutputt(byte[] byteArray)
+        {
+            passwordDumpOutput = PasswordDumpOutput.Parser.ParseFrom(byteArray);
+        }
         public string GetPasswordDumpString()
         {
             return passwordDumpOutput.PasswordDumpString;

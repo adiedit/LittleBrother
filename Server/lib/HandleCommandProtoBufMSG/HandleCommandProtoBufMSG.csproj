@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Data.SQLite.Core" Version="1.0.119" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
+    <ProjectReference Include="..\..\Database\PostgresUsage\PostgresUsageClass.csproj" />
+  </ItemGroup>
+
+</Project>

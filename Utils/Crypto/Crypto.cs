@@ -11,6 +11,11 @@ namespace Crypto
         private Aes aes;
         private PaddingMode padding = PaddingMode.PKCS7;
 
+        public SymmetricKey()
+        {
+            aes = Aes.Create();
+            aes.GenerateKey();
+        }
         public SymmetricKey(byte[] key)
         {
             aes = Aes.Create();

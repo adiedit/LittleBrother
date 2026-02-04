@@ -39,28 +39,28 @@ namespace Functions
 
                     if (File.Exists(targetFile))
                     {
-                        Console.WriteLine($"✓ File moved successfully (attempt {attempt})");
+                        Console.WriteLine($"File moved successfully (attempt {attempt})");
                         return true;
                     }
                 }
                 catch (IOException ex) when (attempt < maxRetries)
                 {
-                    Console.WriteLine($"× Retry {attempt}/{maxRetries}: {ex.Message}");
+                    Console.WriteLine($"Retry {attempt}/{maxRetries}: {ex.Message}");
                     Thread.Sleep(attempt * 1000);
                 }
                 catch (IOException ex)
                 {
-                    Console.WriteLine($"× Failed after {maxRetries} attempts: {ex.Message}");
+                    Console.WriteLine($"Failed after {maxRetries} attempts: {ex.Message}");
                     return false;
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    Console.WriteLine($"× Permission denied. Try running as administrator.");
+                    Console.WriteLine($"Permission denied. Try running as administrator.");
                     return false;
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"× Unexpected error: {ex.Message}");
+                    Console.WriteLine($"Unexpected error: {ex.Message}");
                     throw;
                 }
             }
@@ -70,10 +70,10 @@ namespace Functions
         {
             Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.Update);
             string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
+            Console.WriteLine(InitialProgramData[0] + " " + InitialProgramData[1]);
             int FileSize = int.Parse(InitialProgramData[0]);
             string NameOfFile = InitialProgramData[1];
-            var ns = new NetworkStream(sock);
-            net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
+            NetworkFunctions.DownloadUpdate(net, destinationPath, NameOfFile);
             SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, Protocol.Settings.AppName), Protocol.Settings.AppName);
             sock.Close();
             Console.WriteLine();
@@ -88,7 +88,6 @@ namespace Functions
 
         public static void ReplaceOldVersion(string[] args, Net net, SymmetricKey Skey, bool CanHandleInterrupts)
         {
-            MessageFormating MF = new MessageFormating();
             if (args.Length > 0)
             {
                 if (args[0] == Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument)
@@ -96,6 +95,8 @@ namespace Functions
                     Console.WriteLine($"Got arg {Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument}");
                     if (CanHandleInterrupts)
                     {
+                        MessageFormating MF = new MessageFormating();
+
                         string GivenKey = args[1];
                         net.SendEncryptedBytesToServer(Convert.FromBase64String(GivenKey));
                         string answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(net.ReceiveMessageToString())));

@@ -11,8 +11,8 @@
     <ProjectReference Include="..\..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\NodeManager\lib\SystemControl\SystemControl.csproj" />
-    <ProjectReference Include="..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
 </Project>

@@ -98,7 +98,7 @@ namespace NodeManager
                         ListOfListMessages[i].RemoveAt(0);
                     }
                 }
-                Thread.Sleep(50);
+                Thread.Sleep(500);
             }
         }
 

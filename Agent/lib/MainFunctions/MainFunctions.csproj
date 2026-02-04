@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\InterruptHandleAgent\InterruptHandleAgent.csproj" />

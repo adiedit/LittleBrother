@@ -5,6 +5,7 @@ import os
 from time import sleep
 from time import *          
 import time
+from turtle import delay
 from OpenSSL import crypto
 from string import ascii_letters
 from string import digits
@@ -453,8 +454,8 @@ def main(oldKey):
                             while chunk := f.read(1024):
                                 encrypted = ConvertToClientReadableMessage(encrypt(chunk, symmetricKey)).decode().encode('utf-8')
                                 # Send length first (4 bytes)
-                                conn.sendall(len(encrypted).to_bytes(4, "big"))
-                                conn.sendall(encrypted)
+                                conn.send(ConvertToClientReadableMessage(encrypt(len(encrypted).to_bytes(4, "big"), symmetricKey)).decode().encode('utf-8'))
+                                conn.send(encrypted)
                             conn.sendall((0).to_bytes(4, "big"))
                             print("File sent successfully.")
                             oldKey = symmetricKey
