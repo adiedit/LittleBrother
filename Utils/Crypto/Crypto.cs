@@ -49,7 +49,6 @@ namespace Crypto
         }
         public byte[] DecryptWithBase64(string Msg)
         {
-            Console.WriteLine("\n"+Msg);
             return aes.DecryptEcb(Convert.FromBase64String(Msg), padding);
         }
     }

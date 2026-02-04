@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\Utils\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\Database\PostgresUsage\PostgresUsageClass.csproj" />
+    <ProjectReference Include="..\lib\HandleCommandProtoBufMSG\HandleCommandProtoBufMSG.csproj" />
   </ItemGroup>
 
 </Project>

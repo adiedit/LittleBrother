@@ -91,12 +91,19 @@ namespace Network
 
         public void SendEncryptedStringToServer(string message)
         {
-            Console.WriteLine(message);
             SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(message)));
         }
         public void SendEncryptedBytesToServer(byte[] message)
         {
             SendStringToServer(Skey.EncryptWithBase64(message));
+        }
+
+        public void SendEncryptedLenAndBytesToServer(byte[] message)
+        {
+            string str = Skey.EncryptWithBase64(message);
+            SendEncryptedStringToServer($"{str.Length + 19}");
+            Thread.Sleep(2);
+            SendStringToServer(str);
         }
 
         public void SendRawBytesToServer(byte[] message)
@@ -280,75 +287,97 @@ namespace Network
     }
     public class NetworkFunctions
     {
-        public static Socket ConnectToServer(string ip, int port)
+        public static void DownloadUpdate(Net net, string saveDirectory, string fileName)
         {
-            Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-            sock.Connect(ip, port);
-            return sock;
-        }
-        //public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
-        //{
-        //    Directory.CreateDirectory(saveDirectory);
-        //    var savePath = Path.Combine(saveDirectory, fileName);
-
-        //    using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
-        //    {
-        //        byte[] lenBuffer = new byte[5000];
-
-        //        while (true)
-        //        {
-        //            // Read 4 bytes for length
-        //            int received = ReceiveAll(lenBuffer, 5000);
-
-        //            byte[] lenBytes = Skey.DecryptWithBase64(MF.ConvertToReadableMessage(Encoding.UTF8.GetString(lenBuffer)));
-
-        //            if (received < 4) break;
-
-        //            int length = BitConverter.ToInt32(lenBytes.Reverse().ToArray(), 0); // big-endian
-        //            Console.WriteLine(length);
-        //            if (length == 0) break; // EOF marker
-
-        //            byte[] encrypted = new byte[length];
-        //            ReceiveAll(encrypted, length);
-
-        //            string str = Encoding.UTF8.GetString(encrypted);
-        //            str = MF.ConvertToReadableMessage(str);
-
-        //            byte[] decrypted = Skey.DecryptWithBase64(str);
-        //            fs.Write(decrypted, 0, decrypted.Length);
-        //        }
-        //    }
-
-        //    Console.WriteLine("File received successfully.");
-
-        //}
-
-        //private static int ReceiveAll(byte[] buffer, int size)
-        //{
-        //    int total = 0;
-        //    while (total < size)
-        //    {
-        //        int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
-        //        if (n == 0)
-        //            throw new Exception("Connection closed unexpectedly.");
-        //        total += n;
-        //    }
-        //    return total;
-        //}
-        public static void DownloadUpdate(Net net, string saveDirectory, string fileName) {
             Directory.CreateDirectory(saveDirectory);
             var savePath = Path.Combine(saveDirectory, fileName);
-            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write)) { 
-                while (true)
+
+            Console.WriteLine($"Downloading update to: {savePath}");
+
+            try
+            {
+                using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
                 {
-                    byte[] lenBuffer = net.ReceiveDecryptedMessageToBytes();
-                    if (lenBuffer == null || lenBuffer.Length < 4) break;
-                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
-                    Console.WriteLine(length);
-                    if (length == 0) break; // EOF marker
-                    byte[] decrypted = net.ReceiveDecryptedMessageToBytes(length);
-                    fs.Write(decrypted, 0, decrypted.Length);
+                    int ChunkSize = 4096 * 100;
+                    long totalBytes = 0;
+                    int chunkCount = 0;
+
+                    while (true)
+                    {
+                        // Receive chunk length
+                        string lengthStr = net.ReceiveDecryptedMessageToString();
+
+                        if (!int.TryParse(lengthStr, out int len))
+                        {
+                            Console.WriteLine($"Invalid length received: {lengthStr}");
+                            throw new Exception("Invalid chunk length");
+                        }
+
+                        Console.WriteLine($"Chunk {++chunkCount}: {len} bytes");
+
+                        // Check for EOF marker
+                        if (len == 0)
+                        {
+                            Console.WriteLine("Transfer complete - EOF marker received");
+                            break;
+                        }
+
+                        // Validate chunk size
+                        if (len < 0 || len > ChunkSize * 2)  // Allow some buffer room
+                        {
+                            Console.WriteLine($"Invalid chunk size: {len}");
+                            throw new Exception($"Invalid chunk size: {len}");
+                        }
+
+                        // Receive chunk data
+                        byte[] decrypted = net.ReceiveDecryptedMessageToBytes(Protocol.Settings.NetworkSettings.MaxChunkSize);
+
+                        if (decrypted == null)
+                        {
+                            Console.WriteLine("Failed to receive chunk data");
+                            throw new Exception("Failed to receive chunk");
+                        }
+
+                        if (decrypted.Length != len)
+                        {
+                            Console.WriteLine($"Size mismatch: expected {len}, got {decrypted.Length}");
+                        }
+
+                        // Write to file
+                        fs.Write(decrypted, 0, decrypted.Length);
+                        totalBytes += decrypted.Length;
+
+                        // Progress update every 100KB
+                        if (totalBytes % 102400 < ChunkSize)
+                        {
+                            Console.WriteLine($"Progress: {totalBytes / 1024}KB downloaded...");
+                        }
+                    }
+
+                    Console.WriteLine($"Download complete: {totalBytes / 1024}KB total");
                 }
+
+                Console.WriteLine($"File saved: {savePath}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Download error: {ex.Message}");
+
+                // Clean up partial file
+                if (File.Exists(savePath))
+                {
+                    try
+                    {
+                        File.Delete(savePath);
+                        Console.WriteLine("Deleted incomplete file");
+                    }
+                    catch
+                    {
+                        Console.WriteLine("Could not delete incomplete file");
+                    }
+                }
+
+                throw;
             }
         }
 
