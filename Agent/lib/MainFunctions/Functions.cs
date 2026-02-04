@@ -72,8 +72,7 @@ namespace Functions
             string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
             int FileSize = int.Parse(InitialProgramData[0]);
             string NameOfFile = InitialProgramData[1];
-            var ns = new NetworkStream(sock);
-            net.DownloadAsync(ns, destinationPath, NameOfFile).GetAwaiter().GetResult();
+            NetworkFunctions.DownloadUpdate(net, destinationPath, NameOfFile);
             SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, Protocol.Settings.AppName), Protocol.Settings.AppName);
             sock.Close();
             Console.WriteLine();

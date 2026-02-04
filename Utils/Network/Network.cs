@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Network
@@ -41,53 +42,7 @@ namespace Network
             Skey = new SymmetricKey(key);
         }
 
-        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
-        {
-            Directory.CreateDirectory(saveDirectory);
-            var savePath = Path.Combine(saveDirectory, fileName);
-
-            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
-            {
-                byte[] lenBuffer = new byte[4];
-
-                while (true)
-                {
-                    // Read 4 bytes for length
-                    int received = ReceiveAll(lenBuffer, 4);
-
-                    if (received < 4) break;
-
-                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
-
-                    if (length == 0) break; // EOF marker
-
-                    byte[] encrypted = new byte[length];
-                    ReceiveAll(encrypted, length);
-
-                    string str = Encoding.UTF8.GetString(encrypted);
-                    str = MF.ConvertToReadableMessage(str);
-
-                    byte[] decrypted = Skey.DecryptWithBase64(str);
-                    fs.Write(decrypted, 0, decrypted.Length);
-                }
-            }
-
-            Console.WriteLine("File received successfully.");
-
-        }
-
-        private static int ReceiveAll(byte[] buffer, int size)
-        {
-            int total = 0;
-            while (total < size)
-            {
-                int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
-                if (n == 0)
-                    throw new Exception("Connection closed unexpectedly.");
-                total += n;
-            }
-            return total;
-        }
+        
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -169,6 +124,7 @@ namespace Network
         }
 
     }
+
     public class ClientRSA
     {
 
@@ -212,13 +168,15 @@ namespace Network
         }
 
         // Server side key exchange
-        public static byte[] ManageAndGetSymmetricKeyExchange(Socket sock) {
+        public static byte[] ManageAndGetSymmetricKeyExchange(Socket sock)
+        {
             byte[] res = null;
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
             rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
             string MSG = net.ReceiveMessageToString();
-            if (MF.CheckIfMessageIsValid(MSG)) { 
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
                 Console.WriteLine("Client Sent Public Key");
                 MSG = net.ReceiveMessageToString(2048);
                 if (MF.CheckIfMessageIsValid(MSG))
@@ -257,6 +215,11 @@ namespace Network
                 {
                     Console.WriteLine("ERR: didn't get the Public Key from Client");
                 }
+            }
+            else
+            {
+                sock.Close();
+                Console.WriteLine("ERR: the agent didn't follow the little brother protocol");
             }
             return res;
         }
@@ -314,5 +277,80 @@ namespace Network
             }
             return null;
         }
+    }
+    public class NetworkFunctions
+    {
+        public static Socket ConnectToServer(string ip, int port)
+        {
+            Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            sock.Connect(ip, port);
+            return sock;
+        }
+        //public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
+        //{
+        //    Directory.CreateDirectory(saveDirectory);
+        //    var savePath = Path.Combine(saveDirectory, fileName);
+
+        //    using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
+        //    {
+        //        byte[] lenBuffer = new byte[5000];
+
+        //        while (true)
+        //        {
+        //            // Read 4 bytes for length
+        //            int received = ReceiveAll(lenBuffer, 5000);
+
+        //            byte[] lenBytes = Skey.DecryptWithBase64(MF.ConvertToReadableMessage(Encoding.UTF8.GetString(lenBuffer)));
+
+        //            if (received < 4) break;
+
+        //            int length = BitConverter.ToInt32(lenBytes.Reverse().ToArray(), 0); // big-endian
+        //            Console.WriteLine(length);
+        //            if (length == 0) break; // EOF marker
+
+        //            byte[] encrypted = new byte[length];
+        //            ReceiveAll(encrypted, length);
+
+        //            string str = Encoding.UTF8.GetString(encrypted);
+        //            str = MF.ConvertToReadableMessage(str);
+
+        //            byte[] decrypted = Skey.DecryptWithBase64(str);
+        //            fs.Write(decrypted, 0, decrypted.Length);
+        //        }
+        //    }
+
+        //    Console.WriteLine("File received successfully.");
+
+        //}
+
+        //private static int ReceiveAll(byte[] buffer, int size)
+        //{
+        //    int total = 0;
+        //    while (total < size)
+        //    {
+        //        int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
+        //        if (n == 0)
+        //            throw new Exception("Connection closed unexpectedly.");
+        //        total += n;
+        //    }
+        //    return total;
+        //}
+        public static void DownloadUpdate(Net net, string saveDirectory, string fileName) {
+            Directory.CreateDirectory(saveDirectory);
+            var savePath = Path.Combine(saveDirectory, fileName);
+            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write)) { 
+                while (true)
+                {
+                    byte[] lenBuffer = net.ReceiveDecryptedMessageToBytes();
+                    if (lenBuffer == null || lenBuffer.Length < 4) break;
+                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
+                    Console.WriteLine(length);
+                    if (length == 0) break; // EOF marker
+                    byte[] decrypted = net.ReceiveDecryptedMessageToBytes(length);
+                    fs.Write(decrypted, 0, decrypted.Length);
+                }
+            }
+        }
+
     }
 }

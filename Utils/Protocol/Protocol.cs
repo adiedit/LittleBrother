@@ -75,7 +75,7 @@
 
     public static class Settings
     {
-        public const string Version = "V1.1";
+        public const string Version = "V1.0";
         public const string AppName = "Agent.exe";
         public const string ReplacementAppName = "Agent_Old.exe";
         public static class NetworkSettings
