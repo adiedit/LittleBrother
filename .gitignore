@@ -32,6 +32,7 @@ Agent/lib/NodeManager/lib/Browser/obj
 Agent/lib/NodeManager/lib/Browser/bin
 Agent/AgentProject/Properties
 Agent/Installer/Properties
+Agent/AgentProject/Versions/
 Agent/AgentProject/Agent.csproj.user
 Agent/AgentProject/__pycache__
 Agent/AgentProject/TestServerGUI/__pycache__
