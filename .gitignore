@@ -10,6 +10,8 @@ Utils/Protocol/bin
 Utils/Protocol/Protocol
 Utils/Serialize-Protobuf/bin
 Utils/Serialize-Protobuf/obj
+Utils/Serialize-Protobuf-Management/obj
+Utils/Serialize-Protobuf-Management/bin
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/Installer/obj
@@ -43,8 +45,11 @@ Agent/lib/NodeManager/lib/Games/obj/
 Agent/lib/NodeManager/lib/Games/bin/
 Server/ServerProgram/bin/
 Server/ServerProgram/obj/
+Server/ServerGUIManagement/obj/
+Server/ServerGUIManagement/bin/
 Server/Database/PostgresUsage/obj/
 Server/Database/PostgresUsage/bin/
 Server/lib/HandleCommandProtoBufMSG/bin/
 Server/lib/HandleCommandProtoBufMSG/obj/
+
 
