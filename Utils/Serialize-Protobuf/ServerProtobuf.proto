@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+message BasicInfo {
+    string username = 1;
+    string description = 2;
+    int64 timestamp = 3; 
+    repeated string computer_ids = 4;
+}

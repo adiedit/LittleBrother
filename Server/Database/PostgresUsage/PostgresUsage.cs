@@ -169,10 +169,9 @@ namespace PostgresUsageClass
                         cmd.Parameters.Add("browser", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("profile", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("visit_time", NpgsqlTypes.NpgsqlDbType.Timestamp);
-
                         int inserted = 0;
                         int errors = 0;
-
+                        
                         foreach (var (url, visitTime) in entries)
                         {
                             try
@@ -209,7 +208,7 @@ namespace PostgresUsageClass
                                 errors++;
                                 if (errors <= 5)
                                 {
-                                    Console.WriteLine($"⚠️ Error inserting entry #{inserted + errors}: {ex1.Message}");
+                                    Console.WriteLine($" Error inserting entry #{inserted + errors}: {ex1.Message}");
                                     Console.WriteLine($"   URL: {url ?? "NULL"}");
                                     Console.WriteLine($"   Browser: {browser ?? "NULL"}");
                                     Console.WriteLine($"   Profile: {profile ?? "NULL"}");

@@ -42,7 +42,12 @@ namespace Network
             Skey = new SymmetricKey(key);
         }
 
-        
+        public Net(Socket socket, SymmetricKey skey)
+        {
+            sock = socket;
+            Skey = skey;
+        }
+
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -131,7 +136,6 @@ namespace Network
         }
 
     }
-
     public class ClientRSA
     {
 
@@ -146,30 +150,46 @@ namespace Network
         {
             rsa = new RSACryptoServiceProvider(2048);
         }
-
-        public static string GetPublicKey()
+        public void MakeFolderForKeys(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, "server_public_key.pem"), GetPublicKey());
+            File.WriteAllText(Path.Combine(directory, "server_private_key.pem"), GetPrivateKey());
+        }
+        public string GetPublicKey()
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
-
-        public static string GetPrivateKey()
+        public string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
         }
 
-        public static void SetPublicKey(string publickey)
+        public void SetPublicKey(string publickey)
         {
             rsa.ImportFromPem(publickey);
         }
-        public static void SetPrivateKey(string privatekey)
+        public void SetPublicKeyFromFile(string filepath)
+        {
+            string publickey = File.ReadAllText(filepath);
+            rsa.ImportFromPem(publickey);
+        }
+
+        public void SetPrivateKeyFromFile(string filepath)
+        {
+            string privatekey = File.ReadAllText(filepath);
+            rsa.ImportFromPem(privatekey);
+        }
+
+        public void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
         }
-        public static byte[] EncryptData(byte[] data)
+        public byte[] EncryptData(byte[] data)
         {
             return rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-        public static byte[] DecryptData(byte[] data)
+        public byte[] DecryptData(byte[] data)
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
@@ -178,9 +198,9 @@ namespace Network
         public static byte[] ManageAndGetSymmetricKeyExchange(Socket sock)
         {
             byte[] res = null;
+            ClientRSA clientRSA = new ClientRSA();
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
             string MSG = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(MSG))
             {
@@ -189,12 +209,12 @@ namespace Network
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
-                    SetPublicKey(MSG);
+                    clientRSA.SetPublicKey(MSG);
                     SymmetricKey Skey = new SymmetricKey();
                     res = Skey.GetKey();
                     net.SetSymmetricKey(Skey);
                     Console.WriteLine("Generated Symmetric Key");
-                    byte[] EncryptedSymmetricKey = ClientRSA.EncryptData(Skey.GetKey());
+                    byte[] EncryptedSymmetricKey = clientRSA.EncryptData(Skey.GetKey());
                     net.SendStringToServer(Convert.ToBase64String(EncryptedSymmetricKey));
                     Console.WriteLine("Sent the Symmetric Key to Client");
                     MSG = net.ReceiveMessageToString();
@@ -236,19 +256,17 @@ namespace Network
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
-            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
-            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
+            ClientRSA clientRSA = new ClientRSA();
 
             net.SendStringToServer(Protocol.FunctionalMessages.KeyExchange.PublicKeySent);
-            net.SendStringToServer(publicKey);
+            net.SendStringToServer(clientRSA.GetPublicKey());
 
 
             string SymmetricKeyText = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
-                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
+                byte[] SymmetricKeyBytes = clientRSA.DecryptData(Convert.FromBase64String(SymmetricKeyText));
                 SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
 
                 Console.WriteLine("Got the Symmetric Key!!!");

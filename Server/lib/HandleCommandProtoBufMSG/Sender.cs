@@ -10,7 +10,7 @@ namespace HandleCommandProtoBufMSG
 {
     public class Sender
     {
-        public static void GetInputCommnadsAndSend(PostgresUsage postgres, Net net) {
+        public static void GetInputCommandsAndSend(PostgresUsage postgres, Net net) {
             int i = 1;
             while (true)
             {

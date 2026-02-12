@@ -12,7 +12,7 @@ namespace HandleCommandProtoBufMSG
     {
         public static void CommandAndReceiveMessagesFromAgent(PostgresUsage postgres, Net net) {
             HandleMessages.StartReceiverThread(postgres, net);
-            Sender.GetInputCommnadsAndSend(postgres, net);
+            Sender.GetInputCommandsAndSend(postgres, net);
         }
     }
 }

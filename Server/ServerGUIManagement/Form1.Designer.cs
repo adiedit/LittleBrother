@@ -1,0 +1,428 @@
+﻿namespace ServerGUIManagement
+{
+    partial class Form1
+    {
+        /// <summary>
+        ///  Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        ///  Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        ///  Required method for Designer support - do not modify
+        ///  the contents of this method with the code editor.
+        /// </summary>
+        private void InitializeComponent()
+        {
+            SessionID_GroupBox = new GroupBox();
+            SessionID_errorText = new Label();
+            Label_SessionID = new Label();
+            Button_SessonID = new Button();
+            TextBox_SessionID = new TextBox();
+            GroupBox_ManagerLogin = new GroupBox();
+            LoginManager_Password_TextBox = new TextBox();
+            ManagerLogin_Username_TextBox = new TextBox();
+            LoginManager_Button = new Button();
+            LoginManager_Error_Label = new Label();
+            ManagerLogin_Password_Label = new Label();
+            LoginManager_UsernameLabel = new Label();
+            AdminMainPage_GroupBox = new GroupBox();
+            BasicUserInfo_GroupBox = new GroupBox();
+            BasicUserInfo_Label_6 = new Label();
+            BasicUserInfo_Label_CreatedTime = new Label();
+            BasicUserInfo_Label_5 = new Label();
+            BasicUserInfo_Label_4 = new Label();
+            BasicUserInfo_RichText = new RichTextBox();
+            BasicUserInfo_Label_LastName = new Label();
+            BasicUserInfo_Label_FirstName = new Label();
+            BasicUserInfo_Label_Username = new Label();
+            BasicUserInfo_Label_3 = new Label();
+            BasicUserInfo_Label_2 = new Label();
+            BasicUserInfo_Label_1 = new Label();
+            BasicUserInfo_Button_BackToMainPage = new Button();
+            BasicUserInfo_ListBox = new ListBox();
+            button2 = new Button();
+            button1 = new Button();
+            AdminMainPage_AllUsers_ListBox = new ListBox();
+            label1 = new Label();
+            SessionID_GroupBox.SuspendLayout();
+            GroupBox_ManagerLogin.SuspendLayout();
+            AdminMainPage_GroupBox.SuspendLayout();
+            BasicUserInfo_GroupBox.SuspendLayout();
+            SuspendLayout();
+            // 
+            // SessionID_GroupBox
+            // 
+            SessionID_GroupBox.Controls.Add(SessionID_errorText);
+            SessionID_GroupBox.Controls.Add(Label_SessionID);
+            SessionID_GroupBox.Controls.Add(Button_SessonID);
+            SessionID_GroupBox.Controls.Add(TextBox_SessionID);
+            SessionID_GroupBox.Location = new Point(107, 82);
+            SessionID_GroupBox.Name = "SessionID_GroupBox";
+            SessionID_GroupBox.Size = new Size(577, 303);
+            SessionID_GroupBox.TabIndex = 0;
+            SessionID_GroupBox.TabStop = false;
+            SessionID_GroupBox.Text = "SessionID";
+            // 
+            // SessionID_errorText
+            // 
+            SessionID_errorText.AutoSize = true;
+            SessionID_errorText.Location = new Point(275, 253);
+            SessionID_errorText.Name = "SessionID_errorText";
+            SessionID_errorText.Size = new Size(0, 15);
+            SessionID_errorText.TabIndex = 3;
+            // 
+            // Label_SessionID
+            // 
+            Label_SessionID.AutoSize = true;
+            Label_SessionID.Location = new Point(227, 93);
+            Label_SessionID.Name = "Label_SessionID";
+            Label_SessionID.Size = new Size(111, 15);
+            Label_SessionID.TabIndex = 2;
+            Label_SessionID.Text = "Write the Session ID";
+            // 
+            // Button_SessonID
+            // 
+            Button_SessonID.Location = new Point(227, 180);
+            Button_SessonID.Name = "Button_SessonID";
+            Button_SessonID.Size = new Size(109, 37);
+            Button_SessonID.TabIndex = 1;
+            Button_SessonID.Text = "Enter";
+            Button_SessonID.UseVisualStyleBackColor = true;
+            Button_SessonID.Click += Button_SessonID_Click;
+            // 
+            // TextBox_SessionID
+            // 
+            TextBox_SessionID.Location = new Point(114, 135);
+            TextBox_SessionID.Name = "TextBox_SessionID";
+            TextBox_SessionID.Size = new Size(351, 23);
+            TextBox_SessionID.TabIndex = 0;
+            // 
+            // GroupBox_ManagerLogin
+            // 
+            GroupBox_ManagerLogin.Controls.Add(LoginManager_Password_TextBox);
+            GroupBox_ManagerLogin.Controls.Add(ManagerLogin_Username_TextBox);
+            GroupBox_ManagerLogin.Controls.Add(LoginManager_Button);
+            GroupBox_ManagerLogin.Controls.Add(LoginManager_Error_Label);
+            GroupBox_ManagerLogin.Controls.Add(ManagerLogin_Password_Label);
+            GroupBox_ManagerLogin.Controls.Add(LoginManager_UsernameLabel);
+            GroupBox_ManagerLogin.Location = new Point(183, 100);
+            GroupBox_ManagerLogin.Name = "GroupBox_ManagerLogin";
+            GroupBox_ManagerLogin.Size = new Size(407, 285);
+            GroupBox_ManagerLogin.TabIndex = 1;
+            GroupBox_ManagerLogin.TabStop = false;
+            GroupBox_ManagerLogin.Text = "Manager Login";
+            GroupBox_ManagerLogin.Visible = false;
+            // 
+            // LoginManager_Password_TextBox
+            // 
+            LoginManager_Password_TextBox.Location = new Point(31, 152);
+            LoginManager_Password_TextBox.MaxLength = 20;
+            LoginManager_Password_TextBox.Name = "LoginManager_Password_TextBox";
+            LoginManager_Password_TextBox.PasswordChar = '*';
+            LoginManager_Password_TextBox.Size = new Size(333, 23);
+            LoginManager_Password_TextBox.TabIndex = 5;
+            // 
+            // ManagerLogin_Username_TextBox
+            // 
+            ManagerLogin_Username_TextBox.Location = new Point(31, 69);
+            ManagerLogin_Username_TextBox.MaxLength = 20;
+            ManagerLogin_Username_TextBox.Name = "ManagerLogin_Username_TextBox";
+            ManagerLogin_Username_TextBox.Size = new Size(333, 23);
+            ManagerLogin_Username_TextBox.TabIndex = 4;
+            // 
+            // LoginManager_Button
+            // 
+            LoginManager_Button.Location = new Point(172, 204);
+            LoginManager_Button.Name = "LoginManager_Button";
+            LoginManager_Button.Size = new Size(56, 23);
+            LoginManager_Button.TabIndex = 3;
+            LoginManager_Button.Text = "Login";
+            LoginManager_Button.UseVisualStyleBackColor = true;
+            LoginManager_Button.Click += LoginManager_Button_Click;
+            // 
+            // LoginManager_Error_Label
+            // 
+            LoginManager_Error_Label.AutoSize = true;
+            LoginManager_Error_Label.Location = new Point(172, 235);
+            LoginManager_Error_Label.Name = "LoginManager_Error_Label";
+            LoginManager_Error_Label.Size = new Size(0, 15);
+            LoginManager_Error_Label.TabIndex = 2;
+            // 
+            // ManagerLogin_Password_Label
+            // 
+            ManagerLogin_Password_Label.AutoSize = true;
+            ManagerLogin_Password_Label.Location = new Point(175, 122);
+            ManagerLogin_Password_Label.Name = "ManagerLogin_Password_Label";
+            ManagerLogin_Password_Label.Size = new Size(57, 15);
+            ManagerLogin_Password_Label.TabIndex = 1;
+            ManagerLogin_Password_Label.Text = "Password";
+            // 
+            // LoginManager_UsernameLabel
+            // 
+            LoginManager_UsernameLabel.AutoSize = true;
+            LoginManager_UsernameLabel.Location = new Point(172, 41);
+            LoginManager_UsernameLabel.Name = "LoginManager_UsernameLabel";
+            LoginManager_UsernameLabel.Size = new Size(60, 15);
+            LoginManager_UsernameLabel.TabIndex = 0;
+            LoginManager_UsernameLabel.Text = "Username";
+            // 
+            // AdminMainPage_GroupBox
+            // 
+            AdminMainPage_GroupBox.Controls.Add(BasicUserInfo_GroupBox);
+            AdminMainPage_GroupBox.Controls.Add(button2);
+            AdminMainPage_GroupBox.Controls.Add(button1);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_AllUsers_ListBox);
+            AdminMainPage_GroupBox.Controls.Add(label1);
+            AdminMainPage_GroupBox.Location = new Point(-1, -3);
+            AdminMainPage_GroupBox.Name = "AdminMainPage_GroupBox";
+            AdminMainPage_GroupBox.Size = new Size(801, 458);
+            AdminMainPage_GroupBox.TabIndex = 6;
+            AdminMainPage_GroupBox.TabStop = false;
+            AdminMainPage_GroupBox.Text = "Admin Main Page";
+            AdminMainPage_GroupBox.Visible = false;
+            // 
+            // BasicUserInfo_GroupBox
+            // 
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_6);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_CreatedTime);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_5);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_4);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_RichText);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_LastName);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_FirstName);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_Username);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_3);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_2);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_1);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_BackToMainPage);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_ListBox);
+            BasicUserInfo_GroupBox.Location = new Point(0, 0);
+            BasicUserInfo_GroupBox.Name = "BasicUserInfo_GroupBox";
+            BasicUserInfo_GroupBox.Size = new Size(801, 458);
+            BasicUserInfo_GroupBox.TabIndex = 4;
+            BasicUserInfo_GroupBox.TabStop = false;
+            BasicUserInfo_GroupBox.Text = "BasicUserInfo";
+            BasicUserInfo_GroupBox.Visible = false;
+            // 
+            // BasicUserInfo_Label_6
+            // 
+            BasicUserInfo_Label_6.AutoSize = true;
+            BasicUserInfo_Label_6.Location = new Point(581, 38);
+            BasicUserInfo_Label_6.Name = "BasicUserInfo_Label_6";
+            BasicUserInfo_Label_6.Size = new Size(129, 15);
+            BasicUserInfo_Label_6.TabIndex = 12;
+            BasicUserInfo_Label_6.Text = "Connected_Computers";
+            // 
+            // BasicUserInfo_Label_CreatedTime
+            // 
+            BasicUserInfo_Label_CreatedTime.AutoSize = true;
+            BasicUserInfo_Label_CreatedTime.Location = new Point(140, 189);
+            BasicUserInfo_Label_CreatedTime.Name = "BasicUserInfo_Label_CreatedTime";
+            BasicUserInfo_Label_CreatedTime.Size = new Size(0, 15);
+            BasicUserInfo_Label_CreatedTime.TabIndex = 11;
+            // 
+            // BasicUserInfo_Label_5
+            // 
+            BasicUserInfo_Label_5.AutoSize = true;
+            BasicUserInfo_Label_5.Location = new Point(50, 189);
+            BasicUserInfo_Label_5.Name = "BasicUserInfo_Label_5";
+            BasicUserInfo_Label_5.Size = new Size(83, 15);
+            BasicUserInfo_Label_5.TabIndex = 10;
+            BasicUserInfo_Label_5.Text = "CreatedTime : ";
+            // 
+            // BasicUserInfo_Label_4
+            // 
+            BasicUserInfo_Label_4.AutoSize = true;
+            BasicUserInfo_Label_4.Location = new Point(53, 228);
+            BasicUserInfo_Label_4.Name = "BasicUserInfo_Label_4";
+            BasicUserInfo_Label_4.Size = new Size(67, 15);
+            BasicUserInfo_Label_4.TabIndex = 9;
+            BasicUserInfo_Label_4.Text = "Description";
+            // 
+            // BasicUserInfo_RichText
+            // 
+            BasicUserInfo_RichText.Location = new Point(27, 255);
+            BasicUserInfo_RichText.Name = "BasicUserInfo_RichText";
+            BasicUserInfo_RichText.ReadOnly = true;
+            BasicUserInfo_RichText.Size = new Size(449, 175);
+            BasicUserInfo_RichText.TabIndex = 8;
+            BasicUserInfo_RichText.Text = "";
+            // 
+            // BasicUserInfo_Label_LastName
+            // 
+            BasicUserInfo_Label_LastName.AutoSize = true;
+            BasicUserInfo_Label_LastName.Location = new Point(140, 144);
+            BasicUserInfo_Label_LastName.Name = "BasicUserInfo_Label_LastName";
+            BasicUserInfo_Label_LastName.Size = new Size(0, 15);
+            BasicUserInfo_Label_LastName.TabIndex = 7;
+            // 
+            // BasicUserInfo_Label_FirstName
+            // 
+            BasicUserInfo_Label_FirstName.AutoSize = true;
+            BasicUserInfo_Label_FirstName.Location = new Point(140, 104);
+            BasicUserInfo_Label_FirstName.Name = "BasicUserInfo_Label_FirstName";
+            BasicUserInfo_Label_FirstName.Size = new Size(0, 15);
+            BasicUserInfo_Label_FirstName.TabIndex = 6;
+            // 
+            // BasicUserInfo_Label_Username
+            // 
+            BasicUserInfo_Label_Username.AutoSize = true;
+            BasicUserInfo_Label_Username.Location = new Point(140, 56);
+            BasicUserInfo_Label_Username.Name = "BasicUserInfo_Label_Username";
+            BasicUserInfo_Label_Username.Size = new Size(0, 15);
+            BasicUserInfo_Label_Username.TabIndex = 5;
+            // 
+            // BasicUserInfo_Label_3
+            // 
+            BasicUserInfo_Label_3.AutoSize = true;
+            BasicUserInfo_Label_3.Location = new Point(50, 144);
+            BasicUserInfo_Label_3.Name = "BasicUserInfo_Label_3";
+            BasicUserInfo_Label_3.Size = new Size(69, 15);
+            BasicUserInfo_Label_3.TabIndex = 4;
+            BasicUserInfo_Label_3.Text = "LastName : ";
+            // 
+            // BasicUserInfo_Label_2
+            // 
+            BasicUserInfo_Label_2.AutoSize = true;
+            BasicUserInfo_Label_2.Location = new Point(50, 100);
+            BasicUserInfo_Label_2.Name = "BasicUserInfo_Label_2";
+            BasicUserInfo_Label_2.Size = new Size(70, 15);
+            BasicUserInfo_Label_2.TabIndex = 3;
+            BasicUserInfo_Label_2.Text = "FirstName : ";
+            // 
+            // BasicUserInfo_Label_1
+            // 
+            BasicUserInfo_Label_1.AutoSize = true;
+            BasicUserInfo_Label_1.Location = new Point(50, 56);
+            BasicUserInfo_Label_1.Name = "BasicUserInfo_Label_1";
+            BasicUserInfo_Label_1.Size = new Size(69, 15);
+            BasicUserInfo_Label_1.TabIndex = 2;
+            BasicUserInfo_Label_1.Text = "Username : ";
+            // 
+            // BasicUserInfo_Button_BackToMainPage
+            // 
+            BasicUserInfo_Button_BackToMainPage.Location = new Point(714, 15);
+            BasicUserInfo_Button_BackToMainPage.Name = "BasicUserInfo_Button_BackToMainPage";
+            BasicUserInfo_Button_BackToMainPage.Size = new Size(75, 23);
+            BasicUserInfo_Button_BackToMainPage.TabIndex = 1;
+            BasicUserInfo_Button_BackToMainPage.Text = "Back";
+            BasicUserInfo_Button_BackToMainPage.UseVisualStyleBackColor = true;
+            BasicUserInfo_Button_BackToMainPage.Click += BasicUserInfo_Button_BackToMainPage_Click;
+            // 
+            // BasicUserInfo_ListBox
+            // 
+            BasicUserInfo_ListBox.FormattingEnabled = true;
+            BasicUserInfo_ListBox.Location = new Point(554, 74);
+            BasicUserInfo_ListBox.Name = "BasicUserInfo_ListBox";
+            BasicUserInfo_ListBox.Size = new Size(235, 349);
+            BasicUserInfo_ListBox.TabIndex = 0;
+            // 
+            // button2
+            // 
+            button2.Location = new Point(13, 74);
+            button2.Name = "button2";
+            button2.Size = new Size(75, 23);
+            button2.TabIndex = 3;
+            button2.Text = "button2";
+            button2.UseVisualStyleBackColor = true;
+            // 
+            // button1
+            // 
+            button1.Location = new Point(13, 34);
+            button1.Name = "button1";
+            button1.Size = new Size(75, 23);
+            button1.TabIndex = 2;
+            button1.Text = "button1";
+            button1.UseVisualStyleBackColor = true;
+            // 
+            // AdminMainPage_AllUsers_ListBox
+            // 
+            AdminMainPage_AllUsers_ListBox.FormattingEnabled = true;
+            AdminMainPage_AllUsers_ListBox.Location = new Point(317, 0);
+            AdminMainPage_AllUsers_ListBox.Name = "AdminMainPage_AllUsers_ListBox";
+            AdminMainPage_AllUsers_ListBox.Size = new Size(484, 454);
+            AdminMainPage_AllUsers_ListBox.TabIndex = 1;
+            // 
+            // label1
+            // 
+            label1.AutoSize = true;
+            label1.Location = new Point(463, 95);
+            label1.Name = "label1";
+            label1.Size = new Size(0, 15);
+            label1.TabIndex = 0;
+            // 
+            // Form1
+            // 
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(800, 450);
+            Controls.Add(AdminMainPage_GroupBox);
+            Controls.Add(GroupBox_ManagerLogin);
+            Controls.Add(SessionID_GroupBox);
+            Name = "Form1";
+            Text = "Form1";
+            SessionID_GroupBox.ResumeLayout(false);
+            SessionID_GroupBox.PerformLayout();
+            GroupBox_ManagerLogin.ResumeLayout(false);
+            GroupBox_ManagerLogin.PerformLayout();
+            AdminMainPage_GroupBox.ResumeLayout(false);
+            AdminMainPage_GroupBox.PerformLayout();
+            BasicUserInfo_GroupBox.ResumeLayout(false);
+            BasicUserInfo_GroupBox.PerformLayout();
+            ResumeLayout(false);
+        }
+
+        #endregion
+
+        private GroupBox SessionID_GroupBox;
+        private Button Button_SessonID;
+        private TextBox TextBox_SessionID;
+        private Label Label_SessionID;
+        private Label SessionID_errorText;
+        private GroupBox GroupBox_ManagerLogin;
+        private TextBox LoginManager_Password_TextBox;
+        private TextBox ManagerLogin_Username_TextBox;
+        private Button LoginManager_Button;
+        private Label LoginManager_Error_Label;
+        private Label ManagerLogin_Password_Label;
+        private Label LoginManager_UsernameLabel;
+        private GroupBox AdminMainPage_GroupBox;
+        private ListBox AdminMainPage_AllUsers_ListBox;
+        private Label label1;
+        private Button button2;
+        private Button button1;
+        private GroupBox BasicUserInfo_GroupBox;
+        private Button BasicUserInfo_Button_BackToMainPage;
+        private ListBox listBox1;
+        private Label BasicUserInfo_Label_1;
+        private Label BasicUserInfo_Label_2;
+        private Label BasicUserInfo_Label_3;
+        private Label BasicUserInfo_Label_4;
+        private RichTextBox richTextBox1;
+        private Label label4;
+        private Label label3;
+        private Label BasicUserInfo_Label_Username;
+        private Label BasicUserInfo_Label_FirstName;
+        private Label BasicUserInfo_Label_LastName;
+        private RichTextBox BasicUserInfo_RichText;
+        private ListBox BasicUserInfo_ListBox;
+        private Label BasicUserInfo_Label_5;
+        private Label BasicUserInfo_Label_6;
+        private Label BasicUserInfo_Label_CreatedTime;
+    }
+}

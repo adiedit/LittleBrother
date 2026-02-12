@@ -6,6 +6,7 @@ using Npgsql;
 using Npgsql.PostgresTypes;
 using Npgsql.Replication.PgOutput.Messages;
 using PostgresUsageClass;
+using System;
 using System.Buffers.Text;
 using System.Collections.Generic;
 using System.ComponentModel.Design;
@@ -26,15 +27,176 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 internal class Program
 {
+    private static string GenerateRandomString()
+    {
+        Random rand = new Random();
+        string str = string.Empty;
+        for (int i = 0; i < 32; i++)
+        {
+
+            // Generating a random number.
+            int randValue = rand.Next(0, 26);
+
+            // Generating random character by converting
+            // the random number into character.
+            char letter = Convert.ToChar(randValue + 65);
+
+            // Appending the letter to string.
+            str = str + letter;
+        }
+        return str;
+    }
+
+    public static void AdminManagmentThread()
+    {
+        string SpecialSessionID = GenerateRandomString();
+        Console.WriteLine("Admin Session ID: " + SpecialSessionID);
+        ClientRSA clientRSA = new ClientRSA();
+        //clientRSA.MakeFolderForKeys("keys");
+        clientRSA.SetPrivateKeyFromFile("keys/server_private_key.pem");
+        Console.WriteLine(clientRSA.GetPrivateKey());
+        Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+        socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.AdministrationPort));
+        socket.Listen(0);
+        Socket sock = socket.Accept();
+        byte[] MSG = new byte[1024];
+        int len = sock.Receive(MSG);
+        Array.Resize(ref MSG, len);
+        MessageFormating MF = new MessageFormating();
+        MSG = clientRSA.DecryptData(MSG);
+        Console.WriteLine(Encoding.UTF8.GetString(MSG));
+        if (Encoding.UTF8.GetString(MSG) != MF.ConvertToServerReadableMessage(SpecialSessionID))
+        {
+            Console.WriteLine("Admin failed to provide correct session ID. Closing connection.");
+            sock.Close();
+        }
+        else
+        {
+            Console.WriteLine("Admin connected.");
+            SymmetricKey symmetricKey = new SymmetricKey(Encoding.UTF8.GetBytes(SpecialSessionID));
+            sock.Send(symmetricKey.Encrypt(Encoding.UTF8.GetBytes("Session ID accepted")));
+            Net net = new Net(sock, symmetricKey);
+            while (true)
+            {
+                string login_attempt = net.ReceiveDecryptedMessageToString();
+                if (login_attempt.Contains("LOGIN"))
+                {
+                    string[] spliter = login_attempt.Split(Protocol.Delimiters.Program);
+                    if (spliter[1] == "admin" && spliter[2] == "password")
+                    {
+                        Console.WriteLine("Admin logged in successfully.");
+                        net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                        break;
+                    }
+                    else
+                    {
+                        Console.WriteLine("Admin login attempt failed. Username " + spliter[1] + " Password " + spliter[2]);
+                        net.SendEncryptedStringToServer("LOGIN_FAILED");
+                    }
+                }
+            }
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            while (true)
+            {
+                string Request = net.ReceiveDecryptedMessageToString();
+                string[] RequestSplited = Request.Split(Protocol.Delimiters.Program);
+                switch (RequestSplited[0])
+                {
+                    case "GIVE_STARTUP_INFO":
+                        net.SendEncryptedStringToServer(GetAllUserAndTheAmoutOfAgentsConnected(postgres));
+                        break;
+                    case "GIVE_BASIC_USER_INFO":
+                        net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
+                        break;
+                    default:
+                        Console.WriteLine("Got Invalid Command : " + Request);
+                        break;
+                }
+            }
+        }
+    }
+    public static byte[] GetBasicInfoById(PostgresUsage postgres, string clientId)
+    {
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            l.username,
+            ud.FirstName,
+            ud.LastName,
+            ud.Description,
+            l.received_time,
+            ARRAY_AGG(cc.computer_id) FILTER (WHERE cc.computer_id IS NOT NULL)
+        FROM 
+            login l
+        LEFT JOIN 
+            user_data ud ON l.client_id = ud.client_id
+        LEFT JOIN 
+            connected_computer cc ON l.client_id = cc.client_id
+        WHERE 
+            l.client_id = @client_id
+        GROUP BY 
+            l.username, ud.FirstName, ud.LastName, ud.Description, l.received_time",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@client_id", clientId);
+
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    string username = reader.GetString(0);
+                    string firstName = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    string lastName = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                    string description = reader.IsDBNull(3) ? "" : reader.GetString(3);
+                    DateTime timestamp = reader.GetDateTime(4);
+
+                    List<string> computerIds = new List<string>();
+                    if (!reader.IsDBNull(5))
+                    {
+                        string[] ids = (string[])reader.GetValue(5);
+                        computerIds = new List<string>(ids);
+                    }
+
+                    return new Serialize_Protobuf_Management.BasicInfoo(username, firstName, lastName, description, timestamp, computerIds).ToByteArray();
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public static string GetAllUserAndTheAmoutOfAgentsConnected(PostgresUsage postgres)
+    {
+        string output = "";
+        using (var cmd = new NpgsqlCommand("SELECT l.client_id, l.username, COUNT(cc.computer_id) as agent_count FROM login l LEFT JOIN connected_computer cc ON l.client_id = cc.client_id GROUP BY l.client_id, l.username ORDER BY agent_count DESC", postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string clientId = reader.GetString(0);    // client_id
+                    string username = reader.GetString(1);     // username
+                    long agentCount = reader.GetInt64(2);      // agent_count (COUNT returns bigint)
+                    output += $"ID {clientId}, User: {username}, Connected Agents: {agentCount}\n";
+                }
+            }
+        }
+        return output;
+    }
     private static void Main(string[] args)
     {
+        Thread t = new Thread(() => AdminManagmentThread());
+        t.Start();
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
         socket.Listen(0);
         Socket sock = socket.Accept();
+        
+        
 
-        ServerFunction(sock);
+        //ServerFunction(sock);
 
         Console.ReadLine();
 
@@ -76,7 +238,6 @@ internal class Program
 
 
         Console.WriteLine("Starting Server..."); // receive any connection
-
         byte[] key = ClientRSA.ManageAndGetSymmetricKeyExchange(sock);
         if (key != null)
         {

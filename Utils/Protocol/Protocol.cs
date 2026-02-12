@@ -81,6 +81,7 @@
         public static class NetworkSettings
         {
             public const int DefaultServerPort = 8999;
+            public const int AdministrationPort = 9888;
             public const int SocketBufferSize = 1024;
             public const int MaxChunkSize = 1000 * 1024; // 1000 KB
             public const int PollingIntervalMs = 50;
@@ -90,5 +91,6 @@
         {
             public const int RsaKeySizeBits = 2048;
         }
+
     }
 }

@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+
+message BasicInfo {
+    string username = 1;
+    string firstname = 2;
+    string lastname = 3;
+    string description = 4;
+    google.protobuf.Timestamp timestamp = 5;
+    repeated string computer_ids = 6;
+}

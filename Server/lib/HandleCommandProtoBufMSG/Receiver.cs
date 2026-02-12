@@ -181,7 +181,7 @@ namespace HandleCommandProtoBufMSG
                     break;
             }
         }
-        public static string GenerateRandomString()
+        private static string GenerateRandomString()
         {
             Random rand = new Random();
             string str = string.Empty;
