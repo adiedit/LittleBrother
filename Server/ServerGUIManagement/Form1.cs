@@ -1,4 +1,5 @@
 using Crypto;
+using Microsoft.VisualBasic;
 using Network;
 using Serialize_Protobuf_Management;
 using System.Net.Sockets;
@@ -8,6 +9,8 @@ namespace ServerGUIManagement
 {
     public partial class Form1 : Form
     {
+        private bool IsInChangeUserInfoState = false;
+        private string CurrentUserID = string.Empty;
         private static string betweenStrings(string text, string start, string end)
         {
             int p1 = text.IndexOf(start) + start.Length;
@@ -83,9 +86,15 @@ namespace ServerGUIManagement
 
         public void SetUpAdminPanel()
         {
+            string MSG = net.ReceiveDecryptedMessageToString();
+            string[] spliter = MSG.Split(Protocol.Delimiters.Program);
+            AdminMainPage_Label_NewestVersion.Text = spliter[1];
+            AdminMainPage_Label_OverallUsers.Text = spliter[2];
+            AdminMainPage_Label_OverallAgents.Text = spliter[3];
             net.SendEncryptedStringToServer($"GIVE_STARTUP_INFO");
             string startupInfo = net.ReceiveDecryptedMessageToString(Protocol.Settings.NetworkSettings.MaxChunkSize);
-            string[] spliter = startupInfo.Split("\n");
+            spliter = startupInfo.Split("\n");
+            AdminMainPage_AllUsers_ListBox.Items.Clear();
             foreach (string line in spliter)
             {
                 if (!string.IsNullOrEmpty(line))
@@ -99,14 +108,19 @@ namespace ServerGUIManagement
                 if (list.SelectedItem != null)
                 {
                     string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", ",");
-                    net.SendEncryptedStringToServer($"GIVE_BASIC_USER_INFO{Protocol.Delimiters.Program}{ID}");
-                    string basicInfoLen = net.ReceiveDecryptedMessageToString();
-                    byte[] received = net.ReceiveDecryptedMessageToBytes(int.Parse(basicInfoLen));
-                    SetUpBasicUserInfoPanel(new BasicInfoo(received));
+                    SetUpBasicUserInfoPanel(ID);
                 }
             };
         }
-        private void SetUpBasicUserInfoPanel(BasicInfoo info)
+        private void SetUpBasicUserInfoPanel(string ID)
+        {
+            net.SendEncryptedStringToServer($"GIVE_BASIC_USER_INFO{Protocol.Delimiters.Program}{ID}");
+            string basicInfoLen = net.ReceiveDecryptedMessageToString();
+            byte[] received = net.ReceiveDecryptedMessageToBytes(int.Parse(basicInfoLen));
+            CurrentUserID = ID;
+            SetUpBasicUserInfoPanel(new userInfoo(received));
+        }
+        private void SetUpBasicUserInfoPanel(userInfoo info)
         {
             BasicUserInfo_Label_Username.Text = info.GetUsername();
             BasicUserInfo_Label_FirstName.Text = info.GetFirstName();
@@ -161,13 +175,16 @@ namespace ServerGUIManagement
                 LoginManager_Error_Label.Text = "One of the feilds is empty";
             }
         }
-        private void ClearBasicUserInfoPanel() {
+        private void ClearBasicUserInfoPanel()
+        {
             BasicUserInfo_Label_Username.Text = "";
             BasicUserInfo_Label_FirstName.Text = "";
             BasicUserInfo_Label_LastName.Text = "";
             BasicUserInfo_Label_CreatedTime.Text = "";
             BasicUserInfo_RichText.Text = "";
             BasicUserInfo_ListBox.Items.Clear();
+            ReturnToUserInfoWithOutChanges();
+            CurrentUserID = "";
             BasicUserInfo_GroupBox.Visible = false;
         }
         private void BasicUserInfo_Button_BackToMainPage_Click(object sender, EventArgs e)
@@ -175,6 +192,87 @@ namespace ServerGUIManagement
             ClearBasicUserInfoPanel();
             SetUpAdminPanel();
             GetIntoAdminPanel();
+        }
+
+
+        private void AllowChangeUserInfo()
+        {
+            BasicUserInfo_Label_Username.Visible = false;
+            BasicUserInfo_Label_FirstName.Visible = false;
+            BasicUserInfo_Label_LastName.Visible = false;
+            BasicUserInfo_TextBox_ChangeUsername.Text = BasicUserInfo_Label_Username.Text;
+            BasicUserInfo_TextBox_ChangeFirstName.Text = BasicUserInfo_Label_FirstName.Text;
+            BasicUserInfo_TextBox_ChangeLastName.Text = BasicUserInfo_Label_LastName.Text;
+            BasicUserInfo_TextBox_ChangeUsername.Visible = true;
+            BasicUserInfo_TextBox_ChangeFirstName.Visible = true;
+            BasicUserInfo_TextBox_ChangeLastName.Visible = true;
+            BasicUserInfo_RichText.ReadOnly = false;
+            IsInChangeUserInfoState = true;
+        }
+        private void ReturnToUserInfoWithChanges()
+        {
+            BasicUserInfo_TextBox_ChangeUsername.Visible = false;
+            BasicUserInfo_TextBox_ChangeFirstName.Visible = false;
+            BasicUserInfo_TextBox_ChangeLastName.Visible = false;
+            BasicUserInfo_Label_Username.Text = BasicUserInfo_TextBox_ChangeUsername.Text;
+            BasicUserInfo_Label_FirstName.Text = BasicUserInfo_TextBox_ChangeFirstName.Text;
+            BasicUserInfo_Label_LastName.Text = BasicUserInfo_TextBox_ChangeLastName.Text;
+            BasicUserInfo_Label_Username.Visible = true;
+            BasicUserInfo_Label_FirstName.Visible = true;
+            BasicUserInfo_Label_LastName.Visible = true;
+            BasicUserInfo_RichText.ReadOnly = true;
+            IsInChangeUserInfoState = false;
+        }
+        private void ReturnToUserInfoWithOutChanges()
+        {
+            BasicUserInfo_TextBox_ChangeUsername.Visible = false;
+            BasicUserInfo_TextBox_ChangeFirstName.Visible = false;
+            BasicUserInfo_TextBox_ChangeLastName.Visible = false;
+            BasicUserInfo_Label_Username.Visible = true;
+            BasicUserInfo_Label_FirstName.Visible = true;
+            BasicUserInfo_Label_LastName.Visible = true;
+            BasicUserInfo_RichText.ReadOnly = true;
+            IsInChangeUserInfoState = false;
+        }
+
+        private void SendUserChanges()
+        {
+            if (CurrentUserID != null)
+            {
+                net.SendEncryptedStringToServer("INCOMING_MESSAGE" + Protocol.Delimiters.Program + "CHANGE_USER_INFO" + Protocol.Delimiters.Program + CurrentUserID);
+                net.SendEncryptedLenAndBytesToServer(new ChangeUserInfoo(BasicUserInfo_TextBox_ChangeUsername.Text, BasicUserInfo_TextBox_ChangeFirstName.Text, BasicUserInfo_TextBox_ChangeLastName.Text, BasicUserInfo_RichText.Text).ToByteArray());
+            }
+        }
+        private void BasicUserInfo_Button_Change_Click(object sender, EventArgs e)
+        {
+            if (IsInChangeUserInfoState)
+            {
+                SendUserChanges();
+                ReturnToUserInfoWithChanges();
+            }
+            else
+            {
+                AllowChangeUserInfo();
+            }
+        }
+
+        private void BasicUserInfo_Button_AddComputer_Click(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(BasicUserInfo_TextBox_AddComputer.Text))
+            {
+                net.SendEncryptedStringToServer("ADD_CONNECTED_COMPUTER" + Protocol.Delimiters.Program + BasicUserInfo_TextBox_AddComputer.Text + Protocol.Delimiters.Program + CurrentUserID);
+                BasicUserInfo_TextBox_AddComputer.Text = "";
+                SetUpBasicUserInfoPanel(CurrentUserID);
+            }
+        }
+
+        private void BasicUserInfo_Button_Remove_Click(object sender, EventArgs e)
+        {
+            if (BasicUserInfo_ListBox.SelectedItem != null)
+            {
+                net.SendEncryptedStringToServer("REMOVE_CONNECTED_COMPUTER" + Protocol.Delimiters.Program + BasicUserInfo_ListBox.SelectedItem.ToString() + Protocol.Delimiters.Program + CurrentUserID);
+                SetUpBasicUserInfoPanel(CurrentUserID);
+            }
         }
     }
 }

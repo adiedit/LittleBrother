@@ -6,6 +6,7 @@ using Npgsql;
 using Npgsql.PostgresTypes;
 using Npgsql.Replication.PgOutput.Messages;
 using PostgresUsageClass;
+using Serialize_Protobuf_Management;
 using System;
 using System.Buffers.Text;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 internal class Program
 {
+    public static string NewstVersion = "V1.1";
     private static string GenerateRandomString()
     {
         Random rand = new Random();
@@ -97,6 +99,8 @@ internal class Program
                 }
             }
             PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            (int users, int agents) = GetUserAndAgentCount(postgres);
+            net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
             while (true)
             {
                 string Request = net.ReceiveDecryptedMessageToString();
@@ -109,10 +113,143 @@ internal class Program
                     case "GIVE_BASIC_USER_INFO":
                         net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
                         break;
+                    case "ADD_CONNECTED_COMPUTER":
+                        AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
+                        break;
+                    case "REMOVE_CONNECTED_COMPUTER":
+                        DeleteComputerById(postgres, RequestSplited[1], RequestSplited[2]);
+                        break;
+                    case "INCOMING_MESSAGE":
+                        int size = int.Parse(net.ReceiveDecryptedMessageToString());
+                        byte[] data = net.ReceiveDecryptedMessageToBytes(size);
+                        switch (RequestSplited[1]) {
+                            case "CHANGE_USER_INFO":
+                                ChangeTheUserInfo(postgres,new ChangeUserInfoo(data),RequestSplited[2]);
+                                break;
+                        }
+                        break;
                     default:
                         Console.WriteLine("Got Invalid Command : " + Request);
                         break;
                 }
+            }
+        }
+    }
+    public static void DeleteComputerById(PostgresUsage postgres, string computerId, string clientId)
+    {
+        using (var cmd = new NpgsqlCommand("DELETE FROM connected_computer WHERE computer_id = @computer_id AND client_id = @client_id", postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+            cmd.Parameters.AddWithValue("@client_id", clientId);
+            int rowsAffected = cmd.ExecuteNonQuery();
+        }
+    }
+    public static void AddComputerToUser(PostgresUsage postgres, string computerID, string clientId) {
+        try
+        {
+            PostgresUsage test = AgentDatabaseUsage.SetupConnection(computerID);
+            test.CloseAll();
+            using (var cmd = new NpgsqlCommand("INSERT INTO connected_computer(client_id, computer_id) VALUES(@client_id, @computer_id)", postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerID);
+                cmd.Parameters.AddWithValue("@client_id", clientId);
+                cmd.ExecuteNonQuery();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Failed To create a new Database or add to the user\n" + ex.ToString());
+        }
+    }
+
+    public static void ChangeUserInfo(PostgresUsage postgres, string clientId, string changedUsername, string changedFirstName, string changedLastName, string changedDescription)
+    {
+        
+
+        using (var transaction = postgres.GetConnection().BeginTransaction())
+        {
+            try
+            {
+                // Update username
+                using (var cmd = new NpgsqlCommand("UPDATE login SET username = @username WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@username", changedUsername);
+                    cmd.Parameters.AddWithValue("@client_id", clientId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                // Update user data
+                using (var cmd = new NpgsqlCommand("UPDATE user_data SET FirstName = @firstname, LastName = @lastname, Description = @description WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@firstname", changedFirstName ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@lastname", changedLastName ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@description", changedDescription ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@client_id", clientId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
+            }
+        }
+    }
+    public static (int totalUsers, int totalAgents) GetUserAndAgentCount(PostgresUsage postgres)
+    {
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            COUNT(DISTINCT l.client_id) as total_users,
+            COUNT(cc.computer_id) as total_agents
+        FROM 
+            login l
+        LEFT JOIN 
+            connected_computer cc ON l.client_id = cc.client_id",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    int totalUsers = reader.GetInt32(0);
+                    int totalAgents = reader.GetInt32(1);
+                    return (totalUsers, totalAgents);
+                }
+            }
+        }
+
+        return (0, 0);
+    }
+    public static void ChangeTheUserInfo(PostgresUsage postgres, ChangeUserInfoo change, string clientID) {
+        using (var transaction = postgres.GetConnection().BeginTransaction())
+        {
+            try
+            {
+                // Update username
+                using (var cmd = new NpgsqlCommand("UPDATE login SET username = @username WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@username", change.GetChangedUsername());
+                    cmd.Parameters.AddWithValue("@client_id", clientID);
+                    cmd.ExecuteNonQuery();
+                }
+
+                // Update user data
+                using (var cmd = new NpgsqlCommand("UPDATE user_data SET FirstName = @firstname, LastName = @lastname, Description = @description WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@firstname", change.GetChangedFirstName() ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@lastname", change.GetChangedLastName() ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@description", change.GetChangedDescription() ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@client_id", clientID);
+                    cmd.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+            }
+            catch
+            {
+                transaction.Rollback();
             }
         }
     }
@@ -158,7 +295,7 @@ internal class Program
                         computerIds = new List<string>(ids);
                     }
 
-                    return new Serialize_Protobuf_Management.BasicInfoo(username, firstName, lastName, description, timestamp, computerIds).ToByteArray();
+                    return new Serialize_Protobuf_Management.userInfoo(username, firstName, lastName, description, timestamp, computerIds).ToByteArray();
                 }
             }
         }

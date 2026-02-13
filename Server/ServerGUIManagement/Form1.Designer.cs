@@ -41,7 +41,20 @@
             ManagerLogin_Password_Label = new Label();
             LoginManager_UsernameLabel = new Label();
             AdminMainPage_GroupBox = new GroupBox();
+            AdminMainPage_Label_OverallAgents = new Label();
+            AdminMainPage_Label_OverallUsers = new Label();
+            AdminMainPage_Label_NewestVersion = new Label();
+            AdminMainPage_Label_3 = new Label();
+            AdminMainPage_Label_2 = new Label();
+            AdminMainPage_Label_1 = new Label();
             BasicUserInfo_GroupBox = new GroupBox();
+            BasicUserInfo_TextBox_ChangeLastName = new TextBox();
+            BasicUserInfo_TextBox_ChangeFirstName = new TextBox();
+            BasicUserInfo_TextBox_ChangeUsername = new TextBox();
+            BasicUserInfo_TextBox_AddComputer = new TextBox();
+            BasicUserInfo_Button_Remove = new Button();
+            BasicUserInfo_Button_AddComputer = new Button();
+            BasicUserInfo_Button_Change = new Button();
             BasicUserInfo_Label_6 = new Label();
             BasicUserInfo_Label_CreatedTime = new Label();
             BasicUserInfo_Label_5 = new Label();
@@ -55,8 +68,6 @@
             BasicUserInfo_Label_1 = new Label();
             BasicUserInfo_Button_BackToMainPage = new Button();
             BasicUserInfo_ListBox = new ListBox();
-            button2 = new Button();
-            button1 = new Button();
             AdminMainPage_AllUsers_ListBox = new ListBox();
             label1 = new Label();
             SessionID_GroupBox.SuspendLayout();
@@ -183,12 +194,16 @@
             // 
             // AdminMainPage_GroupBox
             // 
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_OverallAgents);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_OverallUsers);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_NewestVersion);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_3);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_2);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Label_1);
             AdminMainPage_GroupBox.Controls.Add(BasicUserInfo_GroupBox);
-            AdminMainPage_GroupBox.Controls.Add(button2);
-            AdminMainPage_GroupBox.Controls.Add(button1);
             AdminMainPage_GroupBox.Controls.Add(AdminMainPage_AllUsers_ListBox);
             AdminMainPage_GroupBox.Controls.Add(label1);
-            AdminMainPage_GroupBox.Location = new Point(-1, -3);
+            AdminMainPage_GroupBox.Location = new Point(0, 1);
             AdminMainPage_GroupBox.Name = "AdminMainPage_GroupBox";
             AdminMainPage_GroupBox.Size = new Size(801, 458);
             AdminMainPage_GroupBox.TabIndex = 6;
@@ -196,8 +211,66 @@
             AdminMainPage_GroupBox.Text = "Admin Main Page";
             AdminMainPage_GroupBox.Visible = false;
             // 
+            // AdminMainPage_Label_OverallAgents
+            // 
+            AdminMainPage_Label_OverallAgents.AutoSize = true;
+            AdminMainPage_Label_OverallAgents.Location = new Point(152, 95);
+            AdminMainPage_Label_OverallAgents.Name = "AdminMainPage_Label_OverallAgents";
+            AdminMainPage_Label_OverallAgents.Size = new Size(0, 15);
+            AdminMainPage_Label_OverallAgents.TabIndex = 10;
+            // 
+            // AdminMainPage_Label_OverallUsers
+            // 
+            AdminMainPage_Label_OverallUsers.AutoSize = true;
+            AdminMainPage_Label_OverallUsers.Location = new Point(152, 67);
+            AdminMainPage_Label_OverallUsers.Name = "AdminMainPage_Label_OverallUsers";
+            AdminMainPage_Label_OverallUsers.Size = new Size(0, 15);
+            AdminMainPage_Label_OverallUsers.TabIndex = 9;
+            // 
+            // AdminMainPage_Label_NewestVersion
+            // 
+            AdminMainPage_Label_NewestVersion.AutoSize = true;
+            AdminMainPage_Label_NewestVersion.Location = new Point(152, 43);
+            AdminMainPage_Label_NewestVersion.Name = "AdminMainPage_Label_NewestVersion";
+            AdminMainPage_Label_NewestVersion.Size = new Size(0, 15);
+            AdminMainPage_Label_NewestVersion.TabIndex = 8;
+            // 
+            // AdminMainPage_Label_3
+            // 
+            AdminMainPage_Label_3.AutoSize = true;
+            AdminMainPage_Label_3.Location = new Point(56, 95);
+            AdminMainPage_Label_3.Name = "AdminMainPage_Label_3";
+            AdminMainPage_Label_3.Size = new Size(90, 15);
+            AdminMainPage_Label_3.TabIndex = 4;
+            AdminMainPage_Label_3.Text = "Overall Agents :";
+            // 
+            // AdminMainPage_Label_2
+            // 
+            AdminMainPage_Label_2.AutoSize = true;
+            AdminMainPage_Label_2.Location = new Point(62, 67);
+            AdminMainPage_Label_2.Name = "AdminMainPage_Label_2";
+            AdminMainPage_Label_2.Size = new Size(84, 15);
+            AdminMainPage_Label_2.TabIndex = 4;
+            AdminMainPage_Label_2.Text = "Overall Users : ";
+            // 
+            // AdminMainPage_Label_1
+            // 
+            AdminMainPage_Label_1.AutoSize = true;
+            AdminMainPage_Label_1.Location = new Point(28, 43);
+            AdminMainPage_Label_1.Name = "AdminMainPage_Label_1";
+            AdminMainPage_Label_1.Size = new Size(118, 15);
+            AdminMainPage_Label_1.TabIndex = 4;
+            AdminMainPage_Label_1.Text = "The Newest Version : ";
+            // 
             // BasicUserInfo_GroupBox
             // 
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_TextBox_ChangeLastName);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_TextBox_ChangeFirstName);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_TextBox_ChangeUsername);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_TextBox_AddComputer);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_Remove);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_AddComputer);
+            BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_Change);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_6);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_CreatedTime);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_5);
@@ -211,7 +284,7 @@
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_1);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_BackToMainPage);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_ListBox);
-            BasicUserInfo_GroupBox.Location = new Point(0, 0);
+            BasicUserInfo_GroupBox.Location = new Point(221, 22);
             BasicUserInfo_GroupBox.Name = "BasicUserInfo_GroupBox";
             BasicUserInfo_GroupBox.Size = new Size(801, 458);
             BasicUserInfo_GroupBox.TabIndex = 4;
@@ -219,10 +292,74 @@
             BasicUserInfo_GroupBox.Text = "BasicUserInfo";
             BasicUserInfo_GroupBox.Visible = false;
             // 
+            // BasicUserInfo_TextBox_ChangeLastName
+            // 
+            BasicUserInfo_TextBox_ChangeLastName.Location = new Point(140, 142);
+            BasicUserInfo_TextBox_ChangeLastName.MaxLength = 20;
+            BasicUserInfo_TextBox_ChangeLastName.Name = "BasicUserInfo_TextBox_ChangeLastName";
+            BasicUserInfo_TextBox_ChangeLastName.Size = new Size(100, 23);
+            BasicUserInfo_TextBox_ChangeLastName.TabIndex = 20;
+            BasicUserInfo_TextBox_ChangeLastName.Visible = false;
+            // 
+            // BasicUserInfo_TextBox_ChangeFirstName
+            // 
+            BasicUserInfo_TextBox_ChangeFirstName.Location = new Point(140, 97);
+            BasicUserInfo_TextBox_ChangeFirstName.MaxLength = 20;
+            BasicUserInfo_TextBox_ChangeFirstName.Name = "BasicUserInfo_TextBox_ChangeFirstName";
+            BasicUserInfo_TextBox_ChangeFirstName.Size = new Size(100, 23);
+            BasicUserInfo_TextBox_ChangeFirstName.TabIndex = 19;
+            BasicUserInfo_TextBox_ChangeFirstName.Visible = false;
+            // 
+            // BasicUserInfo_TextBox_ChangeUsername
+            // 
+            BasicUserInfo_TextBox_ChangeUsername.Location = new Point(140, 56);
+            BasicUserInfo_TextBox_ChangeUsername.MaxLength = 20;
+            BasicUserInfo_TextBox_ChangeUsername.Name = "BasicUserInfo_TextBox_ChangeUsername";
+            BasicUserInfo_TextBox_ChangeUsername.Size = new Size(100, 23);
+            BasicUserInfo_TextBox_ChangeUsername.TabIndex = 18;
+            BasicUserInfo_TextBox_ChangeUsername.Visible = false;
+            // 
+            // BasicUserInfo_TextBox_AddComputer
+            // 
+            BasicUserInfo_TextBox_AddComputer.Location = new Point(554, 369);
+            BasicUserInfo_TextBox_AddComputer.Name = "BasicUserInfo_TextBox_AddComputer";
+            BasicUserInfo_TextBox_AddComputer.Size = new Size(235, 23);
+            BasicUserInfo_TextBox_AddComputer.TabIndex = 16;
+            // 
+            // BasicUserInfo_Button_Remove
+            // 
+            BasicUserInfo_Button_Remove.Location = new Point(473, 74);
+            BasicUserInfo_Button_Remove.Name = "BasicUserInfo_Button_Remove";
+            BasicUserInfo_Button_Remove.Size = new Size(75, 23);
+            BasicUserInfo_Button_Remove.TabIndex = 15;
+            BasicUserInfo_Button_Remove.Text = "Remove";
+            BasicUserInfo_Button_Remove.UseVisualStyleBackColor = true;
+            BasicUserInfo_Button_Remove.Click += BasicUserInfo_Button_Remove_Click;
+            // 
+            // BasicUserInfo_Button_AddComputer
+            // 
+            BasicUserInfo_Button_AddComputer.Location = new Point(473, 369);
+            BasicUserInfo_Button_AddComputer.Name = "BasicUserInfo_Button_AddComputer";
+            BasicUserInfo_Button_AddComputer.Size = new Size(75, 23);
+            BasicUserInfo_Button_AddComputer.TabIndex = 14;
+            BasicUserInfo_Button_AddComputer.Text = "Add Computer";
+            BasicUserInfo_Button_AddComputer.UseVisualStyleBackColor = true;
+            BasicUserInfo_Button_AddComputer.Click += BasicUserInfo_Button_AddComputer_Click;
+            // 
+            // BasicUserInfo_Button_Change
+            // 
+            BasicUserInfo_Button_Change.Location = new Point(262, 97);
+            BasicUserInfo_Button_Change.Name = "BasicUserInfo_Button_Change";
+            BasicUserInfo_Button_Change.Size = new Size(75, 23);
+            BasicUserInfo_Button_Change.TabIndex = 13;
+            BasicUserInfo_Button_Change.Text = "Change";
+            BasicUserInfo_Button_Change.UseVisualStyleBackColor = true;
+            BasicUserInfo_Button_Change.Click += BasicUserInfo_Button_Change_Click;
+            // 
             // BasicUserInfo_Label_6
             // 
             BasicUserInfo_Label_6.AutoSize = true;
-            BasicUserInfo_Label_6.Location = new Point(581, 38);
+            BasicUserInfo_Label_6.Location = new Point(608, 56);
             BasicUserInfo_Label_6.Name = "BasicUserInfo_Label_6";
             BasicUserInfo_Label_6.Size = new Size(129, 15);
             BasicUserInfo_Label_6.TabIndex = 12;
@@ -256,10 +393,10 @@
             // 
             // BasicUserInfo_RichText
             // 
-            BasicUserInfo_RichText.Location = new Point(27, 255);
+            BasicUserInfo_RichText.Location = new Point(6, 255);
             BasicUserInfo_RichText.Name = "BasicUserInfo_RichText";
             BasicUserInfo_RichText.ReadOnly = true;
-            BasicUserInfo_RichText.Size = new Size(449, 175);
+            BasicUserInfo_RichText.Size = new Size(436, 175);
             BasicUserInfo_RichText.TabIndex = 8;
             BasicUserInfo_RichText.Text = "";
             // 
@@ -329,26 +466,8 @@
             BasicUserInfo_ListBox.FormattingEnabled = true;
             BasicUserInfo_ListBox.Location = new Point(554, 74);
             BasicUserInfo_ListBox.Name = "BasicUserInfo_ListBox";
-            BasicUserInfo_ListBox.Size = new Size(235, 349);
+            BasicUserInfo_ListBox.Size = new Size(235, 289);
             BasicUserInfo_ListBox.TabIndex = 0;
-            // 
-            // button2
-            // 
-            button2.Location = new Point(13, 74);
-            button2.Name = "button2";
-            button2.Size = new Size(75, 23);
-            button2.TabIndex = 3;
-            button2.Text = "button2";
-            button2.UseVisualStyleBackColor = true;
-            // 
-            // button1
-            // 
-            button1.Location = new Point(13, 34);
-            button1.Name = "button1";
-            button1.Size = new Size(75, 23);
-            button1.TabIndex = 2;
-            button1.Text = "button1";
-            button1.UseVisualStyleBackColor = true;
             // 
             // AdminMainPage_AllUsers_ListBox
             // 
@@ -404,8 +523,6 @@
         private GroupBox AdminMainPage_GroupBox;
         private ListBox AdminMainPage_AllUsers_ListBox;
         private Label label1;
-        private Button button2;
-        private Button button1;
         private GroupBox BasicUserInfo_GroupBox;
         private Button BasicUserInfo_Button_BackToMainPage;
         private ListBox listBox1;
@@ -424,5 +541,22 @@
         private Label BasicUserInfo_Label_5;
         private Label BasicUserInfo_Label_6;
         private Label BasicUserInfo_Label_CreatedTime;
+        private Button BasicUserInfo_Button_Remove;
+        private Button BasicUserInfo_Button_AddComputer;
+        private Button BasicUserInfo_Button_Change;
+        private TextBox textBox4;
+        private TextBox textBox3;
+        private TextBox BasicUserInfo_TextBox_ChangeUsername;
+        private TextBox textBox1;
+        private TextBox BasicUserInfo_TextBox_AddComputer;
+        private TextBox BasicUserInfo_TextBox_ChangeLastName;
+        private TextBox BasicUserInfo_TextBox_ChangeFirstName;
+        private Label label6;
+        private Label AdminMainPage_Label_OverallAgents;
+        private Label AdminMainPage_Label_OverallUsers;
+        private Label AdminMainPage_Label_3;
+        private Label AdminMainPage_Label_2;
+        private Label AdminMainPage_Label_1;
+        private Label AdminMainPage_Label_NewestVersion;
     }
 }
