@@ -10,7 +10,6 @@ using System.Threading;
 using System.Windows.Controls;
 using SystemLibrary;
 using UsingProtobuf;
-
 namespace Functions
 {
     public class Update
@@ -39,28 +38,28 @@ namespace Functions
 
                     if (File.Exists(targetFile))
                     {
-                        Console.WriteLine($"File moved successfully (attempt {attempt})");
+                        Console.WriteLine($"✓ File moved successfully (attempt {attempt})");
                         return true;
                     }
                 }
                 catch (IOException ex) when (attempt < maxRetries)
                 {
-                    Console.WriteLine($"Retry {attempt}/{maxRetries}: {ex.Message}");
+                    Console.WriteLine($"× Retry {attempt}/{maxRetries}: {ex.Message}");
                     Thread.Sleep(attempt * 1000);
                 }
                 catch (IOException ex)
                 {
-                    Console.WriteLine($"Failed after {maxRetries} attempts: {ex.Message}");
+                    Console.WriteLine($"× Failed after {maxRetries} attempts: {ex.Message}");
                     return false;
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    Console.WriteLine($"Permission denied. Try running as administrator.");
+                    Console.WriteLine($"× Permission denied. Try running as administrator.");
                     return false;
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Unexpected error: {ex.Message}");
+                    Console.WriteLine($"× Unexpected error: {ex.Message}");
                     throw;
                 }
             }
@@ -70,7 +69,6 @@ namespace Functions
         {
             Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.Update);
             string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
-            Console.WriteLine(InitialProgramData[0] + " " + InitialProgramData[1]);
             int FileSize = int.Parse(InitialProgramData[0]);
             string NameOfFile = InitialProgramData[1];
             NetworkFunctions.DownloadUpdate(net, destinationPath, NameOfFile);
@@ -80,7 +78,8 @@ namespace Functions
             SystemFunctions.RunAnyApplication(NameOfFile, $"{Protocol.FunctionalMessages.UpdateProcess.ReplaceOldArgument} {Convert.ToBase64String(Skey.GetKey())}");
 
             Thread.Sleep(2000);
-            if (TryMoveFileWithRetry(NameOfFile, Protocol.Settings.AppName)) { 
+            if (TryMoveFileWithRetry(NameOfFile, Protocol.Settings.AppName))
+            {
                 Console.WriteLine("New version replaced successfully.");
             }
             SystemFunctions.RunAnyApplication(Protocol.Settings.AppName);
@@ -129,7 +128,8 @@ namespace Functions
         static List<string> CommandOutputs = new List<string>();
         static List<ProtobufMessage> ProtobufMessages = new List<ProtobufMessage>();
 
-        public static void ConnectToStart(Socket sock) {
+        public static void ConnectToStart(Socket sock)
+        {
             //sock.ReceiveTimeout = 10000; // 10 seconds
             try
             {
@@ -141,16 +141,17 @@ namespace Functions
             }
         }
 
-        public static void ReplaceOldAndStartMainFunction(Net net, SymmetricKey Skey, string[] args) {
+        public static void ReplaceOldAndStartMainFunction(Net net, SymmetricKey Skey, string[] args, string passwords = "null")
+        {
             InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs);
             bool CanHandleInterrupts = interruptHandle.StartUpCheckForInterrupts();
             Functions.Update.ReplaceOldVersion(args, net, Skey, CanHandleInterrupts);
             if (CanHandleInterrupts)
             {
-                LunchAllThread(net, Skey, interruptHandle);
+                LunchAllThread(net, Skey, interruptHandle, passwords);
             }
         }
-        public static void LunchAllThread(Net net, SymmetricKey Skey, InterruptHandle interruptHandle)
+        public static void LunchAllThread(Net net, SymmetricKey Skey, InterruptHandle interruptHandle, string passwords)
         {
             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand);
             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.AskRules);
@@ -158,7 +159,7 @@ namespace Functions
             if (answer == Protocol.FunctionalMessages.RuleProcess.YesAnswer)
             {
                 string output = net.ReceiveDecryptedMessageToString();
-                ReadingRules.readAndExecuteRules(output, ProtobufMessages/*, passwords*/);
+                ReadingRules.readAndExecuteRules(output, ProtobufMessages, passwords);
 
                 DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 

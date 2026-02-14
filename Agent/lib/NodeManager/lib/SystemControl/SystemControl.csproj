@@ -32,9 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Serialize-Protobuf">
-      <HintPath>..\..\..\Serialize-Protobuf\bin\Debug\net9.0-windows\Serialize-Protobuf.dll</HintPath>
-    </Reference>
     <Reference Include="System.Drawing">
       <HintPath>..\..\..\..\..\..\..\..\..\..\Program Files\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.12\System.Drawing.dll</HintPath>
     </Reference>

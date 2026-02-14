@@ -1,6 +1,8 @@
 ﻿using Npgsql;
+using System;
 using System.Data;
 using System.Transactions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace PostgresUsageClass
 {
@@ -101,7 +103,50 @@ namespace PostgresUsageClass
 
     public static class AgentDatabaseUsage
     {
-        public static void InsertPasswordDump(PostgresUsage postgres, string[] Strings) {
+        public static void InsertCurrentWorkingProcesses(PostgresUsage postgres, List<string> ProcessNames, List<long> ProcessWorkingTime)
+        {
+            try
+            {
+                using (var transaction = postgres.GetConnection().BeginTransaction())
+                {
+                    using (var cmd = postgres.CreateCommand())
+                    {
+                        cmd.Transaction = transaction;
+
+                        cmd.Parameters.Clear();
+                        cmd.CommandText = "TRUNCATE TABLE system_info";
+                        cmd.ExecuteNonQuery();
+                        cmd.CommandText = "INSERT INTO system_info(process_name, working_time) VALUES(@processname, @workingtime)";
+                        cmd.Parameters.Add("processname", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("workingtime", NpgsqlTypes.NpgsqlDbType.Bigint);
+
+                        int cnt = 0;
+                        foreach (var processName in ProcessNames)
+                        {
+
+                            try
+                            {
+                                cmd.Parameters["processname"].Value = processName;
+                                cmd.Parameters["workingtime"].Value = ProcessWorkingTime.ToArray()[cnt];
+                                cmd.ExecuteNonQuery();
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine("Theres a problem with inserting one of the infos of the working process " + ex.ToString());
+                            }
+                            cnt++;
+                        }
+                        transaction.Commit();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Theres a problem with inserting the Current Working Processes " + ex.ToString());
+            }
+        }
+        public static void InsertPasswordDump(PostgresUsage postgres, string[] Strings)
+        {
             try
             {
                 using (var transaction = postgres.GetConnection().BeginTransaction())
@@ -292,7 +337,8 @@ namespace PostgresUsageClass
             }
         }
 
-        public static void InsertKeyLogInterval(PostgresUsage postgres, string condition, string Interval) {
+        public static void InsertKeyLogInterval(PostgresUsage postgres, string condition, string Interval)
+        {
             try
             {
                 NpgsqlCommand cmd = postgres.GetCmdObject();
@@ -447,8 +493,8 @@ namespace PostgresUsageClass
                                           ");");
             postgres.ExecuteWithOutOutput("CREATE TABLE system_info (" +
                                           "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
-                                          "process_name VARCHAR(40) NOT NULL," +
-                                          "working_time timestamp NOT NULL," +
+                                          "process_name VARCHAR(100) NOT NULL," +
+                                          "working_time BIGINT NOT NULL," +
                                           "hostname VARCHAR(40)" +
                                           ");");
             postgres.ExecuteWithOutOutput("CREATE TABLE command_output_log (" +
@@ -537,7 +583,8 @@ namespace PostgresUsageClass
             conn = new NpgsqlConnection(connStr);
             SetupCmdAndOpenConn();
         }
-        public NpgsqlConnection GetConnection() { 
+        public NpgsqlConnection GetConnection()
+        {
             return conn;
         }
         private void SetupCmdAndOpenConn()

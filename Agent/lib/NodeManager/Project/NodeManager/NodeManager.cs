@@ -96,6 +96,7 @@ namespace NodeManager
                         Thread.Sleep(100);
                         ProtobufMessages.Add(ListOfListMessages[i][0]);
                         ListOfListMessages[i].RemoveAt(0);
+
                     }
                 }
                 Thread.Sleep(500);
@@ -396,6 +397,8 @@ namespace NodeManager
                     }
                 case "ShowMessage":
                     return () => ProgramWindow.ShowMessageBox(FuncArg);
+                case "GetCurrentWorkingProcesses":
+                    return () => ProcessManagemet.GetRunningProcessesStatus(FuncArg);
 
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
