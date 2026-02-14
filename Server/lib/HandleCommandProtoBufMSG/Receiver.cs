@@ -1,11 +1,17 @@
-﻿using UsingProtobuf;
+﻿using Network;
+using PostgresUsageClass;
+using System.Text;
+using UsingProtobuf;
+
+using UsingProtobuf;
 using System.Text;
 using PostgresUsageClass;
 using Network;
 
 namespace HandleCommandProtoBufMSG
 {
-    public class HandleMessages {
+    public class HandleMessages
+    {
         public static void StartReceiverThread(PostgresUsage postgres, Net net)
         {
             Thread receiveMessagesThread = new Thread(() => ProcessMessages(postgres, net));
@@ -25,7 +31,7 @@ namespace HandleCommandProtoBufMSG
                     {
                         Console.WriteLine("Received Command Output");
 
-                         HandleCommand.HandleCommandOutput(postgres, net, int.Parse(split[1]), split[2]);
+                        HandleCommand.HandleCommandOutput(postgres, net, int.Parse(split[1]), split[2]);
                     }
                     else if (split[0] == Protocol.MessageTypes.Protobuf)
                     {
@@ -175,7 +181,13 @@ namespace HandleCommandProtoBufMSG
                     ttt.IsBackground = true;
                     ttt.Start();
                     break;
-
+                case "CurrentWorkingProcessess":
+                    Console.WriteLine("Got CurrentWorkingProcessess");
+                    UsingProtobuf.CurrentWorkingProcessess processess = new CurrentWorkingProcessess(data);
+                    Thread tt = new Thread(() => AgentDatabaseUsage.InsertCurrentWorkingProcesses(postgres, processess.GetNameOfProcesses(), processess.GetWorkingSeconds()));
+                    tt.IsBackground = true;
+                    tt.Start();
+                    break;
                 default:
                     Console.WriteLine("Unknown Protobuf type: " + protobufType);
                     break;

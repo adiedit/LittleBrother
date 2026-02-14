@@ -2,7 +2,8 @@
 
 namespace UsingProtobuf
 {
-    public struct ProtobufMessage {
+    public struct ProtobufMessage
+    {
         public string ProtobufType;
         public byte[] ProtobufData;
     }
@@ -10,12 +11,13 @@ namespace UsingProtobuf
     {
         private int _value = 0; // 0 = false, 1 = true
 
-        public SharedBool(bool boolean) { 
+        public SharedBool(bool boolean)
+        {
             _value = boolean ? 1 : 0;
         }
         public SharedBool()
         {
-            
+
         }
         public bool Value
         {
@@ -23,38 +25,48 @@ namespace UsingProtobuf
             set => Interlocked.Exchange(ref _value, value ? 1 : 0);
         }
     }
-    public class RuleIndicatorr { 
+    public class RuleIndicatorr
+    {
 
         private RuleIndicator ruleIndicator;
-        public RuleIndicatorr(string Condition, string Action) { 
-            ruleIndicator = new RuleIndicator {Condition = Condition, Action = Action};
+        public RuleIndicatorr(string Condition, string Action)
+        {
+            ruleIndicator = new RuleIndicator { Condition = Condition, Action = Action };
         }
-        public string GetCondition() {
+        public string GetCondition()
+        {
             return ruleIndicator.Condition;
         }
-        public void SetCondition(string condition) {
+        public void SetCondition(string condition)
+        {
             ruleIndicator.Condition = condition;
         }
-        public string GetAction() {
+        public string GetAction()
+        {
             return ruleIndicator.Action;
         }
-        public void SetAction(string action) {
+        public void SetAction(string action)
+        {
             ruleIndicator.Action = action;
         }
-        public byte[] ToByteArray() {
+        public byte[] ToByteArray()
+        {
             return ruleIndicator.ToByteArray();
         }
         public RuleIndicator GetRuleIndicator() { return ruleIndicator; }
 
-        public void FromByteArray(byte[] data) {
+        public void FromByteArray(byte[] data)
+        {
             ruleIndicator = RuleIndicator.Parser.ParseFrom(data);
         }
     }
-    public class SimpleStringOutputt {
+    public class SimpleStringOutputt
+    {
 
         private SimpleStringOutput simpleStringOutput;
-        public SimpleStringOutputt(RuleIndicatorr ruleIndicator, string Output) {
-            simpleStringOutput = new SimpleStringOutput {RuleIndicator = ruleIndicator.GetRuleIndicator() , Output = Output };
+        public SimpleStringOutputt(RuleIndicatorr ruleIndicator, string Output)
+        {
+            simpleStringOutput = new SimpleStringOutput { RuleIndicator = ruleIndicator.GetRuleIndicator(), Output = Output };
         }
         public SimpleStringOutputt(RuleIndicator ruleIndicator, string Output)
         {
@@ -62,9 +74,10 @@ namespace UsingProtobuf
         }
         public SimpleStringOutputt(string Condition, string action, string Output)
         {
-            simpleStringOutput = new SimpleStringOutput { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = action } , Output = Output };
+            simpleStringOutput = new SimpleStringOutput { RuleIndicator = new RuleIndicator() { Condition = Condition, Action = action }, Output = Output };
         }
-        public SimpleStringOutputt(byte[] byteArray) {
+        public SimpleStringOutputt(byte[] byteArray)
+        {
             simpleStringOutput = SimpleStringOutput.Parser.ParseFrom(byteArray);
         }
 
@@ -78,17 +91,21 @@ namespace UsingProtobuf
             simpleStringOutput.RuleIndicator.Condition = condition;
         }
 
-        public string GetOutput() {
+        public string GetOutput()
+        {
             return simpleStringOutput.Output;
         }
-        public void SetOutput(string output) {
+        public void SetOutput(string output)
+        {
             simpleStringOutput.Output = output;
         }
-        public byte[] ToByteArray() {
+        public byte[] ToByteArray()
+        {
             return simpleStringOutput.ToByteArray();
         }
         public SimpleStringOutput GetSimpleStringOutput() { return simpleStringOutput; }
-        public void FromByteArray(byte[] data) {
+        public void FromByteArray(byte[] data)
+        {
             simpleStringOutput = SimpleStringOutput.Parser.ParseFrom(data);
         }
     }
@@ -291,5 +308,42 @@ namespace UsingProtobuf
             return passwordDumpOutput.ToByteArray();
         }
     }
+    public class CurrentWorkingProcessess
+    {
+        private CurrentWorkingProcesses currentWorkingProcesses;
 
+        public CurrentWorkingProcessess(List<string> NameOfProcesses, List<long> ProcessesWorkingTime)
+        {
+            currentWorkingProcesses = new CurrentWorkingProcesses();
+            currentWorkingProcesses.NameOfProcesses.AddRange(NameOfProcesses);
+            currentWorkingProcesses.WorkingSeconds.AddRange(ProcessesWorkingTime);
+        }
+        public CurrentWorkingProcessess(byte[] byteArray)
+        {
+            currentWorkingProcesses = CurrentWorkingProcesses.Parser.ParseFrom(byteArray);
+        }
+        public void SetNameOfProcesses(List<string> NameOfProcesses)
+        {
+            currentWorkingProcesses.NameOfProcesses.AddRange(NameOfProcesses);
+        }
+        public List<string> GetNameOfProcesses()
+        {
+            return currentWorkingProcesses.NameOfProcesses.ToList();
+        }
+
+        public void SetWorkingSeconds(List<long> ProcessesWorkingTime)
+        {
+            currentWorkingProcesses.WorkingSeconds.AddRange(ProcessesWorkingTime);
+        }
+
+        public List<long> GetWorkingSeconds()
+        {
+            return currentWorkingProcesses.WorkingSeconds.ToList();
+        }
+
+        public byte[] ToByteArray()
+        {
+            return currentWorkingProcesses.ToByteArray();
+        }
+    }
 }

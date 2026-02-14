@@ -17,7 +17,6 @@
     <ProjectReference Include="..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\Utils\Protocol\Protocol.csproj" />
-    <ProjectReference Include="..\..\Utils\Protocol\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\lib\DataLocker\DataLocker.csproj" />
     <ProjectReference Include="..\lib\InterruptHandleAgent\InterruptHandleAgent.csproj" />
