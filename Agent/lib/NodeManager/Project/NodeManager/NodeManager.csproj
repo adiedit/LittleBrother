@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\..\lib\Browser\Browser.csproj" />
     <ProjectReference Include="..\..\lib\Games\Games.csproj" />

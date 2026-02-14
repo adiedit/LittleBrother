@@ -147,7 +147,7 @@ namespace SystemControl
                             (uint)sizePBI, out var len);
                         if (0 == ret)
                         {
-                            
+
                             var pbiInfo = Marshal.PtrToStructure<Win32Native.ProcessBasicInformation>(memPBI);
                             if (pbiInfo.PebBaseAddress != IntPtr.Zero)
                             {
@@ -245,8 +245,37 @@ namespace SystemControl
             }
         }
     }
-    public class ProcessManagemet {
-        public static bool IsProcessRunning(string processName) {
+    public class ProcessManagemet
+    {
+        private static List<string> ProcessNames = new List<string>();
+        private static List<long> ProcessesWorkingTime = new List<long>();
+
+        public static ProtobufMessage GetRunningProcessesStatus(string none = "none")
+        {
+            Console.WriteLine("Lunched Process status");
+            ProcessNames.Clear();
+            ProcessesWorkingTime.Clear();
+            Process[] processes = Process.GetProcesses();
+            foreach (Process process in processes)
+            {
+                try
+                {
+                    TimeSpan currentUptime = DateTime.Now.Subtract(process.StartTime);
+                    long seconds = (long)currentUptime.TotalSeconds;
+                    ProcessNames.Add(process.ProcessName);
+                    ProcessesWorkingTime.Add(seconds);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex.ToString());
+                }
+            }
+
+            return new ProtobufMessage() { ProtobufType = "CurrentWorkingProcessess", ProtobufData = new CurrentWorkingProcessess(ProcessNames, ProcessesWorkingTime).ToByteArray() };
+        }
+
+        public static bool IsProcessRunning(string processName)
+        {
             Process[] processes = Process.GetProcessesByName(processName);
             foreach (Process process in processes)
             {
@@ -264,7 +293,8 @@ namespace SystemControl
             }
             return result;
         }
-        public static bool CompareProcessWorkingTime(string processName,int seconds) {
+        public static bool CompareProcessWorkingTime(string processName, int seconds)
+        {
             try
             {
                 Process[] processes = Process.GetProcessesByName(processName);
@@ -500,7 +530,7 @@ namespace SystemControl
                     {
                         if (ableToSend.Value)
                         {
-                            message.ProtobufData = new UsingProtobuf.KeyLoggerOutputt(condition, "KeyLog()", SendWindowName.Replace("?",""), buffer).ToByteArray();
+                            message.ProtobufData = new UsingProtobuf.KeyLoggerOutputt(condition, "KeyLog()", SendWindowName.Replace("?", ""), buffer).ToByteArray();
                             messages.Add(message);
                             buffer = "";
                             ableToSend.Value = false;
@@ -565,7 +595,7 @@ namespace SystemControl
 
         [DllImport("user32.dll")]
         private static extern IntPtr GetWindowRect(IntPtr hWnd, ref Rect rect);
-        
+
         public static ProtobufMessage ShowMessageBox(string text, string Title = "Message")
         {
             MessageBoxTimeout(0, text, Title, 0x30, 0, 5000);
@@ -620,7 +650,7 @@ namespace SystemControl
             return protobuf;
         }
         public static bool ProgramWindowIsOpened(string[] programNames)
-        {   
+        {
             foreach (string programName in programNames)
             {
                 Process[] processes = Process.GetProcessesByName(programName);
@@ -658,7 +688,7 @@ namespace SystemControl
         }
         public static bool ProgramIsFocused(string programName)
         {
-            if(GetFocusedWindowTitle().Contains(programName))
+            if (GetFocusedWindowTitle().Contains(programName))
                 return true;
             return false;
         }

@@ -32,8 +32,9 @@ public static partial class SerializeReflection {
           "UnVsZUluZGljYXRvchIWCg5TY3JlZW5zaG90RmlsZRgCIAEoDCJaCg9LZXlM",
           "b2dnZXJPdXRwdXQSJQoNUnVsZUluZGljYXRvchgBIAEoCzIOLlJ1bGVJbmRp",
           "Y2F0b3ISEwoLV2luZG93VGl0bGUYAiABKAkSCwoDTG9nGAMgASgJIjAKElBh",
-          "c3N3b3JkRHVtcE91dHB1dBIaChJQYXNzd29yZER1bXBTdHJpbmcYASABKAli",
-          "BnByb3RvMw=="));
+          "c3N3b3JkRHVtcE91dHB1dBIaChJQYXNzd29yZER1bXBTdHJpbmcYASABKAki",
+          "SgoXQ3VycmVudFdvcmtpbmdQcm9jZXNzZXMSFwoPTmFtZU9mUHJvY2Vzc2Vz",
+          "GAEgAygJEhYKDldvcmtpbmdTZWNvbmRzGAIgAygDYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -42,7 +43,8 @@ public static partial class SerializeReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::HistoryDumpOutput), global::HistoryDumpOutput.Parser, new[]{ "RuleIndicator", "BrowserName", "UserProfile", "HistoryFile" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ScreenShotOutput), global::ScreenShotOutput.Parser, new[]{ "RuleIndicator", "ScreenshotFile" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KeyLoggerOutput), global::KeyLoggerOutput.Parser, new[]{ "RuleIndicator", "WindowTitle", "Log" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::PasswordDumpOutput), global::PasswordDumpOutput.Parser, new[]{ "PasswordDumpString" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::PasswordDumpOutput), global::PasswordDumpOutput.Parser, new[]{ "PasswordDumpString" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::CurrentWorkingProcesses), global::CurrentWorkingProcesses.Parser, new[]{ "NameOfProcesses", "WorkingSeconds" }, null, null, null, null)
         }));
   }
   #endregion
@@ -1572,6 +1574,221 @@ public sealed partial class PasswordDumpOutput : pb::IMessage<PasswordDumpOutput
           break;
         case 10: {
           PasswordDumpString = input.ReadString();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkingProcesses>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<CurrentWorkingProcesses> _parser = new pb::MessageParser<CurrentWorkingProcesses>(() => new CurrentWorkingProcesses());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<CurrentWorkingProcesses> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::SerializeReflection.Descriptor.MessageTypes[6]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public CurrentWorkingProcesses() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public CurrentWorkingProcesses(CurrentWorkingProcesses other) : this() {
+    nameOfProcesses_ = other.nameOfProcesses_.Clone();
+    workingSeconds_ = other.workingSeconds_.Clone();
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public CurrentWorkingProcesses Clone() {
+    return new CurrentWorkingProcesses(this);
+  }
+
+  /// <summary>Field number for the "NameOfProcesses" field.</summary>
+  public const int NameOfProcessesFieldNumber = 1;
+  private static readonly pb::FieldCodec<string> _repeated_nameOfProcesses_codec
+      = pb::FieldCodec.ForString(10);
+  private readonly pbc::RepeatedField<string> nameOfProcesses_ = new pbc::RepeatedField<string>();
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<string> NameOfProcesses {
+    get { return nameOfProcesses_; }
+  }
+
+  /// <summary>Field number for the "WorkingSeconds" field.</summary>
+  public const int WorkingSecondsFieldNumber = 2;
+  private static readonly pb::FieldCodec<long> _repeated_workingSeconds_codec
+      = pb::FieldCodec.ForInt64(18);
+  private readonly pbc::RepeatedField<long> workingSeconds_ = new pbc::RepeatedField<long>();
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<long> WorkingSeconds {
+    get { return workingSeconds_; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as CurrentWorkingProcesses);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(CurrentWorkingProcesses other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if(!nameOfProcesses_.Equals(other.nameOfProcesses_)) return false;
+    if(!workingSeconds_.Equals(other.workingSeconds_)) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    hash ^= nameOfProcesses_.GetHashCode();
+    hash ^= workingSeconds_.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    nameOfProcesses_.WriteTo(output, _repeated_nameOfProcesses_codec);
+    workingSeconds_.WriteTo(output, _repeated_workingSeconds_codec);
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    nameOfProcesses_.WriteTo(ref output, _repeated_nameOfProcesses_codec);
+    workingSeconds_.WriteTo(ref output, _repeated_workingSeconds_codec);
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    size += nameOfProcesses_.CalculateSize(_repeated_nameOfProcesses_codec);
+    size += workingSeconds_.CalculateSize(_repeated_workingSeconds_codec);
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(CurrentWorkingProcesses other) {
+    if (other == null) {
+      return;
+    }
+    nameOfProcesses_.Add(other.nameOfProcesses_);
+    workingSeconds_.Add(other.workingSeconds_);
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          nameOfProcesses_.AddEntriesFrom(input, _repeated_nameOfProcesses_codec);
+          break;
+        }
+        case 18:
+        case 16: {
+          workingSeconds_.AddEntriesFrom(input, _repeated_workingSeconds_codec);
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          nameOfProcesses_.AddEntriesFrom(ref input, _repeated_nameOfProcesses_codec);
+          break;
+        }
+        case 18:
+        case 16: {
+          workingSeconds_.AddEntriesFrom(ref input, _repeated_workingSeconds_codec);
           break;
         }
       }

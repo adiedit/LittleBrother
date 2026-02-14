@@ -40,7 +40,7 @@ CREATE TABLE password_dump (
 CREATE TABLE system_info (
 	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,	
 	process_name VARCHAR(40) NOT NULL,
-	working_time timestamp NOT NULL,
+	working_time BIGINT NOT NULL,
 	hostname VARCHAR(40)
 );
 /// ADD COMMAND OUTPUT
@@ -58,6 +58,9 @@ INSERT INTO rules(rules) VALUES('<rule><once>Browser.HistoryDump()</once><if>[Br
 
 INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
 
+INSERT INTO rules(rules) VALUES('<rule><once><every>[5]{Special.SendMessage(Test)}</every></once></rule>');
+
+INSERT INTO rules(rules) VALUES('<rule><once>System.GetCurrentWorkingProcesses()</once></rule>');
 
 INSERT INTO keylog(condition, key_interval) VALUES('test', 'Yeah buddy, LIGHT WEIGHT!!!');
 
