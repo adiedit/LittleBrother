@@ -99,8 +99,8 @@ internal class Program
                 }
             }
             PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
-            (int users, int agents) = GetUserAndAgentCount(postgres);
-            net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
+            //(int users, int agents) = GetUserAndAgentCount(postgres);
+            //net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
             while (true)
             {
                 string Request = net.ReceiveDecryptedMessageToString();
@@ -108,6 +108,8 @@ internal class Program
                 switch (RequestSplited[0])
                 {
                     case "GIVE_STARTUP_INFO":
+                        (int users, int agents) = GetUserAndAgentCount(postgres);
+                        net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
                         net.SendEncryptedStringToServer(GetAllUserAndTheAmoutOfAgentsConnected(postgres));
                         break;
                     case "GIVE_BASIC_USER_INFO":
