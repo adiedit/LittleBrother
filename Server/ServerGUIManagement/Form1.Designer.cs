@@ -41,6 +41,28 @@
             ManagerLogin_Password_Label = new Label();
             LoginManager_UsernameLabel = new Label();
             AdminMainPage_GroupBox = new GroupBox();
+            AdminMainPage_Button_AgentList = new Button();
+            AdminMainPage_Button_Refresh = new Button();
+            AgentList_GroupBox = new GroupBox();
+            AgentList_Label_2 = new Label();
+            AgentList_Button_Connect = new Button();
+            AgentList_Label_5 = new Label();
+            AgentList_TextBox_Client = new TextBox();
+            AgentList_TextBox_ConnectAgent = new TextBox();
+            checkBox4 = new CheckBox();
+            AgentList_Button_Search = new Button();
+            AgentList_TextBox_Search = new TextBox();
+            AgentList_CheckBox_FilterIsOutdated = new CheckBox();
+            AgentList_Label_3 = new Label();
+            AgentList_CheckBox_FilterIsOffline = new CheckBox();
+            AgentList_CheckBox_FilterRequireSupport = new CheckBox();
+            AgentList_Label_1 = new Label();
+            AgentList_Label_4 = new Label();
+            AgentList_Button_Back = new Button();
+            AgentList_Button_Refresh = new Button();
+            AgentList_TextBox_Add = new TextBox();
+            AgentList_Button_Add = new Button();
+            AgentList_ListBox = new ListBox();
             BasicUserInfo_GroupBox = new GroupBox();
             BasicUserInfo_TextBox_ChangeLastName = new TextBox();
             BasicUserInfo_TextBox_ChangeFirstName = new TextBox();
@@ -73,6 +95,7 @@
             SessionID_GroupBox.SuspendLayout();
             GroupBox_ManagerLogin.SuspendLayout();
             AdminMainPage_GroupBox.SuspendLayout();
+            AgentList_GroupBox.SuspendLayout();
             BasicUserInfo_GroupBox.SuspendLayout();
             SuspendLayout();
             // 
@@ -203,6 +226,9 @@
             // 
             // AdminMainPage_GroupBox
             // 
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Button_AgentList);
+            AdminMainPage_GroupBox.Controls.Add(AdminMainPage_Button_Refresh);
+            AdminMainPage_GroupBox.Controls.Add(AgentList_GroupBox);
             AdminMainPage_GroupBox.Controls.Add(BasicUserInfo_GroupBox);
             AdminMainPage_GroupBox.Controls.Add(AdminMainPage_AllUsers_ListBox);
             AdminMainPage_GroupBox.Controls.Add(label1);
@@ -221,6 +247,222 @@
             AdminMainPage_GroupBox.TabStop = false;
             AdminMainPage_GroupBox.Text = "Admin Main Page";
             AdminMainPage_GroupBox.Visible = false;
+            // 
+            // AdminMainPage_Button_AgentList
+            // 
+            AdminMainPage_Button_AgentList.Location = new Point(58, 170);
+            AdminMainPage_Button_AgentList.Name = "AdminMainPage_Button_AgentList";
+            AdminMainPage_Button_AgentList.Size = new Size(94, 29);
+            AdminMainPage_Button_AgentList.TabIndex = 21;
+            AdminMainPage_Button_AgentList.Text = "Agent List";
+            AdminMainPage_Button_AgentList.UseVisualStyleBackColor = true;
+            AdminMainPage_Button_AgentList.Click += AdminMainPage_Button_AgentList_Click;
+            // 
+            // AdminMainPage_Button_Refresh
+            // 
+            AdminMainPage_Button_Refresh.Location = new Point(244, 476);
+            AdminMainPage_Button_Refresh.Name = "AdminMainPage_Button_Refresh";
+            AdminMainPage_Button_Refresh.Size = new Size(94, 29);
+            AdminMainPage_Button_Refresh.TabIndex = 20;
+            AdminMainPage_Button_Refresh.Text = "Refresh";
+            AdminMainPage_Button_Refresh.UseVisualStyleBackColor = true;
+            AdminMainPage_Button_Refresh.Click += AdminMainPage_Button_Refresh_Click;
+            // 
+            // AgentList_GroupBox
+            // 
+            AgentList_GroupBox.Controls.Add(AgentList_Label_2);
+            AgentList_GroupBox.Controls.Add(AgentList_Button_Connect);
+            AgentList_GroupBox.Controls.Add(AgentList_Label_5);
+            AgentList_GroupBox.Controls.Add(AgentList_TextBox_Client);
+            AgentList_GroupBox.Controls.Add(AgentList_TextBox_ConnectAgent);
+            AgentList_GroupBox.Controls.Add(checkBox4);
+            AgentList_GroupBox.Controls.Add(AgentList_Button_Search);
+            AgentList_GroupBox.Controls.Add(AgentList_TextBox_Search);
+            AgentList_GroupBox.Controls.Add(AgentList_CheckBox_FilterIsOutdated);
+            AgentList_GroupBox.Controls.Add(AgentList_Label_3);
+            AgentList_GroupBox.Controls.Add(AgentList_CheckBox_FilterIsOffline);
+            AgentList_GroupBox.Controls.Add(AgentList_CheckBox_FilterRequireSupport);
+            AgentList_GroupBox.Controls.Add(AgentList_Label_1);
+            AgentList_GroupBox.Controls.Add(AgentList_Label_4);
+            AgentList_GroupBox.Controls.Add(AgentList_Button_Back);
+            AgentList_GroupBox.Controls.Add(AgentList_Button_Refresh);
+            AgentList_GroupBox.Controls.Add(AgentList_TextBox_Add);
+            AgentList_GroupBox.Controls.Add(AgentList_Button_Add);
+            AgentList_GroupBox.Controls.Add(AgentList_ListBox);
+            AgentList_GroupBox.Location = new Point(381, 46);
+            AgentList_GroupBox.Name = "AgentList_GroupBox";
+            AgentList_GroupBox.Size = new Size(915, 529);
+            AgentList_GroupBox.TabIndex = 11;
+            AgentList_GroupBox.TabStop = false;
+            AgentList_GroupBox.Text = "AgentList";
+            AgentList_GroupBox.Visible = false;
+            // 
+            // AgentList_Label_2
+            // 
+            AgentList_Label_2.AutoSize = true;
+            AgentList_Label_2.Location = new Point(122, 409);
+            AgentList_Label_2.Name = "AgentList_Label_2";
+            AgentList_Label_2.Size = new Size(81, 20);
+            AgentList_Label_2.TabIndex = 19;
+            AgentList_Label_2.Text = "Add Agent";
+            // 
+            // AgentList_Button_Connect
+            // 
+            AgentList_Button_Connect.Location = new Point(128, 316);
+            AgentList_Button_Connect.Name = "AgentList_Button_Connect";
+            AgentList_Button_Connect.Size = new Size(94, 29);
+            AgentList_Button_Connect.TabIndex = 18;
+            AgentList_Button_Connect.Text = "Connect";
+            AgentList_Button_Connect.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_Label_5
+            // 
+            AgentList_Label_5.AutoSize = true;
+            AgentList_Label_5.Location = new Point(152, 263);
+            AgentList_Label_5.Name = "AgentList_Label_5";
+            AgentList_Label_5.Size = new Size(47, 20);
+            AgentList_Label_5.TabIndex = 17;
+            AgentList_Label_5.Text = "Client";
+            // 
+            // AgentList_TextBox_Client
+            // 
+            AgentList_TextBox_Client.Location = new Point(21, 283);
+            AgentList_TextBox_Client.Name = "AgentList_TextBox_Client";
+            AgentList_TextBox_Client.Size = new Size(289, 27);
+            AgentList_TextBox_Client.TabIndex = 16;
+            // 
+            // AgentList_TextBox_ConnectAgent
+            // 
+            AgentList_TextBox_ConnectAgent.Location = new Point(23, 224);
+            AgentList_TextBox_ConnectAgent.Name = "AgentList_TextBox_ConnectAgent";
+            AgentList_TextBox_ConnectAgent.Size = new Size(287, 27);
+            AgentList_TextBox_ConnectAgent.TabIndex = 15;
+            // 
+            // checkBox4
+            // 
+            checkBox4.AutoSize = true;
+            checkBox4.Location = new Point(93, 73);
+            checkBox4.Name = "checkBox4";
+            checkBox4.Size = new Size(106, 24);
+            checkBox4.TabIndex = 14;
+            checkBox4.Text = "By client_id";
+            checkBox4.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_Button_Search
+            // 
+            AgentList_Button_Search.Location = new Point(7, 35);
+            AgentList_Button_Search.Name = "AgentList_Button_Search";
+            AgentList_Button_Search.Size = new Size(80, 29);
+            AgentList_Button_Search.TabIndex = 13;
+            AgentList_Button_Search.Text = "Search";
+            AgentList_Button_Search.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_TextBox_Search
+            // 
+            AgentList_TextBox_Search.Location = new Point(93, 36);
+            AgentList_TextBox_Search.Name = "AgentList_TextBox_Search";
+            AgentList_TextBox_Search.Size = new Size(217, 27);
+            AgentList_TextBox_Search.TabIndex = 12;
+            // 
+            // AgentList_CheckBox_FilterIsOutdated
+            // 
+            AgentList_CheckBox_FilterIsOutdated.AutoSize = true;
+            AgentList_CheckBox_FilterIsOutdated.Location = new Point(722, 204);
+            AgentList_CheckBox_FilterIsOutdated.Name = "AgentList_CheckBox_FilterIsOutdated";
+            AgentList_CheckBox_FilterIsOutdated.Size = new Size(108, 24);
+            AgentList_CheckBox_FilterIsOutdated.TabIndex = 11;
+            AgentList_CheckBox_FilterIsOutdated.Text = "Is Outdated";
+            AgentList_CheckBox_FilterIsOutdated.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_Label_3
+            // 
+            AgentList_Label_3.AutoSize = true;
+            AgentList_Label_3.Location = new Point(734, 99);
+            AgentList_Label_3.Name = "AgentList_Label_3";
+            AgentList_Label_3.Size = new Size(42, 20);
+            AgentList_Label_3.TabIndex = 10;
+            AgentList_Label_3.Text = "Filter";
+            // 
+            // AgentList_CheckBox_FilterIsOffline
+            // 
+            AgentList_CheckBox_FilterIsOffline.AutoSize = true;
+            AgentList_CheckBox_FilterIsOffline.Location = new Point(722, 167);
+            AgentList_CheckBox_FilterIsOffline.Name = "AgentList_CheckBox_FilterIsOffline";
+            AgentList_CheckBox_FilterIsOffline.Size = new Size(90, 24);
+            AgentList_CheckBox_FilterIsOffline.TabIndex = 9;
+            AgentList_CheckBox_FilterIsOffline.Text = "Is Offline";
+            AgentList_CheckBox_FilterIsOffline.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_CheckBox_FilterRequireSupport
+            // 
+            AgentList_CheckBox_FilterRequireSupport.AutoSize = true;
+            AgentList_CheckBox_FilterRequireSupport.Location = new Point(722, 132);
+            AgentList_CheckBox_FilterRequireSupport.Name = "AgentList_CheckBox_FilterRequireSupport";
+            AgentList_CheckBox_FilterRequireSupport.Size = new Size(139, 24);
+            AgentList_CheckBox_FilterRequireSupport.TabIndex = 8;
+            AgentList_CheckBox_FilterRequireSupport.Text = "Reqiure Support";
+            AgentList_CheckBox_FilterRequireSupport.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_Label_1
+            // 
+            AgentList_Label_1.AutoSize = true;
+            AgentList_Label_1.Location = new Point(58, 156);
+            AgentList_Label_1.Name = "AgentList_Label_1";
+            AgentList_Label_1.Size = new Size(219, 20);
+            AgentList_Label_1.TabIndex = 7;
+            AgentList_Label_1.Text = "Quickly Connect Agent to Client";
+            // 
+            // AgentList_Label_4
+            // 
+            AgentList_Label_4.AutoSize = true;
+            AgentList_Label_4.Location = new Point(150, 201);
+            AgentList_Label_4.Name = "AgentList_Label_4";
+            AgentList_Label_4.Size = new Size(49, 20);
+            AgentList_Label_4.TabIndex = 6;
+            AgentList_Label_4.Text = "Agent";
+            // 
+            // AgentList_Button_Back
+            // 
+            AgentList_Button_Back.Location = new Point(787, 24);
+            AgentList_Button_Back.Name = "AgentList_Button_Back";
+            AgentList_Button_Back.Size = new Size(94, 29);
+            AgentList_Button_Back.TabIndex = 4;
+            AgentList_Button_Back.Text = "Back";
+            AgentList_Button_Back.UseVisualStyleBackColor = true;
+            AgentList_Button_Back.Click += AgentList_Button_Back_Click;
+            // 
+            // AgentList_Button_Refresh
+            // 
+            AgentList_Button_Refresh.Location = new Point(767, 459);
+            AgentList_Button_Refresh.Name = "AgentList_Button_Refresh";
+            AgentList_Button_Refresh.Size = new Size(94, 29);
+            AgentList_Button_Refresh.TabIndex = 3;
+            AgentList_Button_Refresh.Text = "Refresh";
+            AgentList_Button_Refresh.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_TextBox_Add
+            // 
+            AgentList_TextBox_Add.Location = new Point(93, 442);
+            AgentList_TextBox_Add.Name = "AgentList_TextBox_Add";
+            AgentList_TextBox_Add.Size = new Size(217, 27);
+            AgentList_TextBox_Add.TabIndex = 2;
+            // 
+            // AgentList_Button_Add
+            // 
+            AgentList_Button_Add.Location = new Point(10, 440);
+            AgentList_Button_Add.Name = "AgentList_Button_Add";
+            AgentList_Button_Add.Size = new Size(77, 29);
+            AgentList_Button_Add.TabIndex = 1;
+            AgentList_Button_Add.Text = "Add";
+            AgentList_Button_Add.UseVisualStyleBackColor = true;
+            // 
+            // AgentList_ListBox
+            // 
+            AgentList_ListBox.FormattingEnabled = true;
+            AgentList_ListBox.Location = new Point(316, 24);
+            AgentList_ListBox.Name = "AgentList_ListBox";
+            AgentList_ListBox.Size = new Size(382, 464);
+            AgentList_ListBox.TabIndex = 0;
             // 
             // BasicUserInfo_GroupBox
             // 
@@ -244,7 +486,7 @@
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Label_1);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_Button_BackToMainPage);
             BasicUserInfo_GroupBox.Controls.Add(BasicUserInfo_ListBox);
-            BasicUserInfo_GroupBox.Location = new Point(0, 0);
+            BasicUserInfo_GroupBox.Location = new Point(587, 46);
             BasicUserInfo_GroupBox.Margin = new Padding(3, 4, 3, 4);
             BasicUserInfo_GroupBox.Name = "BasicUserInfo_GroupBox";
             BasicUserInfo_GroupBox.Padding = new Padding(3, 4, 3, 4);
@@ -526,6 +768,8 @@
             GroupBox_ManagerLogin.PerformLayout();
             AdminMainPage_GroupBox.ResumeLayout(false);
             AdminMainPage_GroupBox.PerformLayout();
+            AgentList_GroupBox.ResumeLayout(false);
+            AgentList_GroupBox.PerformLayout();
             BasicUserInfo_GroupBox.ResumeLayout(false);
             BasicUserInfo_GroupBox.PerformLayout();
             ResumeLayout(false);
@@ -556,8 +800,8 @@
         private Label BasicUserInfo_Label_3;
         private Label BasicUserInfo_Label_4;
         private RichTextBox richTextBox1;
-        private Label label4;
-        private Label label3;
+        private Label AgentList_Label_1;
+        private Label AgentList_Label_4;
         private Label BasicUserInfo_Label_Username;
         private Label BasicUserInfo_Label_FirstName;
         private Label BasicUserInfo_Label_LastName;
@@ -569,10 +813,10 @@
         private Button BasicUserInfo_Button_Remove;
         private Button BasicUserInfo_Button_AddComputer;
         private Button BasicUserInfo_Button_Change;
-        private TextBox textBox4;
-        private TextBox textBox3;
+        private TextBox AgentList_TextBox_Client;
+        private TextBox AgentList_TextBox_ConnectAgent;
         private TextBox BasicUserInfo_TextBox_ChangeUsername;
-        private TextBox textBox1;
+        private TextBox AgentList_TextBox_Add;
         private TextBox BasicUserInfo_TextBox_AddComputer;
         private TextBox BasicUserInfo_TextBox_ChangeLastName;
         private TextBox BasicUserInfo_TextBox_ChangeFirstName;
@@ -583,5 +827,22 @@
         private Label AdminMainPage_Label_2;
         private Label AdminMainPage_Label_1;
         private Label AdminMainPage_Label_NewestVersion;
+        private GroupBox AgentList_GroupBox;
+        private ListBox AgentList_ListBox;
+        private CheckBox AgentList_CheckBox_FilterIsOffline;
+        private CheckBox AgentList_CheckBox_FilterRequireSupport;
+        private Button AgentList_Button_Back;
+        private Button AgentList_Button_Refresh;
+        private Button AgentList_Button_Add;
+        private Label AgentList_Label_3;
+        private CheckBox AgentList_CheckBox_FilterIsOutdated;
+        private CheckBox checkBox4;
+        private Button AgentList_Button_Search;
+        private TextBox AgentList_TextBox_Search;
+        private Label AgentList_Label_5;
+        private Button AgentList_Button_Connect;
+        private Label AgentList_Label_2;
+        private Button AdminMainPage_Button_AgentList;
+        private Button AdminMainPage_Button_Refresh;
     }
 }

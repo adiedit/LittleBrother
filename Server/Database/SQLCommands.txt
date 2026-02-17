@@ -78,6 +78,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE login (
 	client_id TEXT DEFAULT encode(gen_random_bytes(16), 'hex') NOT NULL UNIQUE PRIMARY KEY,
+	received_time timestamp default current_timestamp,	
 	username VARCHAR(20) NOT NULL,
 	password VARCHAR(20) NOT NULL
 );
@@ -85,9 +86,30 @@ CREATE TABLE login (
 CREATE TABLE connected_computer(
 	id BIGSERIAL NOT NULL PRIMARY KEY,
 	client_id TEXT NOT NULL,
-	computer_id TEXT NOT NULL,
+	computer_id TEXT NOT NULL UNIQUE PRIMARY KEY,
 	FOREIGN KEY(client_id) REFERENCES login(client_id)
 );
+
+CREATE TABLE user_data (
+	client_id TEXT NOT NULL,
+	firstname VARCHAR(20) NOT NULL,
+	lastname VARCHAR(20) NOT NULL,
+	description TEXT NOT NULL,
+	FOREIGN KEY(client_id) REFERENCES connected_computer(client_id)
+);
+CREATE TABLE agent_data (
+	computer_id TEXT NOT NULL,
+	client_id TEXT,
+	name VARCHAR(30),
+	is_online BOOLEAN NOT NULL,
+	is_require_support BOOLEAN NOT NULL,
+	version VARCHAR(20) NOT NULL,
+	description TEXT NOT NULL,
+	problem_description TEXT,
+	FOREIGN KEY(computer_id) REFERENCES connected_computer(computer_id),
+ 	FOREIGN KEY(client_id) REFERENCES connected_computer(client_id)
+);
+
 
 ####### TESTING FILLUP #######
 
@@ -95,6 +117,9 @@ INSERT INTO login(username, password) VALUES('test', '123456');
 
 INSERT INTO connected_computer(client_id, computer_id) VALUES('1', '11111'); 
 
+INSERT INTO user_data(client_id, firstname, lastname, description) VALUES('1', 'Beta', 'Tester', 'I love to beta test');
+
+INSERT INTO agent_data(computer_id, client_id, is_online, name, is_require_support, version, descripton, problem_description) VALUES('1','1', 'testname',FALSE,TRUE,'V1.1','this agent is to test the GUI Management agent listing', 'I am not a real agent but you need to make act like a real one');
 
 INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once></rule>');
 

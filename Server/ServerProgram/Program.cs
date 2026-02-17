@@ -115,6 +115,9 @@ internal class Program
                     case "GIVE_BASIC_USER_INFO":
                         net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
                         break;
+                    case "GIVE_AGENT_LIST_INFO":
+                        net.SendEncryptedLenAndBytesToServer();
+
                     case "ADD_CONNECTED_COMPUTER":
                         AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
                         break;

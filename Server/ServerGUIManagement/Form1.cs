@@ -275,5 +275,33 @@ namespace ServerGUIManagement
             }
         }
 
+        private void ClearAgentListPanel()
+        {
+            AgentList_TextBox_Add.Text = "";
+            AgentList_TextBox_Client.Text = "";
+            AgentList_TextBox_ConnectAgent.Text = "";
+            AgentList_TextBox_Search.Text = "";
+            AgentList_ListBox.Items.Clear();
+        }
+        private void SetupAgentListPanel() { 
+            
+        }
+
+        private void AgentList_Button_Back_Click(object sender, EventArgs e)
+        {
+            ClearAgentListPanel();
+            SetUpAdminPanel();
+            AgentList_GroupBox.Visible = false;
+            GetIntoAdminPanel();
+        }
+        private void AdminMainPage_Button_Refresh_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void AdminMainPage_Button_AgentList_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }
