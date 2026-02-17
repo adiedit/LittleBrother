@@ -18,11 +18,21 @@ message ChangeUserInfo {
     string ChangedDescription = 4;
 }
 
-message AgentBasicInfo {
-    bool IsOnline = 1;
-    string current_rule = 2;
-    // NEED TO ADD PROCESSES FROM LAPTOP
+message AgentSingleListInfo {
+    string computer_id = 1;
+    string client_id = 2;
+    string name = 3;
+    bool isOnline = 4;
+    bool isRequireSupport = 5;
+    string version = 6;
+    string description = 7;
+    string problem_description = 8;
 }
+
+message AgentListInfo {
+    repeated AgentSingleListInfo list_of_agentinfo = 1;
+}
+
 
 message AgentSingleCommandOutput {
     int64 CommandID = 1; 

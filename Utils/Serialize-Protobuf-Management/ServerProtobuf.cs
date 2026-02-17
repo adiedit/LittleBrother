@@ -90,4 +90,72 @@ namespace Serialize_Protobuf_Management
 
         public byte[] ToByteArray() { return changes.ToByteArray(); }
     }
+    public class AgentSingleListInfoo {
+        private AgentSingleListInfo singleInfo;
+        public AgentSingleListInfoo(string computer_id, string client_id = "", string name = "", bool isOnline = false, bool isRequireSupport = false, string version = "1.0", string description = "", string problemDescription = "") { 
+            this.singleInfo = new AgentSingleListInfo() { ComputerId = computer_id, ClientId = client_id, Name = name, IsOnline = isOnline, IsRequireSupport = isRequireSupport, Version = version, Description = description, ProblemDescription = problemDescription };
+        }
+
+        public AgentSingleListInfoo(AgentSingleListInfo singleInfo)
+        {
+            this.singleInfo = singleInfo;
+        }
+
+        public AgentSingleListInfoo(byte[] bytes) {
+            singleInfo = AgentSingleListInfo.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleListInfo GetAgentSingleInfo() { return singleInfo; }
+
+        public string GetComputerID () { return singleInfo.ComputerId; }
+        public void SetComputerID(string computerID) { singleInfo.ComputerId = computerID; }
+        public string GetClientID () { return singleInfo.ClientId; }
+        public void SetClientID(string clientID) { singleInfo.ClientId = clientID; }
+
+        public string GetName () { return singleInfo.Name; }
+        public void SetName(string name) { singleInfo.Name = name; }
+
+        public bool IsOnline() { return singleInfo.IsOnline; }
+        public void IsOnline(bool isOnline) { singleInfo.IsOnline = isOnline; }
+        
+        public bool IsRequireSupport() { return singleInfo.IsRequireSupport; }
+
+        public string GetVersion() { return singleInfo.Version; }
+
+        public string GetDescription() { return singleInfo.Description; }
+
+        public string GetProblemDescription() { return singleInfo.ProblemDescription; }
+
+        public byte[] ToByteArray() { return singleInfo.ToByteArray(); }
+       
+    }
+
+    public class AgentListInfoo {
+        private AgentListInfo listInfo;
+
+        public AgentListInfoo(List<AgentSingleListInfo> list) {
+            listInfo.ListOfAgentinfo.Clear();
+            listInfo.ListOfAgentinfo.AddRange(list);
+        }
+
+        public AgentListInfoo(List<AgentSingleListInfoo> list)
+        {
+            listInfo.ListOfAgentinfo.Clear();
+            foreach (var l in list)
+            {
+                listInfo.ListOfAgentinfo.Add(l.GetAgentSingleInfo());
+            }
+        }
+
+        public List<AgentSingleListInfoo> GetList() {
+            List<AgentSingleListInfoo> list = new List<AgentSingleListInfoo>();
+            foreach (var i in listInfo.ListOfAgentinfo) {
+                list.Add(new AgentSingleListInfoo(i));
+            }
+            return list;
+        }
+
+
+
+    }
 }
