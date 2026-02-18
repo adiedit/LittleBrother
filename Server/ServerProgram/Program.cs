@@ -116,7 +116,8 @@ internal class Program
                         net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
                         break;
                     case "GIVE_AGENT_LIST_INFO":
-                        net.SendEncryptedLenAndBytesToServer();
+                        net.SendEncryptedLenAndBytesToServer(GetAllAgents(postgres).ToByteArray());
+                        break;
 
                     case "ADD_CONNECTED_COMPUTER":
                         AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
@@ -139,6 +140,55 @@ internal class Program
                 }
             }
         }
+    }
+    public static AgentListInfoo GetAllAgents(PostgresUsage postgres)
+    {
+        List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            ad.computer_id,
+            ad.client_id,
+            ad.name,
+            ad.is_online,
+            ad.is_require_support,
+            ad.version,
+            ad.description,
+            ad.problem_description
+        FROM 
+            agent_data ad
+        ORDER BY 
+            ad.computer_id",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string computerId = reader.GetString(0);
+                    string clientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    string name = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                    bool isOnline = reader.GetBoolean(3);
+                    bool isRequireSupport = reader.GetBoolean(4);
+                    string version = reader.GetString(5);
+                    string description = reader.GetString(6);
+                    string problemDescription = reader.IsDBNull(7) ? "" : reader.GetString(7);
+
+                    agentList.Add(new AgentSingleListInfoo(
+                        computerId,
+                        clientId,
+                        name,
+                        isOnline,
+                        isRequireSupport,
+                        version,
+                        description,
+                        problemDescription
+                    ));
+                }
+            }
+        }
+
+        return new AgentListInfoo(agentList);
     }
     public static void DeleteComputerById(PostgresUsage postgres, string computerId, string clientId)
     {

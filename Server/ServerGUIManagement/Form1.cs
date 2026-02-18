@@ -2,6 +2,7 @@ using Crypto;
 using Microsoft.VisualBasic;
 using Network;
 using Serialize_Protobuf_Management;
+using System.Linq.Expressions;
 using System.Net.Sockets;
 using System.Text;
 
@@ -277,31 +278,142 @@ namespace ServerGUIManagement
 
         private void ClearAgentListPanel()
         {
-            AgentList_TextBox_Add.Text = "";
-            AgentList_TextBox_Client.Text = "";
-            AgentList_TextBox_ConnectAgent.Text = "";
             AgentList_TextBox_Search.Text = "";
             AgentList_ListBox.Items.Clear();
         }
-        private void SetupAgentListPanel() { 
-            
+
+        private void GetAgentList()
+        {
+            net.SendEncryptedStringToServer($"GIVE_AGENT_LIST_INFO");
+            int size = int.Parse(net.ReceiveDecryptedMessageToString());
+            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            listInfo = new AgentListInfoo(received);
+            AgentList_ListBox.Items.Clear();
+            foreach (AgentSingleListInfoo info in listInfo.GetList())
+            {
+                AgentList_ListBox.Items.Add($"ID: {info.GetComputerID()}, Client: {info.GetClientID()}");
+            }
         }
 
+        private void SetupAgentListPanel()
+        {
+            GetAgentList();
+        }
+        private void GetIntoAgentListPanel()
+        {
+            BasicUserInfo_GroupBox.Visible = true;
+            AgentList_GroupBox.Visible = true;
+        }
         private void AgentList_Button_Back_Click(object sender, EventArgs e)
         {
             ClearAgentListPanel();
             SetUpAdminPanel();
+            BasicUserInfo_GroupBox.Visible = false;
             AgentList_GroupBox.Visible = false;
             GetIntoAdminPanel();
         }
         private void AdminMainPage_Button_Refresh_Click(object sender, EventArgs e)
         {
-
+            AdminMainPage_Button_Refresh.Enabled = false;
+            net.SendEncryptedStringToServer($"GIVE_STARTUP_INFO");
+            string MSG = net.ReceiveDecryptedMessageToString();
+            string[] spliter = MSG.Split(Protocol.Delimiters.Program);
+            AdminMainPage_Label_NewestVersion.Text = spliter[1];
+            AdminMainPage_Label_OverallUsers.Text = spliter[2];
+            AdminMainPage_Label_OverallAgents.Text = spliter[3];
+            string startupInfo = net.ReceiveDecryptedMessageToString(Protocol.Settings.NetworkSettings.MaxChunkSize);
+            spliter = startupInfo.Split("\n");
+            AdminMainPage_AllUsers_ListBox.Items.Clear();
+            foreach (string line in spliter)
+            {
+                if (!string.IsNullOrEmpty(line))
+                {
+                    AdminMainPage_AllUsers_ListBox.Items.Add(line);
+                }
+            }
+            AdminMainPage_Button_Refresh.Enabled = true;
+        }
+        private AgentListInfoo listInfo;
+        private void FilterAgentList(AgentListInfoo listInfo, bool GotFiltered)
+        {
+            AgentList_ListBox.Items.Clear();
+            if (GotFiltered)
+            {
+                foreach (AgentSingleListInfoo info in listInfo.GetList())
+                {
+                    if ((AgentList_CheckBox_FilterRequireSupport.Checked == info.IsRequireSupport()) && (AgentList_CheckBox_FilterIsOnline.Checked == info.IsOnline()) && (AgentList_CheckBox_FilterIsOutdated.Checked == (info.GetVersion() == AdminMainPage_Label_NewestVersion.Text)))
+                    {
+                        AgentList_ListBox.Items.Add($"ID: {info.GetComputerID()}, Client: {info.GetClientID()}");
+                    }
+                }
+            }
+            else {
+                foreach (AgentSingleListInfoo info in listInfo.GetList())
+                {
+                    AgentList_ListBox.Items.Add($"ID: {info.GetComputerID()}, Client: {info.GetClientID()}");
+                }
+            }
         }
 
         private void AdminMainPage_Button_AgentList_Click(object sender, EventArgs e)
         {
+            SetupAgentListPanel();
+            GetIntoAgentListPanel();
+        }
 
+        private void AgentList_CheckBox_FilterRequireSupport_CheckedChanged(object sender, EventArgs e)
+        {
+            FilterAgentList(listInfo, true);
+        }
+
+        private void AgentList_CheckBox_FilterIsOffline_CheckedChanged(object sender, EventArgs e)
+        {
+            FilterAgentList(listInfo, true);
+        }
+
+        private void AgentList_CheckBox_FilterIsOutdated_CheckedChanged(object sender, EventArgs e)
+        {
+            FilterAgentList(listInfo, true);
+        }
+
+        private void AgentList_Button_ResetFilter_Click(object sender, EventArgs e)
+        {
+            AgentList_TextBox_Search.Text = "";
+            AgentList_Button_ResetFilter.Enabled = false;
+            AgentList_CheckBox_FilterIsOnline.Checked = false;
+            AgentList_CheckBox_FilterIsOutdated.Checked = false;
+            AgentList_CheckBox_FilterRequireSupport.Checked = false;
+            GetAgentList();
+            AgentList_Button_ResetFilter.Enabled = true;
+        }
+
+        private void AgentList_Button_Refresh_Click(object sender, EventArgs e)
+        {
+            AgentList_TextBox_Search.Text = "";
+            AgentList_Button_Refresh.Enabled = false;
+            AgentList_CheckBox_FilterRequireSupport.Checked = false;
+            AgentList_CheckBox_FilterIsOnline.Checked = false;
+            AgentList_CheckBox_FilterIsOutdated.Checked = false;
+            GetAgentList();
+            AgentList_Button_Refresh.Enabled = true;
+        }
+
+        private void AgentList_Button_Search_Click(object sender, EventArgs e)
+        {
+            if (AgentList_TextBox_Search.Text != "")
+            {
+                GetAgentList();
+                List<AgentSingleListInfoo> info = listInfo.GetList();
+                if (AgentList_CheckBox_ByClientID.Checked)
+                    info.RemoveAll(x => !(x.GetClientID() == AgentList_TextBox_Search.Text));
+                else
+                    info.RemoveAll(x => !(x.GetComputerID() == AgentList_TextBox_Search.Text));
+                listInfo.SetList(info);
+                AgentList_CheckBox_FilterRequireSupport.Checked = false;
+                AgentList_CheckBox_FilterIsOnline.Checked = false;
+                AgentList_CheckBox_FilterIsOutdated.Checked = false;
+                FilterAgentList(listInfo, false);
+            }
         }
     }
 }

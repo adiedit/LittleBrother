@@ -131,7 +131,7 @@ namespace Serialize_Protobuf_Management
     }
 
     public class AgentListInfoo {
-        private AgentListInfo listInfo;
+        private AgentListInfo listInfo = new AgentListInfo();
 
         public AgentListInfoo(List<AgentSingleListInfo> list) {
             listInfo.ListOfAgentinfo.Clear();
@@ -147,6 +147,14 @@ namespace Serialize_Protobuf_Management
             }
         }
 
+        public AgentListInfoo(AgentListInfo listInfo) {
+            this.listInfo = listInfo;
+        }
+
+        public AgentListInfoo(byte[] bytes) {
+            listInfo = AgentListInfo.Parser.ParseFrom(bytes);
+        }
+
         public List<AgentSingleListInfoo> GetList() {
             List<AgentSingleListInfoo> list = new List<AgentSingleListInfoo>();
             foreach (var i in listInfo.ListOfAgentinfo) {
@@ -154,8 +162,13 @@ namespace Serialize_Protobuf_Management
             }
             return list;
         }
+        public void SetList(List<AgentSingleListInfoo> list) {
+            listInfo.ListOfAgentinfo.Clear();
+            foreach (var l in list) {
+                listInfo.ListOfAgentinfo.Add(l.GetAgentSingleInfo());
+            }
+        }
 
-
-
+        public byte[] ToByteArray() { return listInfo.ToByteArray(); }
     }
 }
