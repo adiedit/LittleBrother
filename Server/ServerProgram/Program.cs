@@ -118,9 +118,15 @@ internal class Program
                     case "GIVE_AGENT_LIST_INFO":
                         net.SendEncryptedLenAndBytesToServer(GetAllAgents(postgres).ToByteArray());
                         break;
-
+                    case "GIVE_AGENT_INFO":
+                        net.SendEncryptedLenAndBytesToServer(GetAgentByComputerId(RequestSplited[1]).ToByteArray());
+                        break;
                     case "ADD_CONNECTED_COMPUTER":
                         AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
+                        break;
+                    case "CHANGE_AGENT_CLIENT_ID":
+                        Console.WriteLine(Request);
+                        ChangeComputerClientId(postgres, RequestSplited[1], RequestSplited[2]);
                         break;
                     case "REMOVE_CONNECTED_COMPUTER":
                         DeleteComputerById(postgres, RequestSplited[1], RequestSplited[2]);
@@ -141,9 +147,43 @@ internal class Program
             }
         }
     }
-    public static AgentListInfoo GetAllAgents(PostgresUsage postgres)
+
+    public static bool ChangeComputerClientId(PostgresUsage postgres,string computerId, string newClientId)
     {
-        List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+        using (var transaction = postgres.GetConnection().BeginTransaction())
+        {
+            try
+            {
+                using (var cmd = new NpgsqlCommand("UPDATE agent_data SET client_id = @new_client_id WHERE computer_id = @computer_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@new_client_id", newClientId);
+                    cmd.Parameters.AddWithValue("@computer_id", computerId);
+                    cmd.ExecuteNonQuery();
+                }
+                // Update connected_computer
+                using (var cmd = new NpgsqlCommand("UPDATE connected_computer SET client_id = @new_client_id WHERE computer_id = @computer_id", postgres.GetConnection(), transaction))
+                {
+                    cmd.Parameters.AddWithValue("@new_client_id", newClientId);
+                    cmd.Parameters.AddWithValue("@computer_id", computerId);
+                    cmd.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
+                return true;
+            }
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex);
+                transaction.Rollback();
+                return false;
+            }
+        }
+    }
+
+    public static AgentSingleInfoo GetAgentByComputerId(string computerId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
 
         using (var cmd = new NpgsqlCommand(@"
         SELECT 
@@ -157,6 +197,54 @@ internal class Program
             ad.problem_description
         FROM 
             agent_data ad
+        WHERE 
+            ad.computer_id = @computer_id",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    string computerIdResult = reader.GetString(0);
+                    string clientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    string name = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                    bool isOnline = reader.GetBoolean(3);
+                    bool isRequireSupport = reader.GetBoolean(4);
+                    string version = reader.GetString(5);
+                    string description = reader.GetString(6);
+                    string problemDescription = reader.IsDBNull(7) ? "" : reader.GetString(7);
+
+                    return new AgentSingleInfoo(
+                        computerIdResult,
+                        clientId,
+                        name,
+                        isOnline,
+                        isRequireSupport,
+                        version,
+                        description,
+                        problemDescription
+                    );
+                }
+            }
+        }
+
+        return null;
+    }
+    public static AgentListInfoo GetAllAgents(PostgresUsage postgres)
+    {
+        List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            ad.computer_id,
+            ad.client_id,
+            ad.is_online,
+            ad.is_require_support,
+            ad.version
+        FROM 
+            agent_data ad
         ORDER BY 
             ad.computer_id",
             postgres.GetConnection()))
@@ -167,22 +255,16 @@ internal class Program
                 {
                     string computerId = reader.GetString(0);
                     string clientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
-                    string name = reader.IsDBNull(2) ? "" : reader.GetString(2);
-                    bool isOnline = reader.GetBoolean(3);
-                    bool isRequireSupport = reader.GetBoolean(4);
-                    string version = reader.GetString(5);
-                    string description = reader.GetString(6);
-                    string problemDescription = reader.IsDBNull(7) ? "" : reader.GetString(7);
+                    bool isOnline = reader.GetBoolean(2);
+                    bool isRequireSupport = reader.GetBoolean(3);
+                    string version = reader.GetString(4);
 
                     agentList.Add(new AgentSingleListInfoo(
                         computerId,
                         clientId,
-                        name,
                         isOnline,
                         isRequireSupport,
-                        version,
-                        description,
-                        problemDescription
+                        version
                     ));
                 }
             }

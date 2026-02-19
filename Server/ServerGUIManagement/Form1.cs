@@ -12,6 +12,7 @@ namespace ServerGUIManagement
     {
         private bool IsInChangeUserInfoState = false;
         private string CurrentUserID = string.Empty;
+        private string PageBeforeAgentInfo = "";
         private static string betweenStrings(string text, string start, string end)
         {
             int p1 = text.IndexOf(start) + start.Length;
@@ -112,6 +113,24 @@ namespace ServerGUIManagement
                     SetUpBasicUserInfoPanel(ID);
                 }
             };
+            BasicUserInfo_ListBox.DoubleClick += (sender, e) =>
+            {
+                ListBox list = (ListBox)sender;
+                if (list.SelectedItem != null)
+                {
+                    string ID = list.SelectedItem.ToString();
+                    SetUpAgentInfoPanel(ID, true);
+                }
+            };
+            AgentList_ListBox.DoubleClick += (sender, e) =>
+            {
+                ListBox list = (ListBox)sender;
+                if (list.SelectedItem != null)
+                {
+                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", ",");
+                    SetUpAgentInfoPanel(ID, false);
+                }
+            };
         }
         private void SetUpBasicUserInfoPanel(string ID)
         {
@@ -123,6 +142,7 @@ namespace ServerGUIManagement
         }
         private void SetUpBasicUserInfoPanel(userInfoo info)
         {
+            PageBeforeAgentInfo = "UserInfo";
             BasicUserInfo_Label_Username.Text = info.GetUsername();
             BasicUserInfo_Label_FirstName.Text = info.GetFirstName();
             BasicUserInfo_Label_LastName.Text = info.GetLastName();
@@ -301,6 +321,7 @@ namespace ServerGUIManagement
         }
         private void GetIntoAgentListPanel()
         {
+            PageBeforeAgentInfo = "AgentList";
             BasicUserInfo_GroupBox.Visible = true;
             AgentList_GroupBox.Visible = true;
         }
@@ -347,7 +368,8 @@ namespace ServerGUIManagement
                     }
                 }
             }
-            else {
+            else
+            {
                 foreach (AgentSingleListInfoo info in listInfo.GetList())
                 {
                     AgentList_ListBox.Items.Add($"ID: {info.GetComputerID()}, Client: {info.GetClientID()}");
@@ -413,6 +435,92 @@ namespace ServerGUIManagement
                 AgentList_CheckBox_FilterIsOnline.Checked = false;
                 AgentList_CheckBox_FilterIsOutdated.Checked = false;
                 FilterAgentList(listInfo, false);
+            }
+        }
+        private void ClearAgentInfoPanel()
+        {
+            AgentInfo_Label_Name.Text = "";
+            AgentInfo_Label_ConnectedClient.Text = "";
+            AgentInfo_Label_CurrentVersion.Text = "";
+            AgentInfo_Label_ConnectionState.Text = "";
+            AgentInfo_RichText_Description.Text = "";
+            AgentInfo_RichText_ProblemDescription.Text = "";
+            AgentInfo_Label_6.Visible = false;
+            AgentInfo_RichText_ProblemDescription.Visible = false;
+        }
+        private string CurrentAgentID = string.Empty;
+        private void SetUpAgentInfoPanel(string ID, bool OpenedFromUserInfo)
+        {
+            CurrentAgentID = ID;
+            net.SendEncryptedStringToServer("GIVE_AGENT_INFO" + Protocol.Delimiters.Program + ID);
+            int size = int.Parse(net.ReceiveDecryptedMessageToString());
+            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            AgentSingleInfoo info = new AgentSingleInfoo(received);
+            SetUpAgentInfoPanel(info);
+            if (OpenedFromUserInfo)
+            {
+                PageBeforeAgentInfo = "UserInfo";
+                AgentList_GroupBox.Visible = true;
+                AgentInfo_GroupBox.Visible = true;
+            }
+            else
+            {
+                PageBeforeAgentInfo = "AgentList";
+                AgentInfo_GroupBox.Visible = true;
+            }
+        }
+        private void SetUpAgentInfoPanel(AgentSingleInfoo info)
+        {
+            IsInChangeUserInfoState = false;
+            PageBeforeAgentInfo = "AgentList";
+            AgentInfo_Label_Name.Text = info.GetComputerID();
+            AgentInfo_Label_ConnectedClient.Text = info.GetClientID();
+            AgentInfo_Label_CurrentVersion.Text = info.GetVersion();
+            AgentInfo_Label_ConnectionState.Text = info.IsOnline() ? "Online" : "Offline";
+            AgentInfo_RichText_Description.Text = info.GetDescription();
+            if (info.IsRequireSupport())
+            {
+                AgentInfo_Label_6.Visible = true;
+                AgentInfo_RichText_ProblemDescription.Text = info.GetProblemDescription();
+                AgentInfo_RichText_ProblemDescription.Visible = true;
+            }
+            AgentInfo_GroupBox.Visible = true;
+        }
+
+        private void AgentInfo_Button_Back_Click(object sender, EventArgs e)
+        {
+            IsInChangeUserInfoState = false;
+            ClearAgentInfoPanel();
+            if (PageBeforeAgentInfo == "UserInfo")
+            {
+                AgentInfo_GroupBox.Visible = false;
+                AgentList_GroupBox.Visible = false;
+                SetUpBasicUserInfoPanel(CurrentUserID);
+            }
+            else
+            {
+                if (PageBeforeAgentInfo == "AgentList")
+                {
+                    GetIntoAgentListPanel();
+                    AgentInfo_GroupBox.Visible = false;
+                }
+            }
+        }
+        
+        private void AgentInfo_Button_Change_Click(object sender, EventArgs e)
+        {
+            if (IsInChangeUserInfoState)
+            {
+                net.SendEncryptedStringToServer("CHANGE_AGENT_CLIENT_ID" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + AgentInfo_TextBox_ChangeClient.Text);
+                AgentInfo_TextBox_ChangeClient.Visible = false;
+                AgentInfo_Label_ConnectedClient.Text = AgentInfo_TextBox_ChangeClient.Text;
+                AgentInfo_TextBox_ChangeClient.Text = "";
+                AgentInfo_Label_ConnectedClient.Visible = true;
+            }
+            else {
+                IsInChangeUserInfoState = true;
+                AgentInfo_TextBox_ChangeClient.Visible = true;
+                AgentInfo_Label_ConnectedClient.Visible = false;
             }
         }
     }

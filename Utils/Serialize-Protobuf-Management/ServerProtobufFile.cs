@@ -29,39 +29,43 @@ public static partial class ServerProtobufFileReflection {
           "dG9idWYuVGltZXN0YW1wEhQKDGNvbXB1dGVyX2lkcxgGIAMoCSJ4Cg5DaGFu",
           "Z2VVc2VySW5mbxIXCg9DaGFuZ2VkVXNlcm5hbWUYASABKAkSGAoQQ2hhbmdl",
           "ZEZpcnN0bmFtZRgCIAEoCRIXCg9DaGFuZ2VkTGFzdE5hbWUYAyABKAkSGgoS",
-          "Q2hhbmdlZERlc2NyaXB0aW9uGAQgASgJIroBChNBZ2VudFNpbmdsZUxpc3RJ",
-          "bmZvEhMKC2NvbXB1dGVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIM",
-          "CgRuYW1lGAMgASgJEhAKCGlzT25saW5lGAQgASgIEhgKEGlzUmVxdWlyZVN1",
-          "cHBvcnQYBSABKAgSDwoHdmVyc2lvbhgGIAEoCRITCgtkZXNjcmlwdGlvbhgH",
-          "IAEoCRIbChNwcm9ibGVtX2Rlc2NyaXB0aW9uGAggASgJIkAKDUFnZW50TGlz",
-          "dEluZm8SLwoRbGlzdF9vZl9hZ2VudGluZm8YASADKAsyFC5BZ2VudFNpbmds",
-          "ZUxpc3RJbmZvIlUKGEFnZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21t",
-          "YW5kSUQYASABKAMSDwoHY29tbWFuZBgCIAEoCRIVCg1jb21tYW5kT3V0cHV0",
-          "GAMgASgJIlIKG0FnZW50TXVsdGlwbGVDb21tYW5kT3V0cHV0cxIzChBsaXN0",
-          "X29mX2NvbW1hbmRzGAEgAygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0",
-          "Ik4KD0FnZW50U2luZ2xlUnVsZRIMCgRydWxlGAEgASgJEi0KCXRpbWVzdGFt",
-          "cBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPQoSQWdlbnRN",
-          "dWx0aXBsZVJ1bGVzEicKDWxpc3Rfb2ZfcnVsZXMYASADKAsyEC5BZ2VudFNp",
-          "bmdsZVJ1bGUicwoZQWdlbnRTaW5nbGVLZXlsb2dJbnRlcnZhbBIRCgljb25k",
-          "aXRpb24YASABKAkSLQoJdGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3Rv",
-          "YnVmLlRpbWVzdGFtcBIUCgxrZXlfaW50ZXJ2YWwYAyABKAkiUgobQWdlbnRN",
-          "dWx0aXBsZUtleWxvZ0ludGVydmFsEjMKD2xpc3Rfb2Zfa2V5bG9ncxgBIAMo",
-          "CzIaLkFnZW50U2luZ2xlS2V5bG9nSW50ZXJ2YWwiigEKFkFnZW50U2luZ2xl",
-          "SGlzdG9yeUR1bXASEQoJY29uZGl0aW9uGAEgASgJEgwKBHNpdGUYAiABKAkS",
-          "DwoHYnJvd3NlchgDIAEoCRIPCgdwcm9maWxlGAQgASgJEi0KCXRpbWVzdGFt",
-          "cBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoYQWdlbnRN",
-          "dWx0aXBsZUhpc3RvcnlEdW1wEjYKFWxpc3Rfb2ZfaGlzdG9yeV9kdW1wcxgB",
-          "IAMoCzIXLkFnZW50U2luZ2xlSGlzdG9yeUR1bXAiZwoSQWdlbnRTaW5nbGVN",
-          "ZXNzYWdlEhEKCWNvbmRpdGlvbhgBIAEoCRItCgl0aW1lc3RhbXAYAiABKAsy",
-          "Gi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYAyABKAki",
-          "RgoVQWdlbnRNdWx0aXBsZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2FnZXMY",
-          "ASADKAsyEy5BZ2VudFNpbmdsZU1lc3NhZ2ViBnByb3RvMw=="));
+          "Q2hhbmdlZERlc2NyaXB0aW9uGAQgASgJInoKE0FnZW50U2luZ2xlTGlzdElu",
+          "Zm8SEwoLY29tcHV0ZXJfaWQYASABKAkSEQoJY2xpZW50X2lkGAIgASgJEhAK",
+          "CGlzT25saW5lGAQgASgIEhgKEGlzUmVxdWlyZVN1cHBvcnQYBSABKAgSDwoH",
+          "dmVyc2lvbhgGIAEoCSK2AQoPQWdlbnRTaW5nbGVJbmZvEhMKC2NvbXB1dGVy",
+          "X2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhAK",
+          "CGlzT25saW5lGAQgASgIEhgKEGlzUmVxdWlyZVN1cHBvcnQYBSABKAgSDwoH",
+          "dmVyc2lvbhgGIAEoCRITCgtkZXNjcmlwdGlvbhgHIAEoCRIbChNwcm9ibGVt",
+          "X2Rlc2NyaXB0aW9uGAggASgJIkAKDUFnZW50TGlzdEluZm8SLwoRbGlzdF9v",
+          "Zl9hZ2VudGluZm8YASADKAsyFC5BZ2VudFNpbmdsZUxpc3RJbmZvIlUKGEFn",
+          "ZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21tYW5kSUQYASABKAMSDwoH",
+          "Y29tbWFuZBgCIAEoCRIVCg1jb21tYW5kT3V0cHV0GAMgASgJIlIKG0FnZW50",
+          "TXVsdGlwbGVDb21tYW5kT3V0cHV0cxIzChBsaXN0X29mX2NvbW1hbmRzGAEg",
+          "AygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0Ik4KD0FnZW50U2luZ2xl",
+          "UnVsZRIMCgRydWxlGAEgASgJEi0KCXRpbWVzdGFtcBgCIAEoCzIaLmdvb2ds",
+          "ZS5wcm90b2J1Zi5UaW1lc3RhbXAiPQoSQWdlbnRNdWx0aXBsZVJ1bGVzEicK",
+          "DWxpc3Rfb2ZfcnVsZXMYASADKAsyEC5BZ2VudFNpbmdsZVJ1bGUicwoZQWdl",
+          "bnRTaW5nbGVLZXlsb2dJbnRlcnZhbBIRCgljb25kaXRpb24YASABKAkSLQoJ",
+          "dGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIU",
+          "CgxrZXlfaW50ZXJ2YWwYAyABKAkiUgobQWdlbnRNdWx0aXBsZUtleWxvZ0lu",
+          "dGVydmFsEjMKD2xpc3Rfb2Zfa2V5bG9ncxgBIAMoCzIaLkFnZW50U2luZ2xl",
+          "S2V5bG9nSW50ZXJ2YWwiigEKFkFnZW50U2luZ2xlSGlzdG9yeUR1bXASEQoJ",
+          "Y29uZGl0aW9uGAEgASgJEgwKBHNpdGUYAiABKAkSDwoHYnJvd3NlchgDIAEo",
+          "CRIPCgdwcm9maWxlGAQgASgJEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2ds",
+          "ZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoYQWdlbnRNdWx0aXBsZUhpc3RvcnlE",
+          "dW1wEjYKFWxpc3Rfb2ZfaGlzdG9yeV9kdW1wcxgBIAMoCzIXLkFnZW50U2lu",
+          "Z2xlSGlzdG9yeUR1bXAiZwoSQWdlbnRTaW5nbGVNZXNzYWdlEhEKCWNvbmRp",
+          "dGlvbhgBIAEoCRItCgl0aW1lc3RhbXAYAiABKAsyGi5nb29nbGUucHJvdG9i",
+          "dWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYAyABKAkiRgoVQWdlbnRNdWx0aXBs",
+          "ZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2FnZXMYASADKAsyEy5BZ2VudFNp",
+          "bmdsZU1lc3NhZ2ViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::UserInfo), global::UserInfo.Parser, new[]{ "Username", "Firstname", "Lastname", "Description", "Timestamp", "ComputerIds" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ChangeUserInfo), global::ChangeUserInfo.Parser, new[]{ "ChangedUsername", "ChangedFirstname", "ChangedLastName", "ChangedDescription" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleListInfo), global::AgentSingleListInfo.Parser, new[]{ "ComputerId", "ClientId", "Name", "IsOnline", "IsRequireSupport", "Version", "Description", "ProblemDescription" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleListInfo), global::AgentSingleListInfo.Parser, new[]{ "ComputerId", "ClientId", "IsOnline", "IsRequireSupport", "Version" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleInfo), global::AgentSingleInfo.Parser, new[]{ "ComputerId", "ClientId", "Name", "IsOnline", "IsRequireSupport", "Version", "Description", "ProblemDescription" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentListInfo), global::AgentListInfo.Parser, new[]{ "ListOfAgentinfo" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleCommandOutput), global::AgentSingleCommandOutput.Parser, new[]{ "CommandID", "Command", "CommandOutput" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleCommandOutputs), global::AgentMultipleCommandOutputs.Parser, new[]{ "ListOfCommands" }, null, null, null, null),
@@ -806,6 +810,352 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
   public AgentSingleListInfo(AgentSingleListInfo other) : this() {
     computerId_ = other.computerId_;
     clientId_ = other.clientId_;
+    isOnline_ = other.isOnline_;
+    isRequireSupport_ = other.isRequireSupport_;
+    version_ = other.version_;
+    _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public AgentSingleListInfo Clone() {
+    return new AgentSingleListInfo(this);
+  }
+
+  /// <summary>Field number for the "computer_id" field.</summary>
+  public const int ComputerIdFieldNumber = 1;
+  private string computerId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ComputerId {
+    get { return computerId_; }
+    set {
+      computerId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "client_id" field.</summary>
+  public const int ClientIdFieldNumber = 2;
+  private string clientId_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ClientId {
+    get { return clientId_; }
+    set {
+      clientId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "isOnline" field.</summary>
+  public const int IsOnlineFieldNumber = 4;
+  private bool isOnline_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool IsOnline {
+    get { return isOnline_; }
+    set {
+      isOnline_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "isRequireSupport" field.</summary>
+  public const int IsRequireSupportFieldNumber = 5;
+  private bool isRequireSupport_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool IsRequireSupport {
+    get { return isRequireSupport_; }
+    set {
+      isRequireSupport_ = value;
+    }
+  }
+
+  /// <summary>Field number for the "version" field.</summary>
+  public const int VersionFieldNumber = 6;
+  private string version_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Version {
+    get { return version_; }
+    set {
+      version_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override bool Equals(object other) {
+    return Equals(other as AgentSingleListInfo);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public bool Equals(AgentSingleListInfo other) {
+    if (ReferenceEquals(other, null)) {
+      return false;
+    }
+    if (ReferenceEquals(other, this)) {
+      return true;
+    }
+    if (ComputerId != other.ComputerId) return false;
+    if (ClientId != other.ClientId) return false;
+    if (IsOnline != other.IsOnline) return false;
+    if (IsRequireSupport != other.IsRequireSupport) return false;
+    if (Version != other.Version) return false;
+    return Equals(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override int GetHashCode() {
+    int hash = 1;
+    if (ComputerId.Length != 0) hash ^= ComputerId.GetHashCode();
+    if (ClientId.Length != 0) hash ^= ClientId.GetHashCode();
+    if (IsOnline != false) hash ^= IsOnline.GetHashCode();
+    if (IsRequireSupport != false) hash ^= IsRequireSupport.GetHashCode();
+    if (Version.Length != 0) hash ^= Version.GetHashCode();
+    if (_unknownFields != null) {
+      hash ^= _unknownFields.GetHashCode();
+    }
+    return hash;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public override string ToString() {
+    return pb::JsonFormatter.ToDiagnosticString(this);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void WriteTo(pb::CodedOutputStream output) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    output.WriteRawMessage(this);
+  #else
+    if (ComputerId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(ComputerId);
+    }
+    if (ClientId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(ClientId);
+    }
+    if (IsOnline != false) {
+      output.WriteRawTag(32);
+      output.WriteBool(IsOnline);
+    }
+    if (IsRequireSupport != false) {
+      output.WriteRawTag(40);
+      output.WriteBool(IsRequireSupport);
+    }
+    if (Version.Length != 0) {
+      output.WriteRawTag(50);
+      output.WriteString(Version);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(output);
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+    if (ComputerId.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(ComputerId);
+    }
+    if (ClientId.Length != 0) {
+      output.WriteRawTag(18);
+      output.WriteString(ClientId);
+    }
+    if (IsOnline != false) {
+      output.WriteRawTag(32);
+      output.WriteBool(IsOnline);
+    }
+    if (IsRequireSupport != false) {
+      output.WriteRawTag(40);
+      output.WriteBool(IsRequireSupport);
+    }
+    if (Version.Length != 0) {
+      output.WriteRawTag(50);
+      output.WriteString(Version);
+    }
+    if (_unknownFields != null) {
+      _unknownFields.WriteTo(ref output);
+    }
+  }
+  #endif
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int CalculateSize() {
+    int size = 0;
+    if (ComputerId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ComputerId);
+    }
+    if (ClientId.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ClientId);
+    }
+    if (IsOnline != false) {
+      size += 1 + 1;
+    }
+    if (IsRequireSupport != false) {
+      size += 1 + 1;
+    }
+    if (Version.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Version);
+    }
+    if (_unknownFields != null) {
+      size += _unknownFields.CalculateSize();
+    }
+    return size;
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(AgentSingleListInfo other) {
+    if (other == null) {
+      return;
+    }
+    if (other.ComputerId.Length != 0) {
+      ComputerId = other.ComputerId;
+    }
+    if (other.ClientId.Length != 0) {
+      ClientId = other.ClientId;
+    }
+    if (other.IsOnline != false) {
+      IsOnline = other.IsOnline;
+    }
+    if (other.IsRequireSupport != false) {
+      IsRequireSupport = other.IsRequireSupport;
+    }
+    if (other.Version.Length != 0) {
+      Version = other.Version;
+    }
+    _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public void MergeFrom(pb::CodedInputStream input) {
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    input.ReadRawMessage(this);
+  #else
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+          break;
+        case 10: {
+          ComputerId = input.ReadString();
+          break;
+        }
+        case 18: {
+          ClientId = input.ReadString();
+          break;
+        }
+        case 32: {
+          IsOnline = input.ReadBool();
+          break;
+        }
+        case 40: {
+          IsRequireSupport = input.ReadBool();
+          break;
+        }
+        case 50: {
+          Version = input.ReadString();
+          break;
+        }
+      }
+    }
+  #endif
+  }
+
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+    uint tag;
+    while ((tag = input.ReadTag()) != 0) {
+    if ((tag & 7) == 4) {
+      // Abort on any end group tag.
+      return;
+    }
+    switch(tag) {
+        default:
+          _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+          break;
+        case 10: {
+          ComputerId = input.ReadString();
+          break;
+        }
+        case 18: {
+          ClientId = input.ReadString();
+          break;
+        }
+        case 32: {
+          IsOnline = input.ReadBool();
+          break;
+        }
+        case 40: {
+          IsRequireSupport = input.ReadBool();
+          break;
+        }
+        case 50: {
+          Version = input.ReadString();
+          break;
+        }
+      }
+    }
+  }
+  #endif
+
+}
+
+[global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+public sealed partial class AgentSingleInfo : pb::IMessage<AgentSingleInfo>
+#if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    , pb::IBufferMessage
+#endif
+{
+  private static readonly pb::MessageParser<AgentSingleInfo> _parser = new pb::MessageParser<AgentSingleInfo>(() => new AgentSingleInfo());
+  private pb::UnknownFieldSet _unknownFields;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pb::MessageParser<AgentSingleInfo> Parser { get { return _parser; } }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public static pbr::MessageDescriptor Descriptor {
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[3]; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  pbr::MessageDescriptor pb::IMessage.Descriptor {
+    get { return Descriptor; }
+  }
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public AgentSingleInfo() {
+    OnConstruction();
+  }
+
+  partial void OnConstruction();
+
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public AgentSingleInfo(AgentSingleInfo other) : this() {
+    computerId_ = other.computerId_;
+    clientId_ = other.clientId_;
     name_ = other.name_;
     isOnline_ = other.isOnline_;
     isRequireSupport_ = other.isRequireSupport_;
@@ -817,8 +1167,8 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public AgentSingleListInfo Clone() {
-    return new AgentSingleListInfo(this);
+  public AgentSingleInfo Clone() {
+    return new AgentSingleInfo(this);
   }
 
   /// <summary>Field number for the "computer_id" field.</summary>
@@ -920,12 +1270,12 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
-    return Equals(other as AgentSingleListInfo);
+    return Equals(other as AgentSingleInfo);
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public bool Equals(AgentSingleListInfo other) {
+  public bool Equals(AgentSingleInfo other) {
     if (ReferenceEquals(other, null)) {
       return false;
     }
@@ -1089,7 +1439,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public void MergeFrom(AgentSingleListInfo other) {
+  public void MergeFrom(AgentSingleInfo other) {
     if (other == null) {
       return;
     }
@@ -1241,7 +1591,7 @@ public sealed partial class AgentListInfo : pb::IMessage<AgentListInfo>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[3]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[4]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1428,7 +1778,7 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[4]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[5]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1700,7 +2050,7 @@ public sealed partial class AgentMultipleCommandOutputs : pb::IMessage<AgentMult
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[5]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[6]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1887,7 +2237,7 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[6]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[7]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2131,7 +2481,7 @@ public sealed partial class AgentMultipleRules : pb::IMessage<AgentMultipleRules
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[7]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[8]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2318,7 +2668,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[8]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[9]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2599,7 +2949,7 @@ public sealed partial class AgentMultipleKeylogInterval : pb::IMessage<AgentMult
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[9]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[10]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2786,7 +3136,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[10]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[11]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3141,7 +3491,7 @@ public sealed partial class AgentMultipleHistoryDump : pb::IMessage<AgentMultipl
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[11]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[12]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3328,7 +3678,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[12]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[13]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3609,7 +3959,7 @@ public sealed partial class AgentMultipleMessages : pb::IMessage<AgentMultipleMe
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public static pbr::MessageDescriptor Descriptor {
-    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[13]; }
+    get { return global::ServerProtobufFileReflection.Descriptor.MessageTypes[14]; }
   }
 
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

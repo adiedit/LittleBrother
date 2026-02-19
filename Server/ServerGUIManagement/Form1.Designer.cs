@@ -43,6 +43,28 @@
             AdminMainPage_GroupBox = new GroupBox();
             BasicUserInfo_GroupBox = new GroupBox();
             AgentList_GroupBox = new GroupBox();
+            AgentInfo_GroupBox = new GroupBox();
+            AgentInfo_Button_Change = new Button();
+            AgentInfo_Label_CurrentVersion = new Label();
+            AgentInfo_Label_ConnectionState = new Label();
+            AgentInfo_Label_ConnectedClient = new Label();
+            AgentInfo_Label_Name = new Label();
+            AgentInfo_Button_Back = new Button();
+            AgentInfo_Button_Processes = new Button();
+            AgentInfo_Button_Passwords = new Button();
+            AgentInfo_Button_Keylogs = new Button();
+            AgentInfo_Button_Rules = new Button();
+            AgentInfo_Button_Screenshots = new Button();
+            AgentInfo_Button_BrowserHistory = new Button();
+            AgentInfo_Button_Messages = new Button();
+            AgentInfo_RichText_ProblemDescription = new RichTextBox();
+            AgentInfo_RichText_Description = new RichTextBox();
+            AgentInfo_Label_4 = new Label();
+            AgentInfo_Label_5 = new Label();
+            AgentInfo_Label_6 = new Label();
+            AgentInfo_Label_3 = new Label();
+            AgentInfo_Label_2 = new Label();
+            AgentInfo_Label_1 = new Label();
             AgentList_Button_ResetFilter = new Button();
             AgentList_CheckBox_ByClientID = new CheckBox();
             AgentList_Button_Search = new Button();
@@ -84,11 +106,13 @@
             AdminMainPage_Label_NewestVersion = new Label();
             AdminMainPage_Button_Refresh = new Button();
             AdminMainPage_Button_AgentList = new Button();
+            AgentInfo_TextBox_ChangeClient = new TextBox();
             SessionID_GroupBox.SuspendLayout();
             GroupBox_ManagerLogin.SuspendLayout();
             AdminMainPage_GroupBox.SuspendLayout();
             BasicUserInfo_GroupBox.SuspendLayout();
             AgentList_GroupBox.SuspendLayout();
+            AgentInfo_GroupBox.SuspendLayout();
             SuspendLayout();
             // 
             // SessionID_GroupBox
@@ -261,6 +285,7 @@
             // 
             // AgentList_GroupBox
             // 
+            AgentList_GroupBox.Controls.Add(AgentInfo_GroupBox);
             AgentList_GroupBox.Controls.Add(AgentList_Button_ResetFilter);
             AgentList_GroupBox.Controls.Add(AgentList_CheckBox_ByClientID);
             AgentList_GroupBox.Controls.Add(AgentList_Button_Search);
@@ -281,6 +306,229 @@
             AgentList_GroupBox.TabStop = false;
             AgentList_GroupBox.Text = "AgentList";
             AgentList_GroupBox.Visible = false;
+            // 
+            // AgentInfo_GroupBox
+            // 
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_TextBox_ChangeClient);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Change);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_CurrentVersion);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_ConnectionState);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_ConnectedClient);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_Name);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Back);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Processes);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Passwords);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Keylogs);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Rules);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Screenshots);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_BrowserHistory);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Button_Messages);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_RichText_ProblemDescription);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_RichText_Description);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_4);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_5);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_6);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_3);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_2);
+            AgentInfo_GroupBox.Controls.Add(AgentInfo_Label_1);
+            AgentInfo_GroupBox.Location = new Point(0, 0);
+            AgentInfo_GroupBox.Name = "AgentInfo_GroupBox";
+            AgentInfo_GroupBox.Size = new Size(801, 447);
+            AgentInfo_GroupBox.TabIndex = 21;
+            AgentInfo_GroupBox.TabStop = false;
+            AgentInfo_GroupBox.Text = "AgentInfo";
+            AgentInfo_GroupBox.Visible = false;
+            // 
+            // AgentInfo_Button_Change
+            // 
+            AgentInfo_Button_Change.Location = new Point(317, 59);
+            AgentInfo_Button_Change.Name = "AgentInfo_Button_Change";
+            AgentInfo_Button_Change.Size = new Size(99, 23);
+            AgentInfo_Button_Change.TabIndex = 20;
+            AgentInfo_Button_Change.Text = "Change Client";
+            AgentInfo_Button_Change.UseVisualStyleBackColor = true;
+            AgentInfo_Button_Change.Click += AgentInfo_Button_Change_Click;
+            // 
+            // AgentInfo_Label_CurrentVersion
+            // 
+            AgentInfo_Label_CurrentVersion.AutoSize = true;
+            AgentInfo_Label_CurrentVersion.Location = new Point(138, 140);
+            AgentInfo_Label_CurrentVersion.Name = "AgentInfo_Label_CurrentVersion";
+            AgentInfo_Label_CurrentVersion.Size = new Size(38, 15);
+            AgentInfo_Label_CurrentVersion.TabIndex = 19;
+            AgentInfo_Label_CurrentVersion.Text = "label5";
+            // 
+            // AgentInfo_Label_ConnectionState
+            // 
+            AgentInfo_Label_ConnectionState.AutoSize = true;
+            AgentInfo_Label_ConnectionState.Location = new Point(138, 100);
+            AgentInfo_Label_ConnectionState.Name = "AgentInfo_Label_ConnectionState";
+            AgentInfo_Label_ConnectionState.Size = new Size(38, 15);
+            AgentInfo_Label_ConnectionState.TabIndex = 18;
+            AgentInfo_Label_ConnectionState.Text = "label4";
+            // 
+            // AgentInfo_Label_ConnectedClient
+            // 
+            AgentInfo_Label_ConnectedClient.AutoSize = true;
+            AgentInfo_Label_ConnectedClient.Location = new Point(138, 59);
+            AgentInfo_Label_ConnectedClient.Name = "AgentInfo_Label_ConnectedClient";
+            AgentInfo_Label_ConnectedClient.Size = new Size(38, 15);
+            AgentInfo_Label_ConnectedClient.TabIndex = 17;
+            AgentInfo_Label_ConnectedClient.Text = "label3";
+            // 
+            // AgentInfo_Label_Name
+            // 
+            AgentInfo_Label_Name.AutoSize = true;
+            AgentInfo_Label_Name.Location = new Point(138, 25);
+            AgentInfo_Label_Name.Name = "AgentInfo_Label_Name";
+            AgentInfo_Label_Name.Size = new Size(38, 15);
+            AgentInfo_Label_Name.TabIndex = 16;
+            AgentInfo_Label_Name.Text = "label2";
+            // 
+            // AgentInfo_Button_Back
+            // 
+            AgentInfo_Button_Back.Location = new Point(696, 30);
+            AgentInfo_Button_Back.Name = "AgentInfo_Button_Back";
+            AgentInfo_Button_Back.Size = new Size(75, 23);
+            AgentInfo_Button_Back.TabIndex = 15;
+            AgentInfo_Button_Back.Text = "Back";
+            AgentInfo_Button_Back.UseVisualStyleBackColor = true;
+            AgentInfo_Button_Back.Click += AgentInfo_Button_Back_Click;
+            // 
+            // AgentInfo_Button_Processes
+            // 
+            AgentInfo_Button_Processes.Location = new Point(573, 185);
+            AgentInfo_Button_Processes.Name = "AgentInfo_Button_Processes";
+            AgentInfo_Button_Processes.Size = new Size(75, 23);
+            AgentInfo_Button_Processes.TabIndex = 14;
+            AgentInfo_Button_Processes.Text = "Processes";
+            AgentInfo_Button_Processes.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_Passwords
+            // 
+            AgentInfo_Button_Passwords.Location = new Point(629, 152);
+            AgentInfo_Button_Passwords.Name = "AgentInfo_Button_Passwords";
+            AgentInfo_Button_Passwords.Size = new Size(75, 23);
+            AgentInfo_Button_Passwords.TabIndex = 13;
+            AgentInfo_Button_Passwords.Text = "passwords";
+            AgentInfo_Button_Passwords.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_Keylogs
+            // 
+            AgentInfo_Button_Keylogs.Location = new Point(629, 108);
+            AgentInfo_Button_Keylogs.Name = "AgentInfo_Button_Keylogs";
+            AgentInfo_Button_Keylogs.Size = new Size(75, 23);
+            AgentInfo_Button_Keylogs.TabIndex = 12;
+            AgentInfo_Button_Keylogs.Text = "Keylogs";
+            AgentInfo_Button_Keylogs.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_Rules
+            // 
+            AgentInfo_Button_Rules.Location = new Point(629, 67);
+            AgentInfo_Button_Rules.Name = "AgentInfo_Button_Rules";
+            AgentInfo_Button_Rules.Size = new Size(75, 23);
+            AgentInfo_Button_Rules.TabIndex = 11;
+            AgentInfo_Button_Rules.Text = "Rules";
+            AgentInfo_Button_Rules.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_Screenshots
+            // 
+            AgentInfo_Button_Screenshots.Location = new Point(527, 152);
+            AgentInfo_Button_Screenshots.Name = "AgentInfo_Button_Screenshots";
+            AgentInfo_Button_Screenshots.Size = new Size(75, 23);
+            AgentInfo_Button_Screenshots.TabIndex = 10;
+            AgentInfo_Button_Screenshots.Text = "Screenshots";
+            AgentInfo_Button_Screenshots.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_BrowserHistory
+            // 
+            AgentInfo_Button_BrowserHistory.Location = new Point(504, 108);
+            AgentInfo_Button_BrowserHistory.Name = "AgentInfo_Button_BrowserHistory";
+            AgentInfo_Button_BrowserHistory.Size = new Size(98, 23);
+            AgentInfo_Button_BrowserHistory.TabIndex = 9;
+            AgentInfo_Button_BrowserHistory.Text = "Browser History";
+            AgentInfo_Button_BrowserHistory.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_Button_Messages
+            // 
+            AgentInfo_Button_Messages.Location = new Point(527, 67);
+            AgentInfo_Button_Messages.Name = "AgentInfo_Button_Messages";
+            AgentInfo_Button_Messages.Size = new Size(75, 23);
+            AgentInfo_Button_Messages.TabIndex = 8;
+            AgentInfo_Button_Messages.Text = "Messages";
+            AgentInfo_Button_Messages.UseVisualStyleBackColor = true;
+            // 
+            // AgentInfo_RichText_ProblemDescription
+            // 
+            AgentInfo_RichText_ProblemDescription.Location = new Point(409, 261);
+            AgentInfo_RichText_ProblemDescription.Name = "AgentInfo_RichText_ProblemDescription";
+            AgentInfo_RichText_ProblemDescription.Size = new Size(392, 191);
+            AgentInfo_RichText_ProblemDescription.TabIndex = 7;
+            AgentInfo_RichText_ProblemDescription.Text = "";
+            AgentInfo_RichText_ProblemDescription.Visible = false;
+            // 
+            // AgentInfo_RichText_Description
+            // 
+            AgentInfo_RichText_Description.Location = new Point(0, 261);
+            AgentInfo_RichText_Description.Name = "AgentInfo_RichText_Description";
+            AgentInfo_RichText_Description.Size = new Size(365, 183);
+            AgentInfo_RichText_Description.TabIndex = 6;
+            AgentInfo_RichText_Description.Text = "";
+            // 
+            // AgentInfo_Label_4
+            // 
+            AgentInfo_Label_4.AutoSize = true;
+            AgentInfo_Label_4.Location = new Point(18, 139);
+            AgentInfo_Label_4.Name = "AgentInfo_Label_4";
+            AgentInfo_Label_4.Size = new Size(97, 15);
+            AgentInfo_Label_4.TabIndex = 5;
+            AgentInfo_Label_4.Text = "Current Version : ";
+            // 
+            // AgentInfo_Label_5
+            // 
+            AgentInfo_Label_5.AutoSize = true;
+            AgentInfo_Label_5.Location = new Point(126, 221);
+            AgentInfo_Label_5.Name = "AgentInfo_Label_5";
+            AgentInfo_Label_5.Size = new Size(67, 15);
+            AgentInfo_Label_5.TabIndex = 4;
+            AgentInfo_Label_5.Text = "Description";
+            // 
+            // AgentInfo_Label_6
+            // 
+            AgentInfo_Label_6.AutoSize = true;
+            AgentInfo_Label_6.Location = new Point(554, 228);
+            AgentInfo_Label_6.Name = "AgentInfo_Label_6";
+            AgentInfo_Label_6.Size = new Size(115, 15);
+            AgentInfo_Label_6.TabIndex = 3;
+            AgentInfo_Label_6.Text = "Problem Description";
+            AgentInfo_Label_6.Visible = false;
+            // 
+            // AgentInfo_Label_3
+            // 
+            AgentInfo_Label_3.AutoSize = true;
+            AgentInfo_Label_3.Location = new Point(17, 97);
+            AgentInfo_Label_3.Name = "AgentInfo_Label_3";
+            AgentInfo_Label_3.Size = new Size(107, 15);
+            AgentInfo_Label_3.TabIndex = 2;
+            AgentInfo_Label_3.Text = "Connection State : ";
+            // 
+            // AgentInfo_Label_2
+            // 
+            AgentInfo_Label_2.AutoSize = true;
+            AgentInfo_Label_2.Location = new Point(32, 58);
+            AgentInfo_Label_2.Name = "AgentInfo_Label_2";
+            AgentInfo_Label_2.Size = new Size(89, 15);
+            AgentInfo_Label_2.TabIndex = 1;
+            AgentInfo_Label_2.Text = "Connected To : ";
+            // 
+            // AgentInfo_Label_1
+            // 
+            AgentInfo_Label_1.AutoSize = true;
+            AgentInfo_Label_1.Location = new Point(63, 25);
+            AgentInfo_Label_1.Name = "AgentInfo_Label_1";
+            AgentInfo_Label_1.Size = new Size(45, 15);
+            AgentInfo_Label_1.TabIndex = 0;
+            AgentInfo_Label_1.Text = "Name :";
             // 
             // AgentList_Button_ResetFilter
             // 
@@ -664,6 +912,14 @@
             AdminMainPage_Button_AgentList.UseVisualStyleBackColor = true;
             AdminMainPage_Button_AgentList.Click += AdminMainPage_Button_AgentList_Click;
             // 
+            // AgentInfo_TextBox_ChangeClient
+            // 
+            AgentInfo_TextBox_ChangeClient.Location = new Point(127, 56);
+            AgentInfo_TextBox_ChangeClient.Name = "AgentInfo_TextBox_ChangeClient";
+            AgentInfo_TextBox_ChangeClient.Size = new Size(184, 23);
+            AgentInfo_TextBox_ChangeClient.TabIndex = 21;
+            AgentInfo_TextBox_ChangeClient.Visible = false;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -684,6 +940,8 @@
             BasicUserInfo_GroupBox.PerformLayout();
             AgentList_GroupBox.ResumeLayout(false);
             AgentList_GroupBox.PerformLayout();
+            AgentInfo_GroupBox.ResumeLayout(false);
+            AgentInfo_GroupBox.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -748,5 +1006,28 @@
         private Button AdminMainPage_Button_AgentList;
         private Button AdminMainPage_Button_Refresh;
         private Button AgentList_Button_ResetFilter;
+        private GroupBox AgentInfo_GroupBox;
+        private Label AgentInfo_Label_6;
+        private Label AgentInfo_Label_5;
+        private Label AgentInfo_Label_4;
+        private Label AgentInfo_Label_3;
+        private Label AgentInfo_Label_2;
+        private Label AgentInfo_Label_1;
+        private RichTextBox AgentInfo_RichText_Description;
+        private RichTextBox AgentInfo_RichText_ProblemDescription;
+        private Button AgentInfo_Button_Keylogs;
+        private Button AgentInfo_Button_Rules;
+        private Button AgentInfo_Button_Screenshots;
+        private Button AgentInfo_Button_BrowserHistory;
+        private Button AgentInfo_Button_Messages;
+        private Button AgentInfo_Button_Passwords;
+        private Button AgentInfo_Button_Back;
+        private Button AgentInfo_Button_Processes;
+        private Label AgentInfo_Label_CurrentVersion;
+        private Label AgentInfo_Label_ConnectionState;
+        private Label AgentInfo_Label_ConnectedClient;
+        private Label AgentInfo_Label_Name;
+        private Button AgentInfo_Button_Change;
+        private TextBox AgentInfo_TextBox_ChangeClient;
     }
 }
