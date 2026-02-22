@@ -1,5 +1,6 @@
 ﻿using Crypto;
 using Google.Protobuf;
+using Google.Protobuf.WellKnownTypes;
 using HandleCommandProtoBufMSG;
 using Network;
 using Npgsql;
@@ -121,12 +122,21 @@ internal class Program
                     case "GIVE_AGENT_INFO":
                         net.SendEncryptedLenAndBytesToServer(GetAgentByComputerId(RequestSplited[1]).ToByteArray());
                         break;
+                    case "GIVE_ALL":
+                        switch (RequestSplited[2]) {
+                            case "MESSAGES":
+                                net.SendEncryptedLenAndBytesToServer(GetAllMessages(RequestSplited[1]).ToByteArray());
+                                break;
+                        }
+                        break;
                     case "ADD_CONNECTED_COMPUTER":
                         AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
                         break;
                     case "CHANGE_AGENT_CLIENT_ID":
-                        Console.WriteLine(Request);
                         ChangeComputerClientId(postgres, RequestSplited[1], RequestSplited[2]);
+                        break;
+                    case "DELETE_MESSAGE":
+                        DeleteMessageById(RequestSplited[1], long.Parse(RequestSplited[2]));
                         break;
                     case "REMOVE_CONNECTED_COMPUTER":
                         DeleteComputerById(postgres, RequestSplited[1], RequestSplited[2]);
@@ -147,7 +157,51 @@ internal class Program
             }
         }
     }
+    public static bool DeleteMessageById(string Computer_ID, long messageId)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
 
+        using (var cmd = new NpgsqlCommand("DELETE FROM messages WHERE id = @id", postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@id", messageId);
+            int rowsAffected = cmd.ExecuteNonQuery();
+            postgres.CloseAll();
+            return rowsAffected > 0;
+        }
+    }
+    public static AgentMultipleMessagess GetAllMessages(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleMessagee> messageList = new List<AgentSingleMessagee>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            message
+        FROM 
+            messages
+        ORDER BY 
+            received_time DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    DateTime receivedTime = reader.GetDateTime(2);
+                    string message = reader.GetString(3);
+
+                    messageList.Add(new AgentSingleMessagee(id, condition, receivedTime.ToLocalTime(), message));
+                }
+            }
+        }
+        postgres.CloseAll();
+        return new AgentMultipleMessagess(messageList);
+    }
     public static bool ChangeComputerClientId(PostgresUsage postgres,string computerId, string newClientId)
     {
 

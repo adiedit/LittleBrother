@@ -204,4 +204,94 @@ namespace Serialize_Protobuf_Management
 
         public byte[] ToByteArray() { return listInfo.ToByteArray(); }
     }
+    public class AgentSingleMessagee
+    {
+        private AgentSingleMessage singleMessage;
+
+        public AgentSingleMessagee(string id, string condition = "", DateTime timestamp = new DateTime(), string message = "")
+        {
+            this.singleMessage = new AgentSingleMessage() { ID = id, Condition = condition, Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()), Message = message };
+        }
+
+        public AgentSingleMessagee(AgentSingleMessage singleMessage)
+        {
+            this.singleMessage = singleMessage;
+        }
+
+        public AgentSingleMessagee(byte[] bytes)
+        {
+            singleMessage = AgentSingleMessage.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleMessage GetAgentSingleMessage() { return singleMessage; }
+
+        public string GetID() { return singleMessage.ID; }
+        public void SetID(string id) { singleMessage.ID = id; }
+
+        public string GetCondition() { return singleMessage.Condition; }
+        public void SetCondition(string condition) { singleMessage.Condition = condition; }
+
+        public Google.Protobuf.WellKnownTypes.Timestamp GetTimestamp() { return singleMessage.Timestamp; }
+        public void SetTimestamp(Google.Protobuf.WellKnownTypes.Timestamp timestamp) { singleMessage.Timestamp = timestamp; }
+
+        public string GetMessage() { return singleMessage.Message; }
+        public void SetMessage(string message) { singleMessage.Message = message; }
+
+        public byte[] ToByteArray() { return singleMessage.ToByteArray(); }
+
+        public override string ToString() {
+            return "ID: " + GetID() + " ReceivedTime: " + GetTimestamp();
+        }
+    }
+    public class AgentMultipleMessagess
+    {
+        private AgentMultipleMessages multipleMessages = new AgentMultipleMessages();
+
+        public AgentMultipleMessagess(List<AgentSingleMessage> list)
+        {
+            multipleMessages.ListOfMessages.Clear();
+            multipleMessages.ListOfMessages.AddRange(list);
+        }
+
+        public AgentMultipleMessagess(List<AgentSingleMessagee> list)
+        {
+            multipleMessages.ListOfMessages.Clear();
+            foreach (var l in list)
+            {
+                multipleMessages.ListOfMessages.Add(l.GetAgentSingleMessage());
+            }
+        }
+
+        public AgentMultipleMessagess(AgentMultipleMessages multipleMessages)
+        {
+            this.multipleMessages = multipleMessages;
+        }
+
+        public AgentMultipleMessagess(byte[] bytes)
+        {
+            multipleMessages = AgentMultipleMessages.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSingleMessagee> GetList()
+        {
+            List<AgentSingleMessagee> list = new List<AgentSingleMessagee>();
+            foreach (var m in multipleMessages.ListOfMessages)
+            {
+                list.Add(new AgentSingleMessagee(m));
+            }
+            return list;
+        }
+
+        public void SetList(List<AgentSingleMessagee> list)
+        {
+            multipleMessages.ListOfMessages.Clear();
+            foreach (var l in list)
+            {
+                multipleMessages.ListOfMessages.Add(l.GetAgentSingleMessage());
+            }
+        }
+
+        public byte[] ToByteArray() { return multipleMessages.ToByteArray(); }
+    }
+
 }

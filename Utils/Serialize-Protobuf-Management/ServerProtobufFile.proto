@@ -52,8 +52,9 @@ message AgentMultipleCommandOutputs {
 }
 
 message AgentSingleRule {
-    string rule = 1;
-    google.protobuf.Timestamp timestamp = 2;
+    string ID = 1;
+    string rule = 2;
+    google.protobuf.Timestamp timestamp = 3;
 }
 
 message AgentMultipleRules {
@@ -61,9 +62,10 @@ message AgentMultipleRules {
 }
 
 message AgentSingleKeylogInterval {
-    string condition = 1;
-    google.protobuf.Timestamp timestamp = 2;
-    string key_interval = 3;
+    string ID = 1;
+    string condition = 2;
+    google.protobuf.Timestamp timestamp = 3;
+    string key_interval = 4;
 }
 
 message AgentMultipleKeylogInterval {
@@ -71,11 +73,12 @@ message AgentMultipleKeylogInterval {
 }
 
 message AgentSingleHistoryDump {
-    string condition = 1;
-    string site = 2;
-    string browser = 3;
-    string profile = 4;
-    google.protobuf.Timestamp timestamp = 5;
+    string ID = 1;
+    string condition = 2;
+    string site = 3;
+    string browser = 4;
+    string profile = 5;
+    google.protobuf.Timestamp timestamp = 6;
 }
 
 message AgentMultipleHistoryDump {
@@ -83,9 +86,10 @@ message AgentMultipleHistoryDump {
 }
 
 message AgentSingleMessage {
-    string condition = 1;
-    google.protobuf.Timestamp timestamp = 2;
-    string message = 3;
+    string ID = 1;
+    string condition = 2;
+    google.protobuf.Timestamp timestamp = 3;
+    string message = 4;
 }
 
 message AgentMultipleMessages {

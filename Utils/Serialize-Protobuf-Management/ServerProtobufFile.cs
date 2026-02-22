@@ -41,24 +41,25 @@ public static partial class ServerProtobufFileReflection {
           "ZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21tYW5kSUQYASABKAMSDwoH",
           "Y29tbWFuZBgCIAEoCRIVCg1jb21tYW5kT3V0cHV0GAMgASgJIlIKG0FnZW50",
           "TXVsdGlwbGVDb21tYW5kT3V0cHV0cxIzChBsaXN0X29mX2NvbW1hbmRzGAEg",
-          "AygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0Ik4KD0FnZW50U2luZ2xl",
-          "UnVsZRIMCgRydWxlGAEgASgJEi0KCXRpbWVzdGFtcBgCIAEoCzIaLmdvb2ds",
-          "ZS5wcm90b2J1Zi5UaW1lc3RhbXAiPQoSQWdlbnRNdWx0aXBsZVJ1bGVzEicK",
-          "DWxpc3Rfb2ZfcnVsZXMYASADKAsyEC5BZ2VudFNpbmdsZVJ1bGUicwoZQWdl",
-          "bnRTaW5nbGVLZXlsb2dJbnRlcnZhbBIRCgljb25kaXRpb24YASABKAkSLQoJ",
-          "dGltZXN0YW1wGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIU",
-          "CgxrZXlfaW50ZXJ2YWwYAyABKAkiUgobQWdlbnRNdWx0aXBsZUtleWxvZ0lu",
-          "dGVydmFsEjMKD2xpc3Rfb2Zfa2V5bG9ncxgBIAMoCzIaLkFnZW50U2luZ2xl",
-          "S2V5bG9nSW50ZXJ2YWwiigEKFkFnZW50U2luZ2xlSGlzdG9yeUR1bXASEQoJ",
-          "Y29uZGl0aW9uGAEgASgJEgwKBHNpdGUYAiABKAkSDwoHYnJvd3NlchgDIAEo",
-          "CRIPCgdwcm9maWxlGAQgASgJEi0KCXRpbWVzdGFtcBgFIAEoCzIaLmdvb2ds",
-          "ZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoYQWdlbnRNdWx0aXBsZUhpc3RvcnlE",
-          "dW1wEjYKFWxpc3Rfb2ZfaGlzdG9yeV9kdW1wcxgBIAMoCzIXLkFnZW50U2lu",
-          "Z2xlSGlzdG9yeUR1bXAiZwoSQWdlbnRTaW5nbGVNZXNzYWdlEhEKCWNvbmRp",
-          "dGlvbhgBIAEoCRItCgl0aW1lc3RhbXAYAiABKAsyGi5nb29nbGUucHJvdG9i",
-          "dWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYAyABKAkiRgoVQWdlbnRNdWx0aXBs",
-          "ZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2FnZXMYASADKAsyEy5BZ2VudFNp",
-          "bmdsZU1lc3NhZ2ViBnByb3RvMw=="));
+          "AygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0IloKD0FnZW50U2luZ2xl",
+          "UnVsZRIKCgJJRBgBIAEoCRIMCgRydWxlGAIgASgJEi0KCXRpbWVzdGFtcBgD",
+          "IAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiPQoSQWdlbnRNdWx0",
+          "aXBsZVJ1bGVzEicKDWxpc3Rfb2ZfcnVsZXMYASADKAsyEC5BZ2VudFNpbmds",
+          "ZVJ1bGUifwoZQWdlbnRTaW5nbGVLZXlsb2dJbnRlcnZhbBIKCgJJRBgBIAEo",
+          "CRIRCgljb25kaXRpb24YAiABKAkSLQoJdGltZXN0YW1wGAMgASgLMhouZ29v",
+          "Z2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxrZXlfaW50ZXJ2YWwYBCABKAki",
+          "UgobQWdlbnRNdWx0aXBsZUtleWxvZ0ludGVydmFsEjMKD2xpc3Rfb2Zfa2V5",
+          "bG9ncxgBIAMoCzIaLkFnZW50U2luZ2xlS2V5bG9nSW50ZXJ2YWwilgEKFkFn",
+          "ZW50U2luZ2xlSGlzdG9yeUR1bXASCgoCSUQYASABKAkSEQoJY29uZGl0aW9u",
+          "GAIgASgJEgwKBHNpdGUYAyABKAkSDwoHYnJvd3NlchgEIAEoCRIPCgdwcm9m",
+          "aWxlGAUgASgJEi0KCXRpbWVzdGFtcBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1",
+          "Zi5UaW1lc3RhbXAiUgoYQWdlbnRNdWx0aXBsZUhpc3RvcnlEdW1wEjYKFWxp",
+          "c3Rfb2ZfaGlzdG9yeV9kdW1wcxgBIAMoCzIXLkFnZW50U2luZ2xlSGlzdG9y",
+          "eUR1bXAicwoSQWdlbnRTaW5nbGVNZXNzYWdlEgoKAklEGAEgASgJEhEKCWNv",
+          "bmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29nbGUucHJv",
+          "dG9idWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYBCABKAkiRgoVQWdlbnRNdWx0",
+          "aXBsZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2FnZXMYASADKAsyEy5BZ2Vu",
+          "dFNpbmdsZU1lc3NhZ2ViBnByb3RvMw=="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -69,13 +70,13 @@ public static partial class ServerProtobufFileReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentListInfo), global::AgentListInfo.Parser, new[]{ "ListOfAgentinfo" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleCommandOutput), global::AgentSingleCommandOutput.Parser, new[]{ "CommandID", "Command", "CommandOutput" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleCommandOutputs), global::AgentMultipleCommandOutputs.Parser, new[]{ "ListOfCommands" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleRule), global::AgentSingleRule.Parser, new[]{ "Rule", "Timestamp" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleRule), global::AgentSingleRule.Parser, new[]{ "ID", "Rule", "Timestamp" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleRules), global::AgentMultipleRules.Parser, new[]{ "ListOfRules" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleKeylogInterval), global::AgentSingleKeylogInterval.Parser, new[]{ "Condition", "Timestamp", "KeyInterval" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleKeylogInterval), global::AgentSingleKeylogInterval.Parser, new[]{ "ID", "Condition", "Timestamp", "KeyInterval" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleKeylogInterval), global::AgentMultipleKeylogInterval.Parser, new[]{ "ListOfKeylogs" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleHistoryDump), global::AgentSingleHistoryDump.Parser, new[]{ "Condition", "Site", "Browser", "Profile", "Timestamp" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleHistoryDump), global::AgentSingleHistoryDump.Parser, new[]{ "ID", "Condition", "Site", "Browser", "Profile", "Timestamp" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleHistoryDump), global::AgentMultipleHistoryDump.Parser, new[]{ "ListOfHistoryDumps" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleMessage), global::AgentSingleMessage.Parser, new[]{ "Condition", "Timestamp", "Message" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleMessage), global::AgentSingleMessage.Parser, new[]{ "ID", "Condition", "Timestamp", "Message" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleMessages), global::AgentMultipleMessages.Parser, new[]{ "ListOfMessages" }, null, null, null, null)
         }));
   }
@@ -2257,6 +2258,7 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public AgentSingleRule(AgentSingleRule other) : this() {
+    iD_ = other.iD_;
     rule_ = other.rule_;
     timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -2268,8 +2270,20 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
     return new AgentSingleRule(this);
   }
 
+  /// <summary>Field number for the "ID" field.</summary>
+  public const int IDFieldNumber = 1;
+  private string iD_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ID {
+    get { return iD_; }
+    set {
+      iD_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "rule" field.</summary>
-  public const int RuleFieldNumber = 1;
+  public const int RuleFieldNumber = 2;
   private string rule_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2281,7 +2295,7 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   }
 
   /// <summary>Field number for the "timestamp" field.</summary>
-  public const int TimestampFieldNumber = 2;
+  public const int TimestampFieldNumber = 3;
   private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2307,6 +2321,7 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
     if (ReferenceEquals(other, this)) {
       return true;
     }
+    if (ID != other.ID) return false;
     if (Rule != other.Rule) return false;
     if (!object.Equals(Timestamp, other.Timestamp)) return false;
     return Equals(_unknownFields, other._unknownFields);
@@ -2316,6 +2331,7 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
+    if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (Rule.Length != 0) hash ^= Rule.GetHashCode();
     if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
     if (_unknownFields != null) {
@@ -2336,12 +2352,16 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Rule.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Rule.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Rule);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -2354,12 +2374,16 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Rule.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Rule.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Rule);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -2372,6 +2396,9 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
+    if (ID.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ID);
+    }
     if (Rule.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Rule);
     }
@@ -2389,6 +2416,9 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
   public void MergeFrom(AgentSingleRule other) {
     if (other == null) {
       return;
+    }
+    if (other.ID.Length != 0) {
+      ID = other.ID;
     }
     if (other.Rule.Length != 0) {
       Rule = other.Rule;
@@ -2419,10 +2449,14 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 10: {
-          Rule = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Rule = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
@@ -2449,10 +2483,14 @@ public sealed partial class AgentSingleRule : pb::IMessage<AgentSingleRule>
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 10: {
-          Rule = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Rule = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
@@ -2688,6 +2726,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public AgentSingleKeylogInterval(AgentSingleKeylogInterval other) : this() {
+    iD_ = other.iD_;
     condition_ = other.condition_;
     timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
     keyInterval_ = other.keyInterval_;
@@ -2700,8 +2739,20 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
     return new AgentSingleKeylogInterval(this);
   }
 
+  /// <summary>Field number for the "ID" field.</summary>
+  public const int IDFieldNumber = 1;
+  private string iD_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ID {
+    get { return iD_; }
+    set {
+      iD_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "condition" field.</summary>
-  public const int ConditionFieldNumber = 1;
+  public const int ConditionFieldNumber = 2;
   private string condition_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2713,7 +2764,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   }
 
   /// <summary>Field number for the "timestamp" field.</summary>
-  public const int TimestampFieldNumber = 2;
+  public const int TimestampFieldNumber = 3;
   private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2725,7 +2776,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   }
 
   /// <summary>Field number for the "key_interval" field.</summary>
-  public const int KeyIntervalFieldNumber = 3;
+  public const int KeyIntervalFieldNumber = 4;
   private string keyInterval_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2751,6 +2802,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
     if (ReferenceEquals(other, this)) {
       return true;
     }
+    if (ID != other.ID) return false;
     if (Condition != other.Condition) return false;
     if (!object.Equals(Timestamp, other.Timestamp)) return false;
     if (KeyInterval != other.KeyInterval) return false;
@@ -2761,6 +2813,7 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
+    if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (Condition.Length != 0) hash ^= Condition.GetHashCode();
     if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
     if (KeyInterval.Length != 0) hash ^= KeyInterval.GetHashCode();
@@ -2782,16 +2835,20 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (KeyInterval.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(KeyInterval);
     }
     if (_unknownFields != null) {
@@ -2804,16 +2861,20 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (KeyInterval.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(KeyInterval);
     }
     if (_unknownFields != null) {
@@ -2826,6 +2887,9 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
+    if (ID.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ID);
+    }
     if (Condition.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
     }
@@ -2846,6 +2910,9 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
   public void MergeFrom(AgentSingleKeylogInterval other) {
     if (other == null) {
       return;
+    }
+    if (other.ID.Length != 0) {
+      ID = other.ID;
     }
     if (other.Condition.Length != 0) {
       Condition = other.Condition;
@@ -2879,17 +2946,21 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Condition = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
           input.ReadMessage(Timestamp);
           break;
         }
-        case 26: {
+        case 34: {
           KeyInterval = input.ReadString();
           break;
         }
@@ -2913,17 +2984,21 @@ public sealed partial class AgentSingleKeylogInterval : pb::IMessage<AgentSingle
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Condition = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
           input.ReadMessage(Timestamp);
           break;
         }
-        case 26: {
+        case 34: {
           KeyInterval = input.ReadString();
           break;
         }
@@ -3156,6 +3231,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public AgentSingleHistoryDump(AgentSingleHistoryDump other) : this() {
+    iD_ = other.iD_;
     condition_ = other.condition_;
     site_ = other.site_;
     browser_ = other.browser_;
@@ -3170,8 +3246,20 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     return new AgentSingleHistoryDump(this);
   }
 
+  /// <summary>Field number for the "ID" field.</summary>
+  public const int IDFieldNumber = 1;
+  private string iD_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ID {
+    get { return iD_; }
+    set {
+      iD_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "condition" field.</summary>
-  public const int ConditionFieldNumber = 1;
+  public const int ConditionFieldNumber = 2;
   private string condition_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3183,7 +3271,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "site" field.</summary>
-  public const int SiteFieldNumber = 2;
+  public const int SiteFieldNumber = 3;
   private string site_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3195,7 +3283,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "browser" field.</summary>
-  public const int BrowserFieldNumber = 3;
+  public const int BrowserFieldNumber = 4;
   private string browser_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3207,7 +3295,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "profile" field.</summary>
-  public const int ProfileFieldNumber = 4;
+  public const int ProfileFieldNumber = 5;
   private string profile_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3219,7 +3307,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "timestamp" field.</summary>
-  public const int TimestampFieldNumber = 5;
+  public const int TimestampFieldNumber = 6;
   private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3245,6 +3333,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     if (ReferenceEquals(other, this)) {
       return true;
     }
+    if (ID != other.ID) return false;
     if (Condition != other.Condition) return false;
     if (Site != other.Site) return false;
     if (Browser != other.Browser) return false;
@@ -3257,6 +3346,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
+    if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (Condition.Length != 0) hash ^= Condition.GetHashCode();
     if (Site.Length != 0) hash ^= Site.GetHashCode();
     if (Browser.Length != 0) hash ^= Browser.GetHashCode();
@@ -3280,24 +3370,28 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (Site.Length != 0) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteString(Site);
     }
     if (Browser.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(Browser);
     }
     if (Profile.Length != 0) {
-      output.WriteRawTag(34);
+      output.WriteRawTag(42);
       output.WriteString(Profile);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(42);
+      output.WriteRawTag(50);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -3310,24 +3404,28 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (Site.Length != 0) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteString(Site);
     }
     if (Browser.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(Browser);
     }
     if (Profile.Length != 0) {
-      output.WriteRawTag(34);
+      output.WriteRawTag(42);
       output.WriteString(Profile);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(42);
+      output.WriteRawTag(50);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -3340,6 +3438,9 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
+    if (ID.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ID);
+    }
     if (Condition.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
     }
@@ -3366,6 +3467,9 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   public void MergeFrom(AgentSingleHistoryDump other) {
     if (other == null) {
       return;
+    }
+    if (other.ID.Length != 0) {
+      ID = other.ID;
     }
     if (other.Condition.Length != 0) {
       Condition = other.Condition;
@@ -3405,22 +3509,26 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
-          Site = input.ReadString();
+          Condition = input.ReadString();
           break;
         }
         case 26: {
-          Browser = input.ReadString();
+          Site = input.ReadString();
           break;
         }
         case 34: {
-          Profile = input.ReadString();
+          Browser = input.ReadString();
           break;
         }
         case 42: {
+          Profile = input.ReadString();
+          break;
+        }
+        case 50: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
@@ -3447,22 +3555,26 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
-          Site = input.ReadString();
+          Condition = input.ReadString();
           break;
         }
         case 26: {
-          Browser = input.ReadString();
+          Site = input.ReadString();
           break;
         }
         case 34: {
-          Profile = input.ReadString();
+          Browser = input.ReadString();
           break;
         }
         case 42: {
+          Profile = input.ReadString();
+          break;
+        }
+        case 50: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
@@ -3698,6 +3810,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public AgentSingleMessage(AgentSingleMessage other) : this() {
+    iD_ = other.iD_;
     condition_ = other.condition_;
     timestamp_ = other.timestamp_ != null ? other.timestamp_.Clone() : null;
     message_ = other.message_;
@@ -3710,8 +3823,20 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
     return new AgentSingleMessage(this);
   }
 
+  /// <summary>Field number for the "ID" field.</summary>
+  public const int IDFieldNumber = 1;
+  private string iD_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ID {
+    get { return iD_; }
+    set {
+      iD_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "condition" field.</summary>
-  public const int ConditionFieldNumber = 1;
+  public const int ConditionFieldNumber = 2;
   private string condition_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3723,7 +3848,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   }
 
   /// <summary>Field number for the "timestamp" field.</summary>
-  public const int TimestampFieldNumber = 2;
+  public const int TimestampFieldNumber = 3;
   private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3735,7 +3860,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   }
 
   /// <summary>Field number for the "message" field.</summary>
-  public const int MessageFieldNumber = 3;
+  public const int MessageFieldNumber = 4;
   private string message_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3761,6 +3886,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
     if (ReferenceEquals(other, this)) {
       return true;
     }
+    if (ID != other.ID) return false;
     if (Condition != other.Condition) return false;
     if (!object.Equals(Timestamp, other.Timestamp)) return false;
     if (Message != other.Message) return false;
@@ -3771,6 +3897,7 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
+    if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (Condition.Length != 0) hash ^= Condition.GetHashCode();
     if (timestamp_ != null) hash ^= Timestamp.GetHashCode();
     if (Message.Length != 0) hash ^= Message.GetHashCode();
@@ -3792,16 +3919,20 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (Message.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(Message);
     }
     if (_unknownFields != null) {
@@ -3814,16 +3945,20 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (Condition.Length != 0) {
+    if (ID.Length != 0) {
       output.WriteRawTag(10);
+      output.WriteString(ID);
+    }
+    if (Condition.Length != 0) {
+      output.WriteRawTag(18);
       output.WriteString(Condition);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(18);
+      output.WriteRawTag(26);
       output.WriteMessage(Timestamp);
     }
     if (Message.Length != 0) {
-      output.WriteRawTag(26);
+      output.WriteRawTag(34);
       output.WriteString(Message);
     }
     if (_unknownFields != null) {
@@ -3836,6 +3971,9 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
+    if (ID.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ID);
+    }
     if (Condition.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
     }
@@ -3856,6 +3994,9 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
   public void MergeFrom(AgentSingleMessage other) {
     if (other == null) {
       return;
+    }
+    if (other.ID.Length != 0) {
+      ID = other.ID;
     }
     if (other.Condition.Length != 0) {
       Condition = other.Condition;
@@ -3889,17 +4030,21 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Condition = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
           input.ReadMessage(Timestamp);
           break;
         }
-        case 26: {
+        case 34: {
           Message = input.ReadString();
           break;
         }
@@ -3923,17 +4068,21 @@ public sealed partial class AgentSingleMessage : pb::IMessage<AgentSingleMessage
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
         case 10: {
-          Condition = input.ReadString();
+          ID = input.ReadString();
           break;
         }
         case 18: {
+          Condition = input.ReadString();
+          break;
+        }
+        case 26: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
           input.ReadMessage(Timestamp);
           break;
         }
-        case 26: {
+        case 34: {
           Message = input.ReadString();
           break;
         }
