@@ -127,6 +127,9 @@ internal class Program
                             case "MESSAGES":
                                 net.SendEncryptedLenAndBytesToServer(GetAllMessages(RequestSplited[1]).ToByteArray());
                                 break;
+                            case "KEYLOG":
+                                net.SendEncryptedLenAndBytesToServer(GetAllKeylogIntervals(RequestSplited[1]).ToByteArray());
+                                break;
                         }
                         break;
                     case "ADD_CONNECTED_COMPUTER":
@@ -156,6 +159,39 @@ internal class Program
                 }
             }
         }
+    }
+    public static AgentMultipleKeylogIntervalo GetAllKeylogIntervals(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleKeylogIntervalo> keylogList = new List<AgentSingleKeylogIntervalo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            key_interval
+        FROM 
+            keylog
+        ORDER BY 
+            received_time DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    DateTime receivedTime = reader.GetDateTime(2);
+                    string keyInterval = reader.GetString(3);
+
+                    keylogList.Add(new AgentSingleKeylogIntervalo(id, condition, receivedTime, keyInterval));
+                }
+            }
+        }
+        postgres.CloseAll();
+        return new AgentMultipleKeylogIntervalo(keylogList);
     }
     public static bool DeleteMessageById(string Computer_ID, long messageId)
     {

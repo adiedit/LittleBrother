@@ -52,7 +52,7 @@
             AgentMessageSpliter_Label_Condition = new Label();
             AgentMessageSpliter_Label_3 = new Label();
             AgentMessageSpliter_Label_ReceivedTime = new Label();
-            AgentMessageSpliter_Label_4 = new Label();
+            AgentMessageSpliter_Label_MessageType = new Label();
             AgentMessageSpliter_RichTextBox_Message = new RichTextBox();
             AgentMessageSpliter_ListBox = new ListBox();
             AgentMessageSpliter_Button_Delete = new Button();
@@ -377,7 +377,7 @@
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_Condition);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_3);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_ReceivedTime);
-            AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_4);
+            AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_MessageType);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_RichTextBox_Message);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_ListBox);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Button_Delete);
@@ -455,12 +455,12 @@
             // 
             // AgentMessageSpliter_Label_4
             // 
-            AgentMessageSpliter_Label_4.AutoSize = true;
-            AgentMessageSpliter_Label_4.Location = new Point(215, 233);
-            AgentMessageSpliter_Label_4.Name = "AgentMessageSpliter_Label_4";
-            AgentMessageSpliter_Label_4.Size = new Size(67, 20);
-            AgentMessageSpliter_Label_4.TabIndex = 6;
-            AgentMessageSpliter_Label_4.Text = "Message";
+            AgentMessageSpliter_Label_MessageType.AutoSize = true;
+            AgentMessageSpliter_Label_MessageType.Location = new Point(215, 233);
+            AgentMessageSpliter_Label_MessageType.Name = "AgentMessageSpliter_Label_4";
+            AgentMessageSpliter_Label_MessageType.Size = new Size(67, 20);
+            AgentMessageSpliter_Label_MessageType.TabIndex = 6;
+            AgentMessageSpliter_Label_MessageType.Text = "Message";
             // 
             // AgentMessageSpliter_RichTextBox_Message
             // 
@@ -582,6 +582,7 @@
             AgentInfo_Button_Keylogs.TabIndex = 12;
             AgentInfo_Button_Keylogs.Text = "Keylogs";
             AgentInfo_Button_Keylogs.UseVisualStyleBackColor = true;
+            AgentInfo_Button_Keylogs.Click += AgentInfo_Button_Keylogs_Click;
             // 
             // AgentInfo_Button_Rules
             // 
@@ -1208,7 +1209,7 @@
         private Label AgentMessageSpliter_Label_3;
         private Label AgentMessageSpliter_Label_2;
         private Label AgentMessageSpliter_Label_1;
-        private Label AgentMessageSpliter_Label_4;
+        private Label AgentMessageSpliter_Label_MessageType;
         private Label AgentMessageSpliter_Label_ReceivedTime;
         private Label AgentMessageSpliter_Label_Condition;
         private Button AgentMessageSpliter_Button_Back;
