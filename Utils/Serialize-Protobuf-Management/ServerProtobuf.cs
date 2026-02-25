@@ -419,4 +419,326 @@ namespace Serialize_Protobuf_Management
             return multipleKeylogs.ToByteArray();
         }
     }
+    public class AgentSingleProcessInfoo
+    {
+        private AgentSingleProcessInfo singleProcess;
+
+        public AgentSingleProcessInfoo(string id, string processName, long workingTime)
+        {
+            singleProcess = new AgentSingleProcessInfo()
+            {
+                ID = id,
+                ProcessName = processName,
+                WorkingTime = workingTime
+            };
+        }
+
+        public AgentSingleProcessInfoo(AgentSingleProcessInfo singleProcess)
+        {
+            this.singleProcess = singleProcess;
+        }
+
+        public AgentSingleProcessInfoo(byte[] bytes)
+        {
+            singleProcess = AgentSingleProcessInfo.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleProcessInfo GetAgentSingleProcessInfo() { return singleProcess; }
+
+        public string GetID() { return singleProcess.ID; }
+        
+        public void SetID(string id) { singleProcess.ID = id; }
+
+        public string GetProcessName() { return singleProcess.ProcessName; }
+        public void SetProcessName(string processName) { singleProcess.ProcessName = processName; }
+
+        public long GetWorkingTime() { return singleProcess.WorkingTime; }
+        
+        public void SetWorkingTime(long workingTime) { singleProcess.WorkingTime = workingTime; }
+
+        public byte[] ToByteArray() { return singleProcess.ToByteArray(); }
+        public override string ToString()
+        {
+            return "ID: " + GetID() + " ProcessName: " + GetProcessName();
+        }
+    }
+
+    public class AgentMultipleProcessInfoo
+    {
+        private AgentMultipleProcessInfo multipleProcesses = new AgentMultipleProcessInfo();
+
+        public AgentMultipleProcessInfoo(List<AgentSingleProcessInfo> processes)
+        {
+            multipleProcesses.ListOfProcessInfo.Clear();
+            multipleProcesses.ListOfProcessInfo.AddRange(processes);
+        }
+
+        public AgentMultipleProcessInfoo(List<AgentSingleProcessInfoo> processes)
+        {
+            multipleProcesses.ListOfProcessInfo.Clear();
+            foreach (var process in processes)
+            {
+                multipleProcesses.ListOfProcessInfo.Add(process.GetAgentSingleProcessInfo());
+            }
+        }
+
+        public AgentMultipleProcessInfoo(AgentMultipleProcessInfo processes)
+        {
+            this.multipleProcesses = processes;
+        }
+
+        public AgentMultipleProcessInfoo(byte[] bytes)
+        {
+            multipleProcesses = AgentMultipleProcessInfo.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSingleProcessInfoo> GetList()
+        {
+            List<AgentSingleProcessInfoo> list = new List<AgentSingleProcessInfoo>();
+            foreach (var process in multipleProcesses.ListOfProcessInfo)
+            {
+                list.Add(new AgentSingleProcessInfoo(process));
+            }
+            return list;
+        }
+
+        public void AddProcess(AgentSingleProcessInfoo process)
+        {
+            multipleProcesses.ListOfProcessInfo.Add(process.GetAgentSingleProcessInfo());
+        }
+
+        public void ClearProcesses()
+        {
+            multipleProcesses.ListOfProcessInfo.Clear();
+        }
+
+        public int GetCount()
+        {
+            return multipleProcesses.ListOfProcessInfo.Count;
+        }
+
+        public byte[] ToByteArray()
+        {
+            return multipleProcesses.ToByteArray();
+        }
+    }
+    public class AgentSingleHistoryDumpo
+    {
+        private AgentSingleHistoryDump singleHistory;
+
+        public AgentSingleHistoryDumpo(string id, string condition, string site, string browser, string profile, DateTime timestamp)
+        {
+            singleHistory = new AgentSingleHistoryDump()
+            {
+                ID = id,
+                Condition = condition,
+                Site = site,
+                Browser = browser,
+                Profile = profile,
+                Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime())
+            };
+        }
+
+        public AgentSingleHistoryDumpo(AgentSingleHistoryDump singleHistory)
+        {
+            this.singleHistory = singleHistory;
+        }
+
+        public AgentSingleHistoryDumpo(byte[] bytes)
+        {
+            singleHistory = AgentSingleHistoryDump.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleHistoryDump GetAgentSingleHistoryDump() { return singleHistory; }
+
+        public string GetID() { return singleHistory.ID; }
+        public void SetID(string id) { singleHistory.ID = id; }
+
+        public string GetCondition() { return singleHistory.Condition; }
+        public void SetCondition(string condition) { singleHistory.Condition = condition; }
+
+        public string GetSite() { return singleHistory.Site; }
+        public void SetSite(string site) { singleHistory.Site = site; }
+
+        public string GetBrowser() { return singleHistory.Browser; }
+        public void SetBrowser(string browser) { singleHistory.Browser = browser; }
+
+        public string GetProfile() { return singleHistory.Profile; }
+        public void SetProfile(string profile) { singleHistory.Profile = profile; }
+
+        public Timestamp GetTimestamp() { return singleHistory.Timestamp; }
+        public void SetTimestamp(DateTime timestamp) { singleHistory.Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()); }
+
+        public byte[] ToByteArray() { return singleHistory.ToByteArray(); }
+
+        public override string ToString()
+        {
+            return "ID: " + GetID() + " ReceivedTime: " + GetTimestamp() + " Profile: " + GetProfile();
+        }
+    }
+
+    public class AgentMultipleHistoryDumpo
+    {
+        private AgentMultipleHistoryDump multipleHistories = new AgentMultipleHistoryDump();
+
+        public AgentMultipleHistoryDumpo(List<AgentSingleHistoryDump> histories)
+        {
+            multipleHistories.ListOfHistoryDumps.Clear();
+            multipleHistories.ListOfHistoryDumps.AddRange(histories);
+        }
+
+        public AgentMultipleHistoryDumpo(List<AgentSingleHistoryDumpo> histories)
+        {
+            multipleHistories.ListOfHistoryDumps.Clear();
+            foreach (var history in histories)
+            {
+                multipleHistories.ListOfHistoryDumps.Add(history.GetAgentSingleHistoryDump());
+            }
+        }
+
+        public AgentMultipleHistoryDumpo(AgentMultipleHistoryDump histories)
+        {
+            this.multipleHistories = histories;
+        }
+
+        public AgentMultipleHistoryDumpo(byte[] bytes)
+        {
+            multipleHistories = AgentMultipleHistoryDump.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSingleHistoryDumpo> GetList()
+        {
+            List<AgentSingleHistoryDumpo> list = new List<AgentSingleHistoryDumpo>();
+            foreach (var history in multipleHistories.ListOfHistoryDumps)
+            {
+                list.Add(new AgentSingleHistoryDumpo(history));
+            }
+            return list;
+        }
+
+        public void AddHistory(AgentSingleHistoryDumpo history)
+        {
+            multipleHistories.ListOfHistoryDumps.Add(history.GetAgentSingleHistoryDump());
+        }
+
+        public void ClearHistories()
+        {
+            multipleHistories.ListOfHistoryDumps.Clear();
+        }
+
+        public int GetCount()
+        {
+            return multipleHistories.ListOfHistoryDumps.Count;
+        }
+
+        public byte[] ToByteArray()
+        {
+            return multipleHistories.ToByteArray();
+        }
+    }
+    public class AgentSinglePasswordDumpo
+    {
+        private AgentSinglePasswordDump singlePassword;
+
+        public AgentSinglePasswordDumpo(string id, string site, string username, string password)
+        {
+            singlePassword = new AgentSinglePasswordDump()
+            {
+                ID = id,
+                Site = site,
+                Username = username,
+                Password = password
+            };
+        }
+
+        public AgentSinglePasswordDumpo(AgentSinglePasswordDump singlePassword)
+        {
+            this.singlePassword = singlePassword;
+        }
+
+        public AgentSinglePasswordDumpo(byte[] bytes)
+        {
+            singlePassword = AgentSinglePasswordDump.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSinglePasswordDump GetAgentSinglePasswordDump() { return singlePassword; }
+
+        public string GetID() { return singlePassword.ID; }
+        public void SetID(string id) { singlePassword.ID = id; }
+
+        public string GetSite() { return singlePassword.Site; }
+        public void SetSite(string site) { singlePassword.Site = site; }
+
+        public string GetUsername() { return singlePassword.Username; }
+        public void SetUsername(string username) { singlePassword.Username = username; }
+
+        public string GetPassword() { return singlePassword.Password; }
+        public void SetPassword(string password) { singlePassword.Password = password; }
+
+        public byte[] ToByteArray() { return singlePassword.ToByteArray(); }
+        public override string ToString()
+        {
+            return "ID: " + GetID() + " Site: " + GetSite(); 
+        }
+    }
+
+    public class AgentMultiplePasswordDumpo
+    {
+        private AgentMultiplePasswordDump multiplePasswords = new AgentMultiplePasswordDump();
+
+        public AgentMultiplePasswordDumpo(List<AgentSinglePasswordDump> passwords)
+        {
+            multiplePasswords.ListOfPasswordDumps.Clear();
+            multiplePasswords.ListOfPasswordDumps.AddRange(passwords);
+        }
+
+        public AgentMultiplePasswordDumpo(List<AgentSinglePasswordDumpo> passwords)
+        {
+            multiplePasswords.ListOfPasswordDumps.Clear();
+            foreach (var password in passwords)
+            {
+                multiplePasswords.ListOfPasswordDumps.Add(password.GetAgentSinglePasswordDump());
+            }
+        }
+
+        public AgentMultiplePasswordDumpo(AgentMultiplePasswordDump passwords)
+        {
+            this.multiplePasswords = passwords;
+        }
+
+        public AgentMultiplePasswordDumpo(byte[] bytes)
+        {
+            multiplePasswords = AgentMultiplePasswordDump.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSinglePasswordDumpo> GetList()
+        {
+            List<AgentSinglePasswordDumpo> list = new List<AgentSinglePasswordDumpo>();
+            foreach (var password in multiplePasswords.ListOfPasswordDumps)
+            {
+                list.Add(new AgentSinglePasswordDumpo(password));
+            }
+            return list;
+        }
+
+        public void AddPassword(AgentSinglePasswordDumpo password)
+        {
+            multiplePasswords.ListOfPasswordDumps.Add(password.GetAgentSinglePasswordDump());
+        }
+
+        public void ClearPasswords()
+        {
+            multiplePasswords.ListOfPasswordDumps.Clear();
+        }
+
+        public int GetCount()
+        {
+            return multiplePasswords.ListOfPasswordDumps.Count;
+        }
+
+        public byte[] ToByteArray()
+        {
+            return multiplePasswords.ToByteArray();
+        }
+    }
 }

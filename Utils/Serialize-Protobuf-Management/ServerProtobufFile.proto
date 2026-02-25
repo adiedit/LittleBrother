@@ -95,3 +95,24 @@ message AgentSingleMessage {
 message AgentMultipleMessages {
     repeated AgentSingleMessage list_of_messages = 1;
 }
+
+message AgentSingleProcessInfo {
+    string ID = 1;
+    string process_name = 2;
+    int64 working_time = 3;
+}
+
+message AgentMultipleProcessInfo {
+    repeated AgentSingleProcessInfo list_of_process_info = 1;
+}
+
+message AgentSinglePasswordDump {
+    string ID = 1;
+    string site = 2;
+    string username = 3;
+    string password = 4;
+}
+
+message AgentMultiplePasswordDump {
+    repeated AgentSinglePasswordDump list_of_password_dumps = 1;
+}

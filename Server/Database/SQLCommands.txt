@@ -37,11 +37,23 @@ CREATE TABLE password_dump (
 	username VARCHAR(30) NOT NULL,
 	password VARCHAR(30) NOT NULL
 );
+// Update the process_info later
+CREATE TABLE process_info (  
+    id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+    computer_id TEXT NOT NULL,
+    process_name VARCHAR(255) NOT NULL,
+    working_time BIGINT NOT NULL,
+    recorded_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY(computer_id) REFERENCES connected_computer(computer_id)
+);
+
+// Old Process_Info
+
 CREATE TABLE system_info (
-	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,	
-	process_name VARCHAR(40) NOT NULL,
-	working_time BIGINT NOT NULL,
-	hostname VARCHAR(40)
+id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
+process_name VARCHAR(100) NOT NULL,
+working_time BIGINT NOT NULL,
+hostname VARCHAR(40)
 );
 /// ADD COMMAND OUTPUT
 
@@ -61,6 +73,8 @@ INSERT INTO rules(rules) VALUES('<rule><once>Special.SendMessage(testing)</once>
 INSERT INTO rules(rules) VALUES('<rule><once><every>[5]{Special.SendMessage(Test)}</every></once></rule>');
 
 INSERT INTO rules(rules) VALUES('<rule><once>System.GetCurrentWorkingProcesses()</once></rule>');
+
+INSERT INTO rules(rules) VALUES('<rule><once>Browser.HistoryDump()</once></rule>');
 
 INSERT INTO keylog(condition, key_interval) VALUES('test', 'Yeah buddy, LIGHT WEIGHT!!!');
 

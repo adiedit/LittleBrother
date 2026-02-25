@@ -130,6 +130,15 @@ internal class Program
                             case "KEYLOG":
                                 net.SendEncryptedLenAndBytesToServer(GetAllKeylogIntervals(RequestSplited[1]).ToByteArray());
                                 break;
+                            case "PROCESS":
+                                net.SendEncryptedLenAndBytesToServer(GetAllProcessInfo(RequestSplited[1]).ToByteArray());
+                                break;
+                            case "HISTORYDUMP":
+                                net.SendEncryptedLenAndBytesToServer(GetAllHistoryDumps(RequestSplited[1]).ToByteArray());
+                                break;
+                            case "PASSWORDDUMP":
+                                net.SendEncryptedLenAndBytesToServer(GetAllPasswordDumps(RequestSplited[1]).ToByteArray());
+                                break;
                         }
                         break;
                     case "ADD_CONNECTED_COMPUTER":
@@ -159,6 +168,107 @@ internal class Program
                 }
             }
         }
+    }
+    public static AgentMultiplePasswordDumpo GetAllPasswordDumps(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSinglePasswordDumpo> passwordList = new List<AgentSinglePasswordDumpo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            site,
+            username,
+            password
+        FROM 
+            password_dump
+        ORDER BY 
+            id DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string site = reader.GetString(1);
+                    string username = reader.GetString(2);
+                    string password = reader.GetString(3);
+
+                    passwordList.Add(new AgentSinglePasswordDumpo(id, site, username, password));
+                }
+            }
+        }
+
+        return new AgentMultiplePasswordDumpo(passwordList);
+    }
+    public static AgentMultipleHistoryDumpo GetAllHistoryDumps(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleHistoryDumpo> historyList = new List<AgentSingleHistoryDumpo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            site,
+            browser,
+            profile,
+            visit_time
+        FROM 
+            history_dump
+        ORDER BY 
+            visit_time DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    string site = reader.GetString(2);
+                    string browser = reader.GetString(3);
+                    string profile = reader.IsDBNull(4) ? "" : reader.GetString(4);
+                    DateTime timestamp = reader.GetDateTime(5);
+
+                    historyList.Add(new AgentSingleHistoryDumpo(id, condition, site, browser, profile, timestamp));
+                }
+            }
+        }
+
+        return new AgentMultipleHistoryDumpo(historyList);
+    }
+    public static AgentMultipleProcessInfoo GetAllProcessInfo(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleProcessInfoo> processList = new List<AgentSingleProcessInfoo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            process_name,
+            working_time
+        FROM 
+            system_info
+        ORDER BY 
+            working_time DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string processName = reader.GetString(1);
+                    long workingTime = reader.GetInt64(2);
+
+                    processList.Add(new AgentSingleProcessInfoo(id, processName, workingTime));
+                }
+            }
+        }
+
+        return new AgentMultipleProcessInfoo(processList);
     }
     public static AgentMultipleKeylogIntervalo GetAllKeylogIntervals(string Computer_ID)
     {
@@ -551,16 +661,17 @@ internal class Program
     private static void Main(string[] args)
     {
         Thread t = new Thread(() => AdminManagmentThread());
+        t.IsBackground = true;
         t.Start();
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
         socket.Listen(0);
         Socket sock = socket.Accept();
-        
-        
 
-        //ServerFunction(sock);
+
+
+        ServerFunction(sock);
 
         Console.ReadLine();
 

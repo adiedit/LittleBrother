@@ -111,11 +111,11 @@ namespace PostgresUsageClass
                 {
                     using (var cmd = postgres.CreateCommand())
                     {
+                        cmd.CommandText = "TRUNCATE TABLE system_info";
+                        cmd.ExecuteNonQuery();
                         cmd.Transaction = transaction;
 
                         cmd.Parameters.Clear();
-                        cmd.CommandText = "TRUNCATE TABLE system_info";
-                        cmd.ExecuteNonQuery();
                         cmd.CommandText = "INSERT INTO system_info(process_name, working_time) VALUES(@processname, @workingtime)";
                         cmd.Parameters.Add("processname", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("workingtime", NpgsqlTypes.NpgsqlDbType.Bigint);
