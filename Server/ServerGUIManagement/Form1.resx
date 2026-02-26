@@ -117,4 +117,31 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AgentRule_RichText_Functions.Text" xml:space="preserve">
+    <value>Actions:
+
+Special.SendMessage( message ) - Sends a message to server
+Browser.HistoryDump - Sends the history dump of all the detected browsers to server
+System.StartKeyLog - Start to record and send the keys to server
+System.StopKeyLog - Stop the keylog process
+System.ScreenShotActiveWindow - Sends a screenshot of an active window to server
+System.ScreenShotDesktop - Sends a desktop screenshot to server
+System.KillProcess(Browser) - kills all the detected browsers processes in the computer
+System.KillProcess(ProcessName) - kills a process with the name
+System.ShowMessage(message) - makes a popup on the screen with a message
+System.GetCurrentWorkingProcesses - Sends all the working processes in the computer to the server
+Games.KillAll - Kills all the processes that are marked as games 
+
+Conditions:
+
+System.IsFocused(Browsers) - check if the focused window is browser
+System.IsFocused(ProcessName) - check if the focused window is the Requested process
+System.IsWindowOpened(Browsers) - check if browser has window
+System.IsWindowOpened(ProcessName)  - check if the process has window
+System.IsProcessRunning(Browsers) - check if any detected browser process exist
+System.IsProcessRunning(ProcessName) - check if the Requested process exist
+Browser.IsPrivateMode - check if any browser is in private(incognito) mode
+Browser.CurrentSite == "Site" - check if the current tab of any browser browser contains the "Site"
+Games.PlayTime(Seconds) - check if the runtime of any processes tagged as game is working more the requested seconds</value>
+  </data>
 </root>

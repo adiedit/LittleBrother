@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             SessionID_GroupBox = new GroupBox();
             SessionID_errorText = new Label();
             Label_SessionID = new Label();
@@ -45,6 +46,16 @@
             AgentList_GroupBox = new GroupBox();
             AgentInfo_GroupBox = new GroupBox();
             AgentMessageSpliter_GroupBox = new GroupBox();
+            AgentRule_GroupBox = new GroupBox();
+            AgentRule_Label_CreatedTime = new Label();
+            AgentRule_Label_3 = new Label();
+            AgentRule_Label_ID = new Label();
+            AgentRule_Label_2 = new Label();
+            AgentRule_RichText_Functions = new RichTextBox();
+            AgentRule_Button_Back = new Button();
+            AgentRule_Label_1 = new Label();
+            AgentRule_RichText_CurrentRule = new RichTextBox();
+            AgentRule_Button_Edit = new Button();
             AgentMessageSpliter_Button_Refresh = new Button();
             AgentMessageSpliter_Button_Back = new Button();
             AgentMessageSpliter_Label_1 = new Label();
@@ -127,6 +138,7 @@
             AgentList_GroupBox.SuspendLayout();
             AgentInfo_GroupBox.SuspendLayout();
             AgentMessageSpliter_GroupBox.SuspendLayout();
+            AgentRule_GroupBox.SuspendLayout();
             SuspendLayout();
             // 
             // SessionID_GroupBox
@@ -356,6 +368,7 @@
             // 
             // AgentMessageSpliter_GroupBox
             // 
+            AgentMessageSpliter_GroupBox.Controls.Add(AgentRule_GroupBox);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Button_Refresh);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Button_Back);
             AgentMessageSpliter_GroupBox.Controls.Add(AgentMessageSpliter_Label_1);
@@ -377,6 +390,107 @@
             AgentMessageSpliter_GroupBox.TabStop = false;
             AgentMessageSpliter_GroupBox.Text = "Message Spliter";
             AgentMessageSpliter_GroupBox.Visible = false;
+            // 
+            // AgentRule_GroupBox
+            // 
+            AgentRule_GroupBox.Controls.Add(AgentRule_Label_CreatedTime);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Label_3);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Label_ID);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Label_2);
+            AgentRule_GroupBox.Controls.Add(AgentRule_RichText_Functions);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Button_Back);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Label_1);
+            AgentRule_GroupBox.Controls.Add(AgentRule_RichText_CurrentRule);
+            AgentRule_GroupBox.Controls.Add(AgentRule_Button_Edit);
+            AgentRule_GroupBox.Location = new Point(0, 0);
+            AgentRule_GroupBox.Name = "AgentRule_GroupBox";
+            AgentRule_GroupBox.Size = new Size(801, 449);
+            AgentRule_GroupBox.TabIndex = 13;
+            AgentRule_GroupBox.TabStop = false;
+            AgentRule_GroupBox.Text = "AgentRule_GroupBox";
+            AgentRule_GroupBox.Visible = false;
+            // 
+            // AgentRule_Label_CreatedTime
+            // 
+            AgentRule_Label_CreatedTime.AutoSize = true;
+            AgentRule_Label_CreatedTime.Location = new Point(571, 36);
+            AgentRule_Label_CreatedTime.Name = "AgentRule_Label_CreatedTime";
+            AgentRule_Label_CreatedTime.Size = new Size(38, 15);
+            AgentRule_Label_CreatedTime.TabIndex = 12;
+            AgentRule_Label_CreatedTime.Text = "label5";
+            // 
+            // AgentRule_Label_3
+            // 
+            AgentRule_Label_3.AutoSize = true;
+            AgentRule_Label_3.Location = new Point(486, 36);
+            AgentRule_Label_3.Name = "AgentRule_Label_3";
+            AgentRule_Label_3.Size = new Size(86, 15);
+            AgentRule_Label_3.TabIndex = 11;
+            AgentRule_Label_3.Text = "Created Time : ";
+            // 
+            // AgentRule_Label_ID
+            // 
+            AgentRule_Label_ID.AutoSize = true;
+            AgentRule_Label_ID.Location = new Point(409, 36);
+            AgentRule_Label_ID.Name = "AgentRule_Label_ID";
+            AgentRule_Label_ID.Size = new Size(38, 15);
+            AgentRule_Label_ID.TabIndex = 10;
+            AgentRule_Label_ID.Text = "label3";
+            // 
+            // AgentRule_Label_2
+            // 
+            AgentRule_Label_2.AutoSize = true;
+            AgentRule_Label_2.Location = new Point(365, 36);
+            AgentRule_Label_2.Name = "AgentRule_Label_2";
+            AgentRule_Label_2.Size = new Size(27, 15);
+            AgentRule_Label_2.TabIndex = 9;
+            AgentRule_Label_2.Text = "ID : ";
+            // 
+            // AgentRule_RichText_Functions
+            // 
+            AgentRule_RichText_Functions.Location = new Point(12, 59);
+            AgentRule_RichText_Functions.Name = "AgentRule_RichText_Functions";
+            AgentRule_RichText_Functions.Size = new Size(325, 389);
+            AgentRule_RichText_Functions.TabIndex = 8;
+            AgentRule_RichText_Functions.Text = resources.GetString("AgentRule_RichText_Functions.Text");
+            // 
+            // AgentRule_Button_Back
+            // 
+            AgentRule_Button_Back.Location = new Point(18, 30);
+            AgentRule_Button_Back.Name = "AgentRule_Button_Back";
+            AgentRule_Button_Back.Size = new Size(75, 23);
+            AgentRule_Button_Back.TabIndex = 7;
+            AgentRule_Button_Back.Text = "Back";
+            AgentRule_Button_Back.UseVisualStyleBackColor = true;
+            AgentRule_Button_Back.Click += AgentRule_Button_Back_Click;
+            // 
+            // AgentRule_Label_1
+            // 
+            AgentRule_Label_1.AutoSize = true;
+            AgentRule_Label_1.Location = new Point(312, 15);
+            AgentRule_Label_1.Name = "AgentRule_Label_1";
+            AgentRule_Label_1.Size = new Size(73, 15);
+            AgentRule_Label_1.TabIndex = 2;
+            AgentRule_Label_1.Text = "Current Rule";
+            // 
+            // AgentRule_RichText_CurrentRule
+            // 
+            AgentRule_RichText_CurrentRule.Location = new Point(355, 58);
+            AgentRule_RichText_CurrentRule.Name = "AgentRule_RichText_CurrentRule";
+            AgentRule_RichText_CurrentRule.ReadOnly = true;
+            AgentRule_RichText_CurrentRule.Size = new Size(440, 390);
+            AgentRule_RichText_CurrentRule.TabIndex = 1;
+            AgentRule_RichText_CurrentRule.Text = "";
+            // 
+            // AgentRule_Button_Edit
+            // 
+            AgentRule_Button_Edit.Location = new Point(713, 30);
+            AgentRule_Button_Edit.Name = "AgentRule_Button_Edit";
+            AgentRule_Button_Edit.Size = new Size(75, 23);
+            AgentRule_Button_Edit.TabIndex = 0;
+            AgentRule_Button_Edit.Text = "Edit";
+            AgentRule_Button_Edit.UseVisualStyleBackColor = true;
+            AgentRule_Button_Edit.Click += AgentRule_Button_Edit_Click;
             // 
             // AgentMessageSpliter_Button_Refresh
             // 
@@ -1102,6 +1216,8 @@
             AgentInfo_GroupBox.PerformLayout();
             AgentMessageSpliter_GroupBox.ResumeLayout(false);
             AgentMessageSpliter_GroupBox.PerformLayout();
+            AgentRule_GroupBox.ResumeLayout(false);
+            AgentRule_GroupBox.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -1199,5 +1315,15 @@
         private Label AgentMessageSpliter_Label_Condition;
         private Button AgentMessageSpliter_Button_Back;
         private Button AgentMessageSpliter_Button_Refresh;
+        private GroupBox AgentRule_GroupBox;
+        private Label AgentRule_Label_1;
+        private RichTextBox AgentRule_RichText_CurrentRule;
+        private Button AgentRule_Button_Edit;
+        private Button AgentRule_Button_Back;
+        private RichTextBox AgentRule_RichText_Functions;
+        private Label AgentRule_Label_CreatedTime;
+        private Label AgentRule_Label_3;
+        private Label AgentRule_Label_ID;
+        private Label AgentRule_Label_2;
     }
 }

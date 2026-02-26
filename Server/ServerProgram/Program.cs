@@ -122,6 +122,9 @@ internal class Program
                     case "GIVE_AGENT_INFO":
                         net.SendEncryptedLenAndBytesToServer(GetAgentByComputerId(RequestSplited[1]).ToByteArray());
                         break;
+                    case "GIVE_AGENT_CURRENT_RULE":
+                        net.SendEncryptedLenAndBytesToServer(GetLastRule(RequestSplited[1]).ToByteArray());
+                        break;
                     case "GIVE_ALL":
                         switch (RequestSplited[2]) {
                             case "MESSAGES":
@@ -160,6 +163,9 @@ internal class Program
                             case "CHANGE_USER_INFO":
                                 ChangeTheUserInfo(postgres,new ChangeUserInfoo(data),RequestSplited[2]);
                                 break;
+                            case "ADD_LAST_RULE":
+                                AddRule(RequestSplited[2], new AgentSingleRuleo(data).GetRule());
+                                break;
                         }
                         break;
                     default:
@@ -168,6 +174,51 @@ internal class Program
                 }
             }
         }
+    }
+    public static void AddRule(string Computer_ID, string rule)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+
+        using (var cmd = new NpgsqlCommand(@"
+        INSERT INTO rules (rules)
+        VALUES (@rule)",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@rule", rule);
+
+            cmd.ExecuteNonQuery();
+        }
+    }
+    public static AgentSingleRuleo GetLastRule(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            rules,
+            received_time
+        FROM 
+            rules
+        ORDER BY 
+            received_time DESC
+        LIMIT 1",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string rule = reader.GetString(1);
+                    DateTime timestamp = reader.GetDateTime(2);
+
+                    return new AgentSingleRuleo(id, rule, timestamp);
+                }
+            }
+        }
+
+        return null;
     }
     public static AgentMultiplePasswordDumpo GetAllPasswordDumps(string Computer_ID)
     {

@@ -4,6 +4,7 @@ using Google.Protobuf.WellKnownTypes;
 using Microsoft.VisualBasic;
 using Network;
 using Serialize_Protobuf_Management;
+using System.Drawing;
 using System.Linq.Expressions;
 using System.Net.Sockets;
 using System.Text;
@@ -1007,10 +1008,51 @@ namespace ServerGUIManagement
         {
 
         }
-
+        private void ClearAgentRulePanel()
+        {
+            AgentRule_RichText_CurrentRule.Text = "";
+            AgentRule_Label_ID.Text = "";
+            AgentRule_Label_CreatedTime.Text = "";
+        }
+        private void SetupAgentRulePanel(string AgentID)
+        {
+            net.SendEncryptedStringToServer("GIVE_AGENT_CURRENT_RULE" + Protocol.Delimiters.Program + AgentID);
+            int size = int.Parse(net.ReceiveDecryptedMessageToString());
+            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            AgentSingleRuleo lastrule = new AgentSingleRuleo(received);
+            AgentRule_RichText_CurrentRule.Text = lastrule.GetRule();
+            AgentRule_Label_ID.Text = lastrule.GetID();
+            AgentRule_Label_CreatedTime.Text = lastrule.GetTimestamp().ToString();
+        }
         private void AgentInfo_Button_Rules_Click(object sender, EventArgs e)
         {
+            SetupAgentRulePanel(CurrentAgentID);
+            AgentRule_GroupBox.Visible = true;
+            AgentMessageSpliter_GroupBox.Visible = true;
+        }
+        private bool IsInEditRuleState = false;
+        private void AgentRule_Button_Edit_Click(object sender, EventArgs e)
+        {
+            if (IsInEditRuleState)
+            {
+                net.SendEncryptedStringToServer("INCOMING_MESSAGE" + Protocol.Delimiters.Program + "ADD_LAST_RULE" + Protocol.Delimiters.Program + CurrentAgentID);
+                net.SendEncryptedLenAndBytesToServer(new AgentSingleRuleo("dddd", AgentRule_RichText_CurrentRule.Text, DateTime.Now).ToByteArray());
+                SetupAgentRulePanel(CurrentAgentID);
+                AgentRule_RichText_CurrentRule.ReadOnly = true;
+                IsInEditRuleState = false;
 
+            }
+            else
+            {
+                IsInEditRuleState = true;
+                AgentRule_RichText_CurrentRule.ReadOnly = false;
+            }
+        }
+        private void AgentRule_Button_Back_Click(object sender, EventArgs e)
+        {
+            AgentMessageSpliter_GroupBox.Visible = false;
+            AgentRule_GroupBox.Visible = false;
+            ClearAgentRulePanel();
         }
     }
 }

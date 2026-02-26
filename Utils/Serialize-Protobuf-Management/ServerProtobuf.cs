@@ -741,4 +741,41 @@ namespace Serialize_Protobuf_Management
             return multiplePasswords.ToByteArray();
         }
     }
+    public class AgentSingleRuleo
+    {
+        private AgentSingleRule singleRule;
+
+        public AgentSingleRuleo(string id, string rule, DateTime timestamp)
+        {
+            singleRule = new AgentSingleRule()
+            {
+                ID = id,
+                Rule = rule,
+                Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime())
+            };
+        }
+
+        public AgentSingleRuleo(AgentSingleRule singleRule)
+        {
+            this.singleRule = singleRule;
+        }
+
+        public AgentSingleRuleo(byte[] bytes)
+        {
+            singleRule = AgentSingleRule.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleRule GetAgentSingleRule() { return singleRule; }
+
+        public string GetID() { return singleRule.ID; }
+        public void SetID(string id) { singleRule.ID = id; }
+
+        public string GetRule() { return singleRule.Rule; }
+        public void SetRule(string rule) { singleRule.Rule = rule; }
+
+        public DateTime GetTimestamp() { return singleRule.Timestamp.ToDateTime(); }
+        public void SetTimestamp(DateTime timestamp) { singleRule.Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()); }
+
+        public byte[] ToByteArray() { return singleRule.ToByteArray(); }
+    }
 }
