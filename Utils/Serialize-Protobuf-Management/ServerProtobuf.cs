@@ -446,14 +446,14 @@ namespace Serialize_Protobuf_Management
         public AgentSingleProcessInfo GetAgentSingleProcessInfo() { return singleProcess; }
 
         public string GetID() { return singleProcess.ID; }
-        
+
         public void SetID(string id) { singleProcess.ID = id; }
 
         public string GetProcessName() { return singleProcess.ProcessName; }
         public void SetProcessName(string processName) { singleProcess.ProcessName = processName; }
 
         public long GetWorkingTime() { return singleProcess.WorkingTime; }
-        
+
         public void SetWorkingTime(long workingTime) { singleProcess.WorkingTime = workingTime; }
 
         public byte[] ToByteArray() { return singleProcess.ToByteArray(); }
@@ -678,7 +678,7 @@ namespace Serialize_Protobuf_Management
         public byte[] ToByteArray() { return singlePassword.ToByteArray(); }
         public override string ToString()
         {
-            return "ID: " + GetID() + " Site: " + GetSite(); 
+            return "ID: " + GetID() + " Site: " + GetSite();
         }
     }
 
@@ -777,5 +777,106 @@ namespace Serialize_Protobuf_Management
         public void SetTimestamp(DateTime timestamp) { singleRule.Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()); }
 
         public byte[] ToByteArray() { return singleRule.ToByteArray(); }
+    }
+    public class AgentSingleScreenShoto
+    {
+        private AgentSingleScreenShots singleScreenshot;
+
+        public AgentSingleScreenShoto(string id, string condition, DateTime timestamp, byte[] screenshot)
+        {
+            singleScreenshot = new AgentSingleScreenShots()
+            {
+                ID = id,
+                Condition = condition,
+                Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()),
+                Screenshot = Google.Protobuf.ByteString.CopyFrom(screenshot)
+            };
+        }
+
+        public AgentSingleScreenShoto(AgentSingleScreenShots singleScreenshot)
+        {
+            this.singleScreenshot = singleScreenshot;
+        }
+
+        public AgentSingleScreenShoto(byte[] bytes)
+        {
+            singleScreenshot = AgentSingleScreenShots.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleScreenShots GetAgentSingleScreenShot() { return singleScreenshot; }
+
+        public string GetID() { return singleScreenshot.ID; }
+        public void SetID(string id) { singleScreenshot.ID = id; }
+
+        public string GetCondition() { return singleScreenshot.Condition; }
+        public void SetCondition(string condition) { singleScreenshot.Condition = condition; }
+
+        public DateTime GetTimestamp() { return singleScreenshot.Timestamp.ToDateTime(); }
+        public void SetTimestamp(DateTime timestamp) { singleScreenshot.Timestamp = Timestamp.FromDateTime(timestamp.ToUniversalTime()); }
+
+        public byte[] GetScreenshot() { return singleScreenshot.Screenshot.ToByteArray(); }
+        public void SetScreenshot(byte[] screenshot) { singleScreenshot.Screenshot = Google.Protobuf.ByteString.CopyFrom(screenshot); }
+
+        public byte[] ToByteArray() { return singleScreenshot.ToByteArray(); }
+    }
+
+    public class AgentMultipleScreenShoto
+    {
+        private AgentMultipleScreenShots multipleScreenshots = new AgentMultipleScreenShots();
+
+        public AgentMultipleScreenShoto(List<AgentSingleScreenShots> screenshots)
+        {
+            multipleScreenshots.ListOfScreenshots.Clear();
+            multipleScreenshots.ListOfScreenshots.AddRange(screenshots);
+        }
+
+        public AgentMultipleScreenShoto(List<AgentSingleScreenShoto> screenshots)
+        {
+            multipleScreenshots.ListOfScreenshots.Clear();
+            foreach (var screenshot in screenshots)
+            {
+                multipleScreenshots.ListOfScreenshots.Add(screenshot.GetAgentSingleScreenShot());
+            }
+        }
+
+        public AgentMultipleScreenShoto(AgentMultipleScreenShots screenshots)
+        {
+            this.multipleScreenshots = screenshots;
+        }
+
+        public AgentMultipleScreenShoto(byte[] bytes)
+        {
+            multipleScreenshots = AgentMultipleScreenShots.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSingleScreenShoto> GetList()
+        {
+            List<AgentSingleScreenShoto> list = new List<AgentSingleScreenShoto>();
+            foreach (var screenshot in multipleScreenshots.ListOfScreenshots)
+            {
+                list.Add(new AgentSingleScreenShoto(screenshot));
+            }
+            return list;
+        }
+
+        public void AddScreenshot(AgentSingleScreenShoto screenshot)
+        {
+            multipleScreenshots.ListOfScreenshots.Add(screenshot.GetAgentSingleScreenShot());
+        }
+
+        public void ClearScreenshots()
+        {
+            multipleScreenshots.ListOfScreenshots.Clear();
+        }
+
+        public int GetCount()
+        {
+            return multipleScreenshots.ListOfScreenshots.Count;
+        }
+
+        public byte[] ToByteArray()
+        {
+            return multipleScreenshots.ToByteArray();
+        }
     }
 }

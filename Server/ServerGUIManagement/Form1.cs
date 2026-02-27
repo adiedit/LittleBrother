@@ -1006,7 +1006,31 @@ namespace ServerGUIManagement
 
         private void AgentInfo_Button_Screenshots_Click(object sender, EventArgs e)
         {
+            AgentInfo_Button_Screenshots.Enabled = false;
+            net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "SCREENSHOTS");
+            int size = int.Parse(net.ReceiveDecryptedMessageToString());
+            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            AgentMultipleScreenShoto lastrule = new AgentMultipleScreenShoto(received);
+            CreateAndSortAgentScreenshotsFile(lastrule.GetList());
+             AgentInfo_Button_Screenshots.Enabled = true;
 
+        }
+        private void CreateAndSortAgentScreenshotsFile(List<AgentSingleScreenShoto> screenshots)
+        {
+            List<AgentSingleScreenShoto> sorted = screenshots.OrderByDescending(x => x.GetTimestamp()).ToList();
+            if (!Directory.Exists("ScreenShots")) { 
+                Directory.CreateDirectory("ScreenShots");
+            }
+            foreach (var screenshot in sorted)
+            {
+                if (!Directory.Exists(screenshot.GetCondition()))
+                {
+                    Directory.CreateDirectory("ScreenShots\\" + screenshot.GetCondition());
+                }
+                var fs = File.Create("ScreenShots\\" + screenshot.GetCondition() + "\\" + screenshot.GetTimestamp().ToString().Replace("/", "-").Replace(":", "_") + ".png");
+                fs.Write(screenshot.GetScreenshot(), 0, screenshot.GetScreenshot().Length);
+                fs.Close();
+            }
         }
         private void ClearAgentRulePanel()
         {

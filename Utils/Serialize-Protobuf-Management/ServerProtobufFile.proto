@@ -116,3 +116,13 @@ message AgentSinglePasswordDump {
 message AgentMultiplePasswordDump {
     repeated AgentSinglePasswordDump list_of_password_dumps = 1;
 }
+
+message AgentSingleScreenShots {
+    string ID = 1;
+    string condition = 2;
+    google.protobuf.Timestamp timestamp = 3;
+    bytes screenshot = 4;
+}
+message AgentMultipleScreenShots {
+    repeated AgentSingleScreenShots list_of_screenshots = 1;
+}

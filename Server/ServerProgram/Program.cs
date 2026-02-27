@@ -142,6 +142,9 @@ internal class Program
                             case "PASSWORDDUMP":
                                 net.SendEncryptedLenAndBytesToServer(GetAllPasswordDumps(RequestSplited[1]).ToByteArray());
                                 break;
+                            case "SCREENSHOTS":
+                                net.SendEncryptedLenAndBytesToServer(GetAllScreenshots(RequestSplited[1]).ToByteArray());
+                                break;
                         }
                         break;
                     case "ADD_CONNECTED_COMPUTER":
@@ -174,6 +177,39 @@ internal class Program
                 }
             }
         }
+    }
+    public static AgentMultipleScreenShoto GetAllScreenshots(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleScreenShoto> screenshotList = new List<AgentSingleScreenShoto>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            file
+        FROM 
+            screenshots
+        ORDER BY 
+            received_time DESC",
+            postgres.GetConnection()))
+        {
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string id = reader.GetInt64(0).ToString();
+                    string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    DateTime timestamp = reader.GetDateTime(2);
+                    byte[] screenshot = (byte[])reader.GetValue(3);
+
+                    screenshotList.Add(new AgentSingleScreenShoto(id, condition, timestamp, screenshot));
+                }
+            }
+        }
+
+        return new AgentMultipleScreenShoto(screenshotList);
     }
     public static void AddRule(string Computer_ID, string rule)
     {
