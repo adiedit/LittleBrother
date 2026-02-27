@@ -61,120 +61,131 @@ internal class Program
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.AdministrationPort));
-        socket.Listen(0);
-        Socket sock = socket.Accept();
-        byte[] MSG = new byte[1024];
-        int len = sock.Receive(MSG);
-        Array.Resize(ref MSG, len);
-        MessageFormating MF = new MessageFormating();
-        MSG = clientRSA.DecryptData(MSG);
-        Console.WriteLine(Encoding.UTF8.GetString(MSG));
-        if (Encoding.UTF8.GetString(MSG) != MF.ConvertToServerReadableMessage(SpecialSessionID))
+        while (true)
         {
-            Console.WriteLine("Admin failed to provide correct session ID. Closing connection.");
-            sock.Close();
-        }
-        else
-        {
-            Console.WriteLine("Admin connected.");
-            SymmetricKey symmetricKey = new SymmetricKey(Encoding.UTF8.GetBytes(SpecialSessionID));
-            sock.Send(symmetricKey.Encrypt(Encoding.UTF8.GetBytes("Session ID accepted")));
-            Net net = new Net(sock, symmetricKey);
-            while (true)
+            try
             {
-                string login_attempt = net.ReceiveDecryptedMessageToString();
-                if (login_attempt.Contains("LOGIN"))
+                socket.Listen(0);
+                Socket sock = socket.Accept();
+                byte[] MSG = new byte[1024];
+                int len = sock.Receive(MSG);
+                Array.Resize(ref MSG, len);
+                MessageFormating MF = new MessageFormating();
+                MSG = clientRSA.DecryptData(MSG);
+                Console.WriteLine(Encoding.UTF8.GetString(MSG));
+                if (Encoding.UTF8.GetString(MSG) != MF.ConvertToServerReadableMessage(SpecialSessionID))
                 {
-                    string[] spliter = login_attempt.Split(Protocol.Delimiters.Program);
-                    if (spliter[1] == "admin" && spliter[2] == "password")
+                    Console.WriteLine("Admin failed to provide correct session ID. Closing connection.");
+                    sock.Close();
+                }
+                else
+                {
+                    Console.WriteLine("Admin connected.");
+                    SymmetricKey symmetricKey = new SymmetricKey(Encoding.UTF8.GetBytes(SpecialSessionID));
+                    sock.Send(symmetricKey.Encrypt(Encoding.UTF8.GetBytes("Session ID accepted")));
+                    Net net = new Net(sock, symmetricKey);
+                    while (true)
                     {
-                        Console.WriteLine("Admin logged in successfully.");
-                        net.SendEncryptedStringToServer("LOGIN_SUCCESS");
-                        break;
+                        string login_attempt = net.ReceiveDecryptedMessageToString();
+                        if (login_attempt.Contains("LOGIN"))
+                        {
+                            string[] spliter = login_attempt.Split(Protocol.Delimiters.Program);
+                            if (spliter[1] == "admin" && spliter[2] == "password")
+                            {
+                                Console.WriteLine("Admin logged in successfully.");
+                                net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                                break;
+                            }
+                            else
+                            {
+                                Console.WriteLine("Admin login attempt failed. Username " + spliter[1] + " Password " + spliter[2]);
+                                net.SendEncryptedStringToServer("LOGIN_FAILED");
+                            }
+                        }
                     }
-                    else
+                    PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+                    //(int users, int agents) = GetUserAndAgentCount(postgres);
+                    //net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
+                    while (true)
                     {
-                        Console.WriteLine("Admin login attempt failed. Username " + spliter[1] + " Password " + spliter[2]);
-                        net.SendEncryptedStringToServer("LOGIN_FAILED");
+                        string Request = net.ReceiveDecryptedMessageToString();
+                        string[] RequestSplited = Request.Split(Protocol.Delimiters.Program);
+                        switch (RequestSplited[0])
+                        {
+                            case "GIVE_STARTUP_INFO":
+                                (int users, int agents) = GetUserAndAgentCount(postgres);
+                                net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
+                                net.SendEncryptedStringToServer(GetAllUserAndTheAmoutOfAgentsConnected(postgres));
+                                break;
+                            case "GIVE_BASIC_USER_INFO":
+                                net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
+                                break;
+                            case "GIVE_AGENT_LIST_INFO":
+                                net.SendEncryptedLenAndBytesToServer(GetAllAgents(postgres).ToByteArray());
+                                break;
+                            case "GIVE_AGENT_INFO":
+                                net.SendEncryptedLenAndBytesToServer(GetAgentByComputerId(RequestSplited[1]).ToByteArray());
+                                break;
+                            case "GIVE_AGENT_CURRENT_RULE":
+                                net.SendEncryptedLenAndBytesToServer(GetLastRule(RequestSplited[1]).ToByteArray());
+                                break;
+                            case "GIVE_ALL":
+                                switch (RequestSplited[2])
+                                {
+                                    case "MESSAGES":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllMessages(RequestSplited[1]).ToByteArray());
+                                        break;
+                                    case "KEYLOG":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllKeylogIntervals(RequestSplited[1]).ToByteArray());
+                                        break;
+                                    case "PROCESS":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllProcessInfo(RequestSplited[1]).ToByteArray());
+                                        break;
+                                    case "HISTORYDUMP":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllHistoryDumps(RequestSplited[1]).ToByteArray());
+                                        break;
+                                    case "PASSWORDDUMP":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllPasswordDumps(RequestSplited[1]).ToByteArray());
+                                        break;
+                                    case "SCREENSHOTS":
+                                        net.SendEncryptedLenAndBytesToServer(GetAllScreenshots(RequestSplited[1]).ToByteArray());
+                                        break;
+                                }
+                                break;
+                            case "ADD_CONNECTED_COMPUTER":
+                                AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
+                                break;
+                            case "CHANGE_AGENT_CLIENT_ID":
+                                ChangeComputerClientId(postgres, RequestSplited[1], RequestSplited[2]);
+                                break;
+                            case "DELETE_MESSAGE":
+                                DeleteMessageById(RequestSplited[1], long.Parse(RequestSplited[2]));
+                                break;
+                            case "REMOVE_CONNECTED_COMPUTER":
+                                DeleteComputerById(postgres, RequestSplited[1], RequestSplited[2]);
+                                break;
+                            case "INCOMING_MESSAGE":
+                                int size = int.Parse(net.ReceiveDecryptedMessageToString());
+                                byte[] data = net.ReceiveDecryptedMessageToBytes(size);
+                                switch (RequestSplited[1])
+                                {
+                                    case "CHANGE_USER_INFO":
+                                        ChangeTheUserInfo(postgres, new ChangeUserInfoo(data), RequestSplited[2]);
+                                        break;
+                                    case "ADD_LAST_RULE":
+                                        AddRule(RequestSplited[2], new AgentSingleRuleo(data).GetRule());
+                                        break;
+                                }
+                                break;
+                            default:
+                                Console.WriteLine("Got Invalid Command : " + Request);
+                                break;
+                        }
                     }
                 }
             }
-            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
-            //(int users, int agents) = GetUserAndAgentCount(postgres);
-            //net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
-            while (true)
-            {
-                string Request = net.ReceiveDecryptedMessageToString();
-                string[] RequestSplited = Request.Split(Protocol.Delimiters.Program);
-                switch (RequestSplited[0])
-                {
-                    case "GIVE_STARTUP_INFO":
-                        (int users, int agents) = GetUserAndAgentCount(postgres);
-                        net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
-                        net.SendEncryptedStringToServer(GetAllUserAndTheAmoutOfAgentsConnected(postgres));
-                        break;
-                    case "GIVE_BASIC_USER_INFO":
-                        net.SendEncryptedLenAndBytesToServer(GetBasicInfoById(postgres, RequestSplited[1]));
-                        break;
-                    case "GIVE_AGENT_LIST_INFO":
-                        net.SendEncryptedLenAndBytesToServer(GetAllAgents(postgres).ToByteArray());
-                        break;
-                    case "GIVE_AGENT_INFO":
-                        net.SendEncryptedLenAndBytesToServer(GetAgentByComputerId(RequestSplited[1]).ToByteArray());
-                        break;
-                    case "GIVE_AGENT_CURRENT_RULE":
-                        net.SendEncryptedLenAndBytesToServer(GetLastRule(RequestSplited[1]).ToByteArray());
-                        break;
-                    case "GIVE_ALL":
-                        switch (RequestSplited[2]) {
-                            case "MESSAGES":
-                                net.SendEncryptedLenAndBytesToServer(GetAllMessages(RequestSplited[1]).ToByteArray());
-                                break;
-                            case "KEYLOG":
-                                net.SendEncryptedLenAndBytesToServer(GetAllKeylogIntervals(RequestSplited[1]).ToByteArray());
-                                break;
-                            case "PROCESS":
-                                net.SendEncryptedLenAndBytesToServer(GetAllProcessInfo(RequestSplited[1]).ToByteArray());
-                                break;
-                            case "HISTORYDUMP":
-                                net.SendEncryptedLenAndBytesToServer(GetAllHistoryDumps(RequestSplited[1]).ToByteArray());
-                                break;
-                            case "PASSWORDDUMP":
-                                net.SendEncryptedLenAndBytesToServer(GetAllPasswordDumps(RequestSplited[1]).ToByteArray());
-                                break;
-                            case "SCREENSHOTS":
-                                net.SendEncryptedLenAndBytesToServer(GetAllScreenshots(RequestSplited[1]).ToByteArray());
-                                break;
-                        }
-                        break;
-                    case "ADD_CONNECTED_COMPUTER":
-                        AddComputerToUser(postgres, RequestSplited[1], RequestSplited[2]);
-                        break;
-                    case "CHANGE_AGENT_CLIENT_ID":
-                        ChangeComputerClientId(postgres, RequestSplited[1], RequestSplited[2]);
-                        break;
-                    case "DELETE_MESSAGE":
-                        DeleteMessageById(RequestSplited[1], long.Parse(RequestSplited[2]));
-                        break;
-                    case "REMOVE_CONNECTED_COMPUTER":
-                        DeleteComputerById(postgres, RequestSplited[1], RequestSplited[2]);
-                        break;
-                    case "INCOMING_MESSAGE":
-                        int size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        byte[] data = net.ReceiveDecryptedMessageToBytes(size);
-                        switch (RequestSplited[1]) {
-                            case "CHANGE_USER_INFO":
-                                ChangeTheUserInfo(postgres,new ChangeUserInfoo(data),RequestSplited[2]);
-                                break;
-                            case "ADD_LAST_RULE":
-                                AddRule(RequestSplited[2], new AgentSingleRuleo(data).GetRule());
-                                break;
-                        }
-                        break;
-                    default:
-                        Console.WriteLine("Got Invalid Command : " + Request);
-                        break;
-                }
+            catch(Exception ex) { 
+                Console.WriteLine("Something went wrong with AdminManagement\n" + ex.ToString());
             }
         }
     }
