@@ -38,7 +38,7 @@ public static partial class ServerProtobufFileReflection {
           "dmVyc2lvbhgGIAEoCRITCgtkZXNjcmlwdGlvbhgHIAEoCRIbChNwcm9ibGVt",
           "X2Rlc2NyaXB0aW9uGAggASgJIkAKDUFnZW50TGlzdEluZm8SLwoRbGlzdF9v",
           "Zl9hZ2VudGluZm8YASADKAsyFC5BZ2VudFNpbmdsZUxpc3RJbmZvIlUKGEFn",
-          "ZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21tYW5kSUQYASABKAMSDwoH",
+          "ZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21tYW5kSUQYASABKAkSDwoH",
           "Y29tbWFuZBgCIAEoCRIVCg1jb21tYW5kT3V0cHV0GAMgASgJIlIKG0FnZW50",
           "TXVsdGlwbGVDb21tYW5kT3V0cHV0cxIzChBsaXN0X29mX2NvbW1hbmRzGAEg",
           "AygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0IloKD0FnZW50U2luZ2xl",
@@ -1831,13 +1831,13 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
 
   /// <summary>Field number for the "CommandID" field.</summary>
   public const int CommandIDFieldNumber = 1;
-  private long commandID_;
+  private string commandID_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
-  public long CommandID {
+  public string CommandID {
     get { return commandID_; }
     set {
-      commandID_ = value;
+      commandID_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
@@ -1890,7 +1890,7 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override int GetHashCode() {
     int hash = 1;
-    if (CommandID != 0L) hash ^= CommandID.GetHashCode();
+    if (CommandID.Length != 0) hash ^= CommandID.GetHashCode();
     if (Command.Length != 0) hash ^= Command.GetHashCode();
     if (CommandOutput.Length != 0) hash ^= CommandOutput.GetHashCode();
     if (_unknownFields != null) {
@@ -1911,9 +1911,9 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
     output.WriteRawMessage(this);
   #else
-    if (CommandID != 0L) {
-      output.WriteRawTag(8);
-      output.WriteInt64(CommandID);
+    if (CommandID.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(CommandID);
     }
     if (Command.Length != 0) {
       output.WriteRawTag(18);
@@ -1933,9 +1933,9 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
-    if (CommandID != 0L) {
-      output.WriteRawTag(8);
-      output.WriteInt64(CommandID);
+    if (CommandID.Length != 0) {
+      output.WriteRawTag(10);
+      output.WriteString(CommandID);
     }
     if (Command.Length != 0) {
       output.WriteRawTag(18);
@@ -1955,8 +1955,8 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public int CalculateSize() {
     int size = 0;
-    if (CommandID != 0L) {
-      size += 1 + pb::CodedOutputStream.ComputeInt64Size(CommandID);
+    if (CommandID.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(CommandID);
     }
     if (Command.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Command);
@@ -1976,7 +1976,7 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
     if (other == null) {
       return;
     }
-    if (other.CommandID != 0L) {
+    if (other.CommandID.Length != 0) {
       CommandID = other.CommandID;
     }
     if (other.Command.Length != 0) {
@@ -2004,8 +2004,8 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
           break;
-        case 8: {
-          CommandID = input.ReadInt64();
+        case 10: {
+          CommandID = input.ReadString();
           break;
         }
         case 18: {
@@ -2035,8 +2035,8 @@ public sealed partial class AgentSingleCommandOutput : pb::IMessage<AgentSingleC
         default:
           _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
           break;
-        case 8: {
-          CommandID = input.ReadInt64();
+        case 10: {
+          CommandID = input.ReadString();
           break;
         }
         case 18: {

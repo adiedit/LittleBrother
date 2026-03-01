@@ -49,15 +49,15 @@ internal class Program
         }
         return str;
     }
-
+    public static Dictionary<string, Net> AgentIDAndItsSocket = new Dictionary<string, Net>();
     public static void AdminManagmentThread()
     {
         string SpecialSessionID = GenerateRandomString();
         Console.WriteLine("Admin Session ID: " + SpecialSessionID);
-        ClientRSA clientRSA = new ClientRSA();
+        ClientRSA clientRSAA = new ClientRSA();
         //clientRSA.MakeFolderForKeys("keys");
-        clientRSA.SetPrivateKeyFromFile("keys/server_private_key.pem");
-        Console.WriteLine(clientRSA.GetPrivateKey());
+        clientRSAA.SetPrivateKeyFromFile("keys/server_private_key.pem");
+        Console.WriteLine(clientRSAA.GetPrivateKey());
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.AdministrationPort));
@@ -65,13 +65,13 @@ internal class Program
         {
             try
             {
-                socket.Listen(0);
+                socket.Listen(1);
                 Socket sock = socket.Accept();
                 byte[] MSG = new byte[1024];
                 int len = sock.Receive(MSG);
                 Array.Resize(ref MSG, len);
                 MessageFormating MF = new MessageFormating();
-                MSG = clientRSA.DecryptData(MSG);
+                MSG = clientRSAA.DecryptData(MSG);
                 Console.WriteLine(Encoding.UTF8.GetString(MSG));
                 if (Encoding.UTF8.GetString(MSG) != MF.ConvertToServerReadableMessage(SpecialSessionID))
                 {
@@ -150,6 +150,10 @@ internal class Program
                                     case "SCREENSHOTS":
                                         net.SendEncryptedLenAndBytesToServer(GetAllScreenshots(RequestSplited[1]).ToByteArray());
                                         break;
+                                    case "COMMANDS":
+                                        net.SendEncryptedLenAndBytesToServer(GetCommandOutputs(RequestSplited[1]).ToByteArray());
+                                        break;
+
                                 }
                                 break;
                             case "ADD_CONNECTED_COMPUTER":
@@ -175,6 +179,9 @@ internal class Program
                                     case "ADD_LAST_RULE":
                                         AddRule(RequestSplited[2], new AgentSingleRuleo(data).GetRule());
                                         break;
+                                    case "SEND_COMMAND_TO_AGENT":
+                                        SendCommandToAgent(RequestSplited[2], Encoding.UTF8.GetString(data));
+                                        break;
                                 }
                                 break;
                             default:
@@ -188,6 +195,84 @@ internal class Program
                 Console.WriteLine("Something went wrong with AdminManagement\n" + ex.ToString());
             }
         }
+    }
+
+    public static void SendCommandToAgent(string Computer_ID, string command)
+    {
+        if (AgentIDAndItsSocket[Computer_ID].IsOnline())
+        {
+            Net AgentNet = AgentIDAndItsSocket[Computer_ID];
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            Random rand = new Random();
+            int randValue = rand.Next(0, int.MaxValue);
+            string[] split = command.Split(Protocol.Delimiters.Field);
+            if (split.Length > 2)
+            {
+                Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
+            }
+            else
+            {
+                switch (split[0])
+                {
+                    case "cmd":
+                        AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                        AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer + Protocol.Delimiters.Interrupt + randValue + Protocol.Delimiters.Interrupt + split[1]);
+                        break;
+                    case "Power":
+                        switch (split[1])
+                        {
+                            case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown:
+                                AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power  + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown);
+                                break;
+                        }
+                        break;
+                    case "Agent":
+                        switch (split[1])
+                        {
+                            case "Restart":
+                                AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart);
+                                break;
+                            default:
+                                Console.WriteLine("Unknown Agent command. Use 'Restart'.");
+                                break;
+                        }
+                        break;
+                }
+                return;
+            }
+        }
+    }
+    public static AgentMultipleCommandOutputso GetCommandOutputs(string Computer_ID)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+        List<AgentSingleCommandOutputo> commandList = new List<AgentSingleCommandOutputo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            command,
+            output
+        FROM 
+            command_output_log",
+            postgres.GetConnection()))
+        {
+
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string commandId = reader.GetInt64(0).ToString();
+                    string command = reader.GetString(1);
+                    string commandOutput = reader.IsDBNull(2) ? "" : reader.GetString(2);
+
+                    commandList.Add(new AgentSingleCommandOutputo(commandId, command, commandOutput));
+                }
+            }
+        }
+
+        return new AgentMultipleCommandOutputso(commandList);
     }
     public static AgentMultipleScreenShoto GetAllScreenshots(string Computer_ID)
     {
@@ -764,7 +849,7 @@ internal class Program
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
         socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
-        socket.Listen(0);
+        socket.Listen(1);
         Socket sock = socket.Accept();
 
 
@@ -804,7 +889,6 @@ internal class Program
         //    //AgentDatabaseUsage.PrintAllMessages(postgres);
         //}
     }
-
     public static void ServerFunction(Socket sock, byte[] oldKey = null)
     {
         string NewstVersion = "V1.1";
@@ -859,6 +943,7 @@ internal class Program
                                 PostgresUsage postgres = AgentDatabaseUsage.SetupConnection("wdad1");
                                 net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
                                 AgentDatabaseUsage.ClearCommandOutputLog(postgres);
+                                AgentIDAndItsSocket.Add("wdad1", net);
                                 Functionality.CommandAndReceiveMessagesFromAgent(postgres, net);
                             }
                         }
@@ -941,7 +1026,7 @@ internal class Program
                             Thread.Sleep(2);
                         }
                     }
-
+                    
                     Console.WriteLine("Sending EOF marker...");
                     net.SendEncryptedStringToServer("0");
 

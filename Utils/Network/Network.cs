@@ -12,9 +12,9 @@ namespace Network
 {
     public class Net
     {
-        private static Socket sock;
-        private static MessageFormating MF = new MessageFormating();
-        private static SymmetricKey Skey;
+        private Socket sock;
+        private MessageFormating MF = new MessageFormating();
+        private SymmetricKey Skey;
 
         public SymmetricKey GetSymmetricKey()
         {
@@ -115,6 +115,9 @@ namespace Network
         {
             sock.Send(message);
         }
+        public bool IsOnline() {
+            return sock.Connected;
+        }
     }
 
     public class MessageFormating
@@ -139,7 +142,7 @@ namespace Network
     public class ClientRSA
     {
 
-        static RSACryptoServiceProvider rsa;
+        private RSACryptoServiceProvider rsa;
 
         public ClientRSA(RSACryptoServiceProvider rsaa)
         {

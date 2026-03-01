@@ -482,6 +482,8 @@ namespace ServerGUIManagement
             AgentInfo_Label_ConnectedClient.Text = info.GetClientID();
             AgentInfo_Label_CurrentVersion.Text = info.GetVersion();
             AgentInfo_Label_ConnectionState.Text = info.IsOnline() ? "Online" : "Offline";
+            if (info.IsOnline())
+                AgentInfo_Button_Commands.Visible = true;
             AgentInfo_RichText_Description.Text = info.GetDescription();
             if (info.IsRequireSupport())
             {
@@ -1012,13 +1014,14 @@ namespace ServerGUIManagement
             byte[] received = net.ReceiveDecryptedMessageToBytes(size);
             AgentMultipleScreenShoto lastrule = new AgentMultipleScreenShoto(received);
             CreateAndSortAgentScreenshotsFile(lastrule.GetList());
-             AgentInfo_Button_Screenshots.Enabled = true;
+            AgentInfo_Button_Screenshots.Enabled = true;
 
         }
         private void CreateAndSortAgentScreenshotsFile(List<AgentSingleScreenShoto> screenshots)
         {
             List<AgentSingleScreenShoto> sorted = screenshots.OrderByDescending(x => x.GetTimestamp()).ToList();
-            if (!Directory.Exists("ScreenShots")) { 
+            if (!Directory.Exists("ScreenShots"))
+            {
                 Directory.CreateDirectory("ScreenShots");
             }
             foreach (var screenshot in sorted)
@@ -1077,6 +1080,102 @@ namespace ServerGUIManagement
             AgentMessageSpliter_GroupBox.Visible = false;
             AgentRule_GroupBox.Visible = false;
             ClearAgentRulePanel();
+        }
+        private void InsertAgentCommandFromListToPanel(AgentSingleCommandOutputo command)
+        {
+            AgentCommand_RichText_LastCommand.Text = command.GetCommand();
+            AgentCommand_RichBox_LastOutput.Text = command.GetCommandOutput();
+            AgentCommand_Label_ID.Text = $"{command.GetCommandID()}";
+        }
+        private void FindCommandInListByID(List<AgentSingleCommandOutputo> outputos, string ID) { 
+            foreach (var command in outputos)
+            {
+                if (command.GetCommandID() == ID)
+                {
+                    InsertAgentCommandFromListToPanel(command);
+                    return;
+                }
+            }
+        }
+        private void SetUpAgentCommandPanel(string AgentID)
+        {
+            AgentCommand_RichText_Command.Text = "";
+            AgentCommand_ListBox_CommandList.Items.Clear();
+            net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + AgentID + Protocol.Delimiters.Program + "COMMANDS");
+            int size = int.Parse(net.ReceiveDecryptedMessageToString());
+            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            AgentMultipleCommandOutputso commands = new AgentMultipleCommandOutputso(received);
+            var commandsList = commands.GetList();
+            foreach (var command in commandsList)
+            {
+                AgentCommand_ListBox_CommandList.Items.Add(command.ToString());
+            }
+            AgentCommand_ListBox_CommandList.DoubleClick += (sender, e) =>
+           {
+               ListBox list = (ListBox)sender;
+               if (list.SelectedItem != null)
+               {
+                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                   FindCommandInListByID(commandsList, ID);
+                   //InsertAgentCommandFromListToPanel(command);
+               }
+           };
+            AgentCommand_ListBox_CommandList.KeyUp += (sender, e) =>
+           {
+               ListBox list = (ListBox)sender;
+               if (list.SelectedItem != null)
+               {
+                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                   var command = commandsList.Find(x => $"{x.GetCommandID()}" == ID);
+                   InsertAgentCommandFromListToPanel(command);
+               }
+           };
+            AgentCommand_ListBox_CommandList.KeyDown += (sender, e) =>
+           {
+               ListBox list = (ListBox)sender;
+               if (list.SelectedItem != null)
+               {
+                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                   var command = commandsList.Find(x => $"{x.GetCommandID()}" == ID);
+                   InsertAgentCommandFromListToPanel(command);
+               }
+           };
+        }
+
+        private void AgentCommand_Button_Send_Click(object sender, EventArgs e)
+        {
+            if (!string.IsNullOrEmpty(AgentCommand_RichText_Command.Text))
+            {
+                AgentCommand_Button_Send.Enabled = false;
+                net.SendEncryptedStringToServer("INCOMING_MESSAGE" + Protocol.Delimiters.Program + "SEND_COMMAND_TO_AGENT" + Protocol.Delimiters.Program + CurrentAgentID);
+                net.SendEncryptedLenAndBytesToServer(Encoding.UTF8.GetBytes(AgentCommand_RichText_Command.Text));
+                Thread.Sleep(2000);
+                SetUpAgentCommandPanel(CurrentAgentID);
+                AgentCommand_Button_Send.Enabled = true;
+            }
+        }
+
+        private void AgentInfo_Button_Commands_Click(object sender, EventArgs e)
+        {
+            SetUpAgentCommandPanel(CurrentAgentID);
+            AgentMessageSpliter_GroupBox.Visible = true;
+            AgentRule_GroupBox.Visible = true;
+            AgentCommand_GroupBox.Visible = true;
+        }
+        private void ClearAgentCommandPanel()
+        {
+            AgentCommand_RichText_Command.Text = "";
+            AgentCommand_RichText_LastCommand.Text = "";
+            AgentCommand_RichBox_LastOutput.Text = "";
+            AgentCommand_Label_ID.Text = "";
+            AgentCommand_ListBox_CommandList.Items.Clear();
+        }
+        private void AgentCommand_Button_Back_Click(object sender, EventArgs e)
+        {
+            AgentMessageSpliter_GroupBox.Visible = false;
+            AgentCommand_GroupBox.Visible = false;
+            AgentRule_GroupBox.Visible = false;
+            ClearAgentCommandPanel();
         }
     }
 }

@@ -42,7 +42,7 @@ message AgentListInfo {
 
 
 message AgentSingleCommandOutput {
-    int64 CommandID = 1; 
+    string CommandID = 1; 
     string command = 2;
     string commandOutput = 3;
 }

@@ -879,4 +879,106 @@ namespace Serialize_Protobuf_Management
             return multipleScreenshots.ToByteArray();
         }
     }
+    public class AgentSingleCommandOutputo
+    {
+        private AgentSingleCommandOutput singleCommand;
+
+        public AgentSingleCommandOutputo(string commandId, string command, string commandOutput)
+        {
+            singleCommand = new AgentSingleCommandOutput()
+            {
+                CommandID = commandId,
+                Command = command,
+                CommandOutput = commandOutput
+            };
+        }
+
+        public AgentSingleCommandOutputo(AgentSingleCommandOutput singleCommand)
+        {
+            this.singleCommand = singleCommand;
+        }
+
+        public AgentSingleCommandOutputo(byte[] bytes)
+        {
+            singleCommand = AgentSingleCommandOutput.Parser.ParseFrom(bytes);
+        }
+
+        public AgentSingleCommandOutput GetAgentSingleCommandOutput() { return singleCommand; }
+
+        public string GetCommandID() { return singleCommand.CommandID; }
+        public void SetCommandID(string commandId) { singleCommand.CommandID = commandId; }
+
+        public string GetCommand() { return singleCommand.Command; }
+        public void SetCommand(string command) { singleCommand.Command = command; }
+
+        public string GetCommandOutput() { return singleCommand.CommandOutput; }
+        public void SetCommandOutput(string commandOutput) { singleCommand.CommandOutput = commandOutput; }
+
+        public byte[] ToByteArray() { return singleCommand.ToByteArray(); }
+
+        public override string ToString()
+        {
+            return "ID: " + GetCommandID() + " Command: " + GetCommand();
+        }
+    }
+
+    public class AgentMultipleCommandOutputso
+    {
+        private AgentMultipleCommandOutputs multipleCommands = new AgentMultipleCommandOutputs();
+
+        public AgentMultipleCommandOutputso(List<AgentSingleCommandOutput> commands)
+        {
+            multipleCommands.ListOfCommands.Clear();
+            multipleCommands.ListOfCommands.AddRange(commands);
+        }
+
+        public AgentMultipleCommandOutputso(List<AgentSingleCommandOutputo> commands)
+        {
+            multipleCommands.ListOfCommands.Clear();
+            foreach (var command in commands)
+            {
+                multipleCommands.ListOfCommands.Add(command.GetAgentSingleCommandOutput());
+            }
+        }
+
+        public AgentMultipleCommandOutputso(AgentMultipleCommandOutputs commands)
+        {
+            this.multipleCommands = commands;
+        }
+
+        public AgentMultipleCommandOutputso(byte[] bytes)
+        {
+            multipleCommands = AgentMultipleCommandOutputs.Parser.ParseFrom(bytes);
+        }
+
+        public List<AgentSingleCommandOutputo> GetList()
+        {
+            List<AgentSingleCommandOutputo> list = new List<AgentSingleCommandOutputo>();
+            foreach (var command in multipleCommands.ListOfCommands)
+            {
+                list.Add(new AgentSingleCommandOutputo(command));
+            }
+            return list;
+        }
+
+        public void AddCommand(AgentSingleCommandOutputo command)
+        {
+            multipleCommands.ListOfCommands.Add(command.GetAgentSingleCommandOutput());
+        }
+
+        public void ClearCommands()
+        {
+            multipleCommands.ListOfCommands.Clear();
+        }
+
+        public int GetCount()
+        {
+            return multipleCommands.ListOfCommands.Count;
+        }
+
+        public byte[] ToByteArray()
+        {
+            return multipleCommands.ToByteArray();
+        }
+    }
 }
