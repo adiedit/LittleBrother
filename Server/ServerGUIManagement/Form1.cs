@@ -518,9 +518,12 @@ namespace ServerGUIManagement
         {
             if (IsInChangeUserInfoState)
             {
-                net.SendEncryptedStringToServer("CHANGE_AGENT_CLIENT_ID" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + AgentInfo_TextBox_ChangeClient.Text);
-                AgentInfo_TextBox_ChangeClient.Visible = false;
-                AgentInfo_Label_ConnectedClient.Text = AgentInfo_TextBox_ChangeClient.Text;
+                if (!string.IsNullOrEmpty(AgentInfo_TextBox_ChangeClient.Text))
+                {
+                    net.SendEncryptedStringToServer("CHANGE_AGENT_CLIENT_ID" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + AgentInfo_TextBox_ChangeClient.Text);
+                    AgentInfo_Label_ConnectedClient.Text = AgentInfo_TextBox_ChangeClient.Text;
+                }
+                AgentInfo_TextBox_ChangeClient.Visible = false; 
                 AgentInfo_TextBox_ChangeClient.Text = "";
                 AgentInfo_Label_ConnectedClient.Visible = true;
             }
