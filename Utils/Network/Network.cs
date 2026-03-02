@@ -57,10 +57,18 @@ namespace Network
         }
         public string ReceiveMessageToString(int size = 1024)
         {
-            byte[] buffer = new byte[size];
-            int received = sock.Receive(buffer, 0, buffer.Length, 0);
-            Array.Resize(ref buffer, received);
-            return Encoding.UTF8.GetString(buffer);
+            try
+            {
+                byte[] buffer = new byte[size];
+                int received = sock.Receive(buffer, 0, buffer.Length, 0);
+                Array.Resize(ref buffer, received);
+                return Encoding.UTF8.GetString(buffer);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error receiving message: {ex.Message}");
+                return string.Empty;
+            }
         }
         public string ReceiveDecryptedMessageToString(int size = 1024)
         {
@@ -117,6 +125,10 @@ namespace Network
         }
         public bool IsOnline() {
             return sock.Connected;
+        }
+        public void CloseConnection()
+        {
+            sock.Close();
         }
     }
 

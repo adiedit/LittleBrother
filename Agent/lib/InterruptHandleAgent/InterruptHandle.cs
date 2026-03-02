@@ -1,9 +1,14 @@
 ﻿using Crypto;
+using Functions;
+using Google.Protobuf;
 using Network;
+using System;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using System.Text;
 using SystemLibrary;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace InterruptAgent
 {
@@ -86,8 +91,9 @@ namespace InterruptAgent
                         string AgentAction = InterruptAndArgs[1];
                         if (AgentAction == Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart)
                         {
-                            Console.WriteLine(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
-                            Process.Start(System.Diagnostics.Process.GetCurrentProcess().MainModule.FileName);
+                            net.SendEncryptedStringToServer("CLOSE_CONNECTION");
+                            Console.WriteLine(Assembly.GetEntryAssembly().Location[..^4] + ".exe");
+                            Process.Start(Assembly.GetEntryAssembly().Location[..^4] + ".exe", "");
                             Environment.Exit(0);
                         }
                         break;

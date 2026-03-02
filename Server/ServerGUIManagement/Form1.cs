@@ -523,7 +523,7 @@ namespace ServerGUIManagement
                     net.SendEncryptedStringToServer("CHANGE_AGENT_CLIENT_ID" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + AgentInfo_TextBox_ChangeClient.Text);
                     AgentInfo_Label_ConnectedClient.Text = AgentInfo_TextBox_ChangeClient.Text;
                 }
-                AgentInfo_TextBox_ChangeClient.Visible = false; 
+                AgentInfo_TextBox_ChangeClient.Visible = false;
                 AgentInfo_TextBox_ChangeClient.Text = "";
                 AgentInfo_Label_ConnectedClient.Visible = true;
             }
@@ -947,6 +947,8 @@ namespace ServerGUIManagement
         {
             ClearMessageOnMessageSpliterPanel();
             AgentMessageSpliter_GroupBox.Visible = false;
+            SetUpAgentInfoPanel(CurrentAgentID, false);
+
         }
 
         private void AgentMessageSpliter_Button_Refresh_Click(object sender, EventArgs e)
@@ -1090,7 +1092,8 @@ namespace ServerGUIManagement
             AgentCommand_RichBox_LastOutput.Text = command.GetCommandOutput();
             AgentCommand_Label_ID.Text = $"{command.GetCommandID()}";
         }
-        private void FindCommandInListByID(List<AgentSingleCommandOutputo> outputos, string ID) { 
+        private void FindCommandInListByID(List<AgentSingleCommandOutputo> outputos, string ID)
+        {
             foreach (var command in outputos)
             {
                 if (command.GetCommandID() == ID)
@@ -1120,7 +1123,6 @@ namespace ServerGUIManagement
                {
                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
                    FindCommandInListByID(commandsList, ID);
-                   //InsertAgentCommandFromListToPanel(command);
                }
            };
             AgentCommand_ListBox_CommandList.KeyUp += (sender, e) =>
@@ -1129,8 +1131,7 @@ namespace ServerGUIManagement
                if (list.SelectedItem != null)
                {
                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
-                   var command = commandsList.Find(x => $"{x.GetCommandID()}" == ID);
-                   InsertAgentCommandFromListToPanel(command);
+                   FindCommandInListByID(commandsList, ID);
                }
            };
             AgentCommand_ListBox_CommandList.KeyDown += (sender, e) =>
@@ -1139,8 +1140,7 @@ namespace ServerGUIManagement
                if (list.SelectedItem != null)
                {
                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
-                   var command = commandsList.Find(x => $"{x.GetCommandID()}" == ID);
-                   InsertAgentCommandFromListToPanel(command);
+                   FindCommandInListByID(commandsList, ID);
                }
            };
         }
@@ -1175,10 +1175,12 @@ namespace ServerGUIManagement
         }
         private void AgentCommand_Button_Back_Click(object sender, EventArgs e)
         {
+            SetUpAgentInfoPanel(CurrentAgentID, false);
             AgentMessageSpliter_GroupBox.Visible = false;
             AgentCommand_GroupBox.Visible = false;
             AgentRule_GroupBox.Visible = false;
             ClearAgentCommandPanel();
         }
+
     }
 }

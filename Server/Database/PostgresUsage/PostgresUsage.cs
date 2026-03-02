@@ -11,49 +11,61 @@ namespace PostgresUsageClass
     public static class PostgresAdminManagementUsage {
         public static void SendCommandToAgent(string Computer_ID, string command, Dictionary<string, Net> AgentIDAndItsSocket)
         {
-            if (AgentIDAndItsSocket[Computer_ID].IsOnline())
-            {
-                Net AgentNet = AgentIDAndItsSocket[Computer_ID];
-                PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
-                Random rand = new Random();
-                int randValue = rand.Next(0, int.MaxValue);
-                string[] split = command.Split(Protocol.Delimiters.Field);
-                if (split.Length > 2)
+            try {
+                if (AgentIDAndItsSocket.ContainsKey(Computer_ID))
                 {
-                    Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
-                }
-                else
-                {
-                    switch (split[0])
+                    if (AgentIDAndItsSocket[Computer_ID].IsOnline())
                     {
-                        case "cmd":
-                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
-                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer + Protocol.Delimiters.Interrupt + randValue + Protocol.Delimiters.Interrupt + split[1]);
-                            break;
-                        case "Power":
-                            switch (split[1])
+                        Net AgentNet = AgentIDAndItsSocket[Computer_ID];
+                        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+                        Random rand = new Random();
+                        int randValue = rand.Next(0, int.MaxValue);
+                        string[] split = command.Split(Protocol.Delimiters.Field);
+                        if (split.Length > 2)
+                        {
+                            Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
+                        }
+                        else
+                        {
+                            switch (split[0])
                             {
-                                case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown:
+                                case "cmd":
                                     AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
-                                    AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown);
+                                    AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer + Protocol.Delimiters.Interrupt + randValue + Protocol.Delimiters.Interrupt + split[1]);
+                                    break;
+                                case "Power":
+                                    switch (split[1])
+                                    {
+                                        case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown:
+                                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown);
+                                            break;
+                                    }
+                                    break;
+                                case "Agent":
+                                    switch (split[1])
+                                    {
+                                        case "Restart":
+                                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart);
+                                            break;
+                                        default:
+                                            Console.WriteLine("Unknown Agent command. Use 'Restart'.");
+                                            break;
+                                    }
                                     break;
                             }
-                            break;
-                        case "Agent":
-                            switch (split[1])
-                            {
-                                case "Restart":
-                                    AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
-                                    AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart);
-                                    break;
-                                default:
-                                    Console.WriteLine("Unknown Agent command. Use 'Restart'.");
-                                    break;
-                            }
-                            break;
+                            return;
+                        }
                     }
-                    return;
+                    else
+                    {
+                        AgentIDAndItsSocket.Remove(Computer_ID);
+                    }
                 }
+        } catch (Exception ex)
+            {
+                Console.WriteLine("Error sending command to agent: " + ex.ToString());
             }
         }
         public static AgentMultipleCommandOutputso GetCommandOutputs(string Computer_ID)
