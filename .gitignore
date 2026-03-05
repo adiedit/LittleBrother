@@ -54,5 +54,8 @@ Server/Database/PostgresUsage/obj/
 Server/Database/PostgresUsage/bin/
 Server/lib/HandleCommandProtoBufMSG/bin/
 Server/lib/HandleCommandProtoBufMSG/obj/
+Installer/obj/
+Installer/bin/
+Installer/Installer.csproj.user
 
 
