@@ -673,6 +673,19 @@ namespace PostgresUsageClass
 
     public static class ManagementDatabaseUsage
     {
+        public static bool ComputerIdExists(string computerId)
+        {
+            PostgresUsage postgres = SetupConnection();
+            using (var cmd = new NpgsqlCommand(
+                "SELECT EXISTS(SELECT 1 FROM agent_data WHERE computer_id = @computer_id)",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                bool res = (bool)cmd.ExecuteScalar();
+                postgres.CloseAll();
+                return res;
+            }
+        }
         public static void CreateDatabaseForAgent(string computerId)
         {
             PostgresUsage postgres = SetupConnection();
@@ -1240,6 +1253,7 @@ VALUES (
                                           "command TEXT NOT NULL," +
                                           "output TEXT" +
                                           ");");
+            postgres.ExecuteWithOutOutput("INSERT INTO rules(rules) VALUES('<rule><once>System.GetCurrentWorkingProcesses()</once></rule>')");
         }
         public static PostgresUsage SetupConnection(string database)
         {

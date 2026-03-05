@@ -15,6 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\Utils\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\Utils\System\SystemLibrary.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System;
 using System.Diagnostics;
+using System.Management;
 using System.Reflection;
 
 namespace SystemLibrary
@@ -64,6 +65,19 @@ namespace SystemLibrary
 
             process.StartInfo.RedirectStandardOutput = true;
             process.Start();
+        }
+        public static string getCpuID()
+        {
+            ManagementClass management = new ManagementClass("win32_processor");
+            ManagementObjectCollection managementObjectCollection = management.GetInstances();
+
+            foreach (var managementObject in managementObjectCollection)
+            {
+                var cpuid = managementObject.Properties["processorID"].Value.ToString();
+                return cpuid;
+            }
+
+            return "";
         }
     }
 }

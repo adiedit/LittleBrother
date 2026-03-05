@@ -26,7 +26,7 @@ namespace Functions
             SymmetricKey Skey = new SymmetricKey(symmetricKey);
             Net net = new Net(sock, symmetricKey);
 
-            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.FirstMessage);
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.FirstMessage + " Computer ID: " + SystemFunctions.getCpuID());
 
             string answer = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(answer))

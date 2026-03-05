@@ -62,7 +62,7 @@ namespace Installer
             string response = net.ReceiveDecryptedMessageToString();
             if (response == "CONFIRM_SPECIAL_ID")
             {
-                net.SendEncryptedStringToServer("CONNECT_COMPUTER_ID_TO_SPECIAL" + Protocol.Delimiters.Program + getCpuID());
+                net.SendEncryptedStringToServer("CONNECT_COMPUTER_ID_TO_SPECIAL" + Protocol.Delimiters.Program + SystemLibrary.SystemFunctions.getCpuID());
                 if (net.ReceiveDecryptedMessageToString() == "CONFIRM_CONNECTION")
                 {
                     net.ReceiveDecryptedMessageToString();
@@ -81,19 +81,6 @@ namespace Installer
                 MessageBox.Show("Failed to connect computer ID to special ID. Please try again.");
                 Environment.Exit(1);
             }
-        }
-        private static string getCpuID()
-        {
-            ManagementClass management = new ManagementClass("win32_processor");
-            ManagementObjectCollection managementObjectCollection = management.GetInstances();
-
-            foreach (var managementObject in managementObjectCollection)
-            {
-                var cpuid = managementObject.Properties["processorID"].Value.ToString();
-                return cpuid;
-            }
-
-            return "";
         }
     }
 }

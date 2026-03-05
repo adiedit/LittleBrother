@@ -405,101 +405,109 @@ internal class Program
 
             string MSG = net.ReceiveDecryptedMessageToString();
             Console.WriteLine("Received Message: " + MSG);
-            string AgentVersion = MSG.Split("is ")[1];
+            string AgentVersion = MSG.Split("is ")[1].Split(" ")[0];
+            string ComputerId = MSG.Split("Computer ID: ")[1].ToLower();
+            Console.WriteLine("Computer ID is: " + ComputerId);
             Console.WriteLine("Agent Version is: " + AgentVersion);
-
-            if (AgentVersion == NewstVersion)
+            if (ManagementDatabaseUsage.ComputerIdExists(ComputerId))
             {
-                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.None);
-                Console.WriteLine("Agent is up to date.");
-                MSG = net.ReceiveDecryptedMessageToString();
-                if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Test)
+                if (AgentVersion == NewstVersion)
                 {
-                    net.SendEncryptedStringToServer("whoami");
+                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.None);
+                    Console.WriteLine("Agent is up to date.");
                     MSG = net.ReceiveDecryptedMessageToString();
-                    if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Fail)
+                    if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Test)
                     {
-                        Console.WriteLine("Agent failed whoami command.");
-                        return;
-                    }
-                    Console.WriteLine("Received whoami output: " + MSG);
-                    MSG = net.ReceiveDecryptedMessageToString();
-                    if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.WaitToConfirm)
-                    {
-                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ServerConfirm);
-                        byte[] MsgOrKey = net.ReceiveDecryptedMessageToBytes();
-                        try { 
-                            MSG = Encoding.UTF8.GetString(MsgOrKey);
-                            Console.WriteLine(MSG);
-                        }catch {
-                            Console.WriteLine("Received old key from Agent for confirmation.");
-                        }
-                        if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand)
+                        net.SendEncryptedStringToServer("whoami");
+                        MSG = net.ReceiveDecryptedMessageToString();
+                        if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.Fail)
                         {
-                            Console.WriteLine("Agent is ready for commands.");
-                            MSG = net.ReceiveDecryptedMessageToString();
-                            if (MSG == Protocol.FunctionalMessages.RuleProcess.AskRules)
+                            Console.WriteLine("Agent failed whoami command.");
+                            return;
+                        }
+                        Console.WriteLine("Received whoami output: " + MSG);
+                        MSG = net.ReceiveDecryptedMessageToString();
+                        if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.WaitToConfirm)
+                        {
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ServerConfirm);
+                            byte[] MsgOrKey = net.ReceiveDecryptedMessageToBytes();
+                            try
                             {
-                                Console.WriteLine("Agent is asking for rules.");
-
-                                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.YesAnswer);
-                                PostgresUsage postgres = AgentDatabaseUsage.SetupConnection("wdad1");
-                                net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
-
-                                //
-                                //  This is for testing purposes
-                                //
-                                AgentDatabaseUsage.ClearCommandOutputLog(postgres);
-                                if (!AgentIDAndItsSocket.ContainsKey("wdad1"))
+                                MSG = Encoding.UTF8.GetString(MsgOrKey);
+                                Console.WriteLine(MSG);
+                            }
+                            catch
+                            {
+                                Console.WriteLine("Received old key from Agent for confirmation.");
+                            }
+                            if (MSG == Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand)
+                            {
+                                Console.WriteLine("Agent is ready for commands.");
+                                MSG = net.ReceiveDecryptedMessageToString();
+                                if (MSG == Protocol.FunctionalMessages.RuleProcess.AskRules)
                                 {
-                                    AgentIDAndItsSocket.Add("wdad1", net);
+                                    Console.WriteLine("Agent is asking for rules.");
+
+                                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.YesAnswer);
+                                    PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(ComputerId);
+                                    net.SendEncryptedStringToServer(AgentDatabaseUsage.GetLastRule(postgres));
+                                    AgentDatabaseUsage.ClearCommandOutputLog(postgres);
+                                    if (!AgentIDAndItsSocket.ContainsKey(ComputerId))
+                                    {
+                                        AgentIDAndItsSocket.Add(ComputerId, net);
+                                    }
+                                    else
+                                    {
+                                        AgentIDAndItsSocket.Remove(ComputerId);
+                                        AgentIDAndItsSocket.Add(ComputerId, net);
+                                    }
+                                    Functionality.CommandAndReceiveMessagesFromAgent(postgres, net);
+                                    return;
                                 }
-                                else {
-                                    AgentIDAndItsSocket.Remove("wdad1");
-                                    AgentIDAndItsSocket.Add("wdad1", net);
+                            }
+                            else
+                            {
+                                if (MsgOrKey == oldKey)
+                                {
+                                    Console.WriteLine("Agent confirmed old key successfully.");
+                                    net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.OldKeyConfirm);
+                                    ServerFunction(sock);
                                 }
-                                Functionality.CommandAndReceiveMessagesFromAgent(postgres, net);
+                                else
+                                    Console.WriteLine("Agent don't have the old key or the message was wrong");
                                 return;
                             }
                         }
                         else
                         {
-                            if (MsgOrKey == oldKey) { 
-                                Console.WriteLine("Agent confirmed old key successfully.");
-                                net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.OldKeyConfirm);
-                                ServerFunction(sock);
-                            }
-                            else
-                                Console.WriteLine("Agent don't have the old key or the message was wrong");
-                            return;
+                            Console.WriteLine("OTHER MESSAGE: " + MSG);
                         }
                     }
-                    else
+
+                }
+                else
+                {
+                    Console.WriteLine("Client is outdated. Sending update...");
+
+                    try
                     {
-                        Console.WriteLine("OTHER MESSAGE: " + MSG);
+                        SendNewestAgentFile(net);
+                        ServerFunction(sock, key);
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error sending update: {ex.Message}");
+                        Console.WriteLine($"Stack trace: {ex.StackTrace}");
                     }
                 }
-
             }
             else
             {
-                Console.WriteLine("Client is outdated. Sending update...");
-
-                try
-                {
-                    SendNewestAgentFile(net);
-                    ServerFunction(sock, key);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"Error sending update: {ex.Message}");
-                    Console.WriteLine($"Stack trace: {ex.StackTrace}");
-                }
+                Console.WriteLine("Key Exchange Failed.");
             }
         }
-        else
-        {
-            Console.WriteLine("Key Exchange Failed.");
+        else { 
+            Console.WriteLine("Computer ID does not exist on the Management database");
         }
     }
     public static void SendNewestAgentFile(Net net)
