@@ -9,7 +9,7 @@ CREATE TABLE messages (
 CREATE TABLE history_dump (
 	id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY,
 	condition VARCHAR(50),
-	site VARCHAR(50) NOT NULL,
+	site VARCHAR(32779) NOT NULL,
 	browser VARCHAR(20) NOT NULL,
 	profile VARCHAR(30) NOT NULL,
 	visit_time timestamp 
@@ -55,8 +55,11 @@ process_name VARCHAR(100) NOT NULL,
 working_time BIGINT NOT NULL,
 hostname VARCHAR(40)
 );
-/// ADD COMMAND OUTPUT
-
+CREATE TABLE command_output_log (
+id BIGSERIAL NOT NULL UNIQUE,
+command TEXT NOT NULL,
+output TEXT
+);
 
 ####### TESTING FILLUP #######
 

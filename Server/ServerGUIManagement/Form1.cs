@@ -140,8 +140,9 @@ namespace ServerGUIManagement
         private void SetUpBasicUserInfoPanel(string ID)
         {
             net.SendEncryptedStringToServer($"GIVE_BASIC_USER_INFO{Protocol.Delimiters.Program}{ID}");
-            string basicInfoLen = net.ReceiveDecryptedMessageToString();
-            byte[] received = net.ReceiveDecryptedMessageToBytes(int.Parse(basicInfoLen));
+            //string basicInfoLen = net.ReceiveDecryptedMessageToString();
+            //byte[] received = net.ReceiveDecryptedMessageToBytes(int.Parse(basicInfoLen));
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             CurrentUserID = ID;
             SetUpBasicUserInfoPanel(new userInfoo(received));
         }
@@ -310,8 +311,7 @@ namespace ServerGUIManagement
         private void GetAgentList()
         {
             net.SendEncryptedStringToServer($"GIVE_AGENT_LIST_INFO");
-            int size = int.Parse(net.ReceiveDecryptedMessageToString());
-            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             listInfo = new AgentListInfoo(received);
             AgentList_ListBox.Items.Clear();
             foreach (AgentSingleListInfoo info in listInfo.GetList())
@@ -347,7 +347,7 @@ namespace ServerGUIManagement
             AdminMainPage_Label_NewestVersion.Text = spliter[1];
             AdminMainPage_Label_OverallUsers.Text = spliter[2];
             AdminMainPage_Label_OverallAgents.Text = spliter[3];
-            string startupInfo = net.ReceiveDecryptedMessageToString(Protocol.Settings.NetworkSettings.MaxChunkSize);
+            string startupInfo = Encoding.UTF8.GetString(net.ReceiveHeavyDecryptedMessageToBytes());
             spliter = startupInfo.Split("\n");
             AdminMainPage_AllUsers_ListBox.Items.Clear();
             foreach (string line in spliter)
@@ -458,8 +458,7 @@ namespace ServerGUIManagement
         {
             CurrentAgentID = ID;
             net.SendEncryptedStringToServer("GIVE_AGENT_INFO" + Protocol.Delimiters.Program + ID);
-            int size = int.Parse(net.ReceiveDecryptedMessageToString());
-            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             AgentSingleInfoo info = new AgentSingleInfoo(received);
             SetUpAgentInfoPanel(info);
             if (OpenedFromUserInfo)
@@ -544,8 +543,7 @@ namespace ServerGUIManagement
                     AgentMessageSpliter_Label_3.Text = "Received Time : ";
                     AgentMessageSpliter_Label_MessageType.Text = "Messages";
                     net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "MESSAGES");
-                    int size = int.Parse(net.ReceiveDecryptedMessageToString());
-                    byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+                    byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
                     AgentMultipleMessagess info = new AgentMultipleMessagess(received);
                     DisplayMessagesListOnMessageSpliterPanel(info);
                     var messages = info.GetList();
@@ -594,8 +592,7 @@ namespace ServerGUIManagement
                     AgentMessageSpliter_Label_3.Text = "Received Time : ";
                     AgentMessageSpliter_Label_MessageType.Text = "Key Log Interval";
                     net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "KEYLOG");
-                    size = int.Parse(net.ReceiveDecryptedMessageToString());
-                    received = net.ReceiveDecryptedMessageToBytes(size);
+                    received = net.ReceiveHeavyDecryptedMessageToBytes();
                     AgentMultipleKeylogIntervalo infoo = new AgentMultipleKeylogIntervalo(received);
                     DisplayMessagesListOnMessageSpliterPanel(infoo);
                     var keylogs = infoo.GetList();
@@ -644,8 +641,7 @@ namespace ServerGUIManagement
                     AgentMessageSpliter_Label_3.Text = "WorkingTime : ";
                     AgentMessageSpliter_Label_MessageType.Text = "";
                     net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "PROCESS");
-                    size = int.Parse(net.ReceiveDecryptedMessageToString());
-                    received = net.ReceiveDecryptedMessageToBytes(size);
+                    received = net.ReceiveHeavyDecryptedMessageToBytes();
                     AgentMultipleProcessInfoo infooo = new AgentMultipleProcessInfoo(received);
                     DisplayMessagesListOnMessageSpliterPanel(infooo);
                     var processes = infooo.GetList();
@@ -694,8 +690,7 @@ namespace ServerGUIManagement
                     AgentMessageSpliter_Label_3.Text = "Received Time : ";
                     AgentMessageSpliter_Label_MessageType.Text = "History Dump Output";
                     net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "HISTORYDUMP");
-                    size = int.Parse(net.ReceiveDecryptedMessageToString());
-                    received = net.ReceiveDecryptedMessageToBytes(size);
+                    received = net.ReceiveHeavyDecryptedMessageToBytes();
                     AgentMultipleHistoryDumpo infoooo = new AgentMultipleHistoryDumpo(received);
                     DisplayMessagesListOnMessageSpliterPanel(infoooo);
                     var historydumps = infoooo.GetList();
@@ -746,8 +741,7 @@ namespace ServerGUIManagement
                     AgentMessageSpliter_Label_ReceivedTime.Text = "";
                     AgentMessageSpliter_Label_MessageType.Text = "Password Dump Output";
                     net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "PASSWORDDUMP");
-                    size = int.Parse(net.ReceiveDecryptedMessageToString());
-                    received = net.ReceiveDecryptedMessageToBytes(size);
+                    received = net.ReceiveHeavyDecryptedMessageToBytes();
                     AgentMultiplePasswordDumpo infooooo = new AgentMultiplePasswordDumpo(received);
                     DisplayMessagesListOnMessageSpliterPanel(infooooo);
                     var passworddumps = infooooo.GetList();
@@ -897,8 +891,7 @@ namespace ServerGUIManagement
                         net.SendEncryptedStringToServer("DELETE_MESSAGE" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper() + Protocol.Delimiters.Program + AgentMessageSpliter_Label_ID.Text);
                         ClearMessageOnMessageSpliterPanel(AgentMessageSpliter_Label_ID.Text);
                         net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper());
-                        int size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+                        byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
                         AgentMultipleMessagess info = new AgentMultipleMessagess(received);
                         DisplayMessagesListOnMessageSpliterPanel(info);
                         break;
@@ -906,8 +899,7 @@ namespace ServerGUIManagement
                         net.SendEncryptedStringToServer("DELETE_MESSAGE" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper() + Protocol.Delimiters.Program + AgentMessageSpliter_Label_ID.Text);
                         ClearMessageOnMessageSpliterPanel(AgentMessageSpliter_Label_ID.Text);
                         net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper());
-                        size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        received = net.ReceiveDecryptedMessageToBytes(size);
+                        received = net.ReceiveHeavyDecryptedMessageToBytes();
                         AgentMultipleKeylogIntervalo infoo = new AgentMultipleKeylogIntervalo(received);
                         DisplayMessagesListOnMessageSpliterPanel(infoo);
                         break;
@@ -915,8 +907,7 @@ namespace ServerGUIManagement
                         net.SendEncryptedStringToServer("DELETE_MESSAGE" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper() + Protocol.Delimiters.Program + AgentMessageSpliter_Label_ID.Text);
                         ClearMessageOnMessageSpliterPanel(AgentMessageSpliter_Label_ID.Text);
                         net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper());
-                        size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        received = net.ReceiveDecryptedMessageToBytes(size);
+                        received = net.ReceiveHeavyDecryptedMessageToBytes();
                         AgentMultipleProcessInfoo infooo = new AgentMultipleProcessInfoo(received);
                         DisplayMessagesListOnMessageSpliterPanel(infooo);
                         break;
@@ -924,8 +915,7 @@ namespace ServerGUIManagement
                         net.SendEncryptedStringToServer("DELETE_MESSAGE" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper() + Protocol.Delimiters.Program + AgentMessageSpliter_Label_ID.Text);
                         ClearMessageOnMessageSpliterPanel(AgentMessageSpliter_Label_ID.Text);
                         net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper());
-                        size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        received = net.ReceiveDecryptedMessageToBytes(size);
+                        received = net.ReceiveHeavyDecryptedMessageToBytes();
                         AgentMultipleHistoryDumpo infoooo = new AgentMultipleHistoryDumpo(received);
                         DisplayMessagesListOnMessageSpliterPanel(infoooo);
                         break;
@@ -933,8 +923,7 @@ namespace ServerGUIManagement
                         net.SendEncryptedStringToServer("DELETE_MESSAGE" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper() + Protocol.Delimiters.Program + AgentMessageSpliter_Label_ID.Text);
                         ClearMessageOnMessageSpliterPanel(AgentMessageSpliter_Label_ID.Text);
                         net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + LastMessageSpliterType.ToUpper());
-                        size = int.Parse(net.ReceiveDecryptedMessageToString());
-                        received = net.ReceiveDecryptedMessageToBytes(size);
+                        received = net.ReceiveHeavyDecryptedMessageToBytes();
                         AgentMultiplePasswordDumpo infooooo = new AgentMultiplePasswordDumpo(received);
                         DisplayMessagesListOnMessageSpliterPanel(infooooo);
                         break;
@@ -1015,8 +1004,7 @@ namespace ServerGUIManagement
         {
             AgentInfo_Button_Screenshots.Enabled = false;
             net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + CurrentAgentID + Protocol.Delimiters.Program + "SCREENSHOTS");
-            int size = int.Parse(net.ReceiveDecryptedMessageToString());
-            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             AgentMultipleScreenShoto lastrule = new AgentMultipleScreenShoto(received);
             CreateAndSortAgentScreenshotsFile(lastrule.GetList());
             AgentInfo_Button_Screenshots.Enabled = true;
@@ -1049,8 +1037,7 @@ namespace ServerGUIManagement
         private void SetupAgentRulePanel(string AgentID)
         {
             net.SendEncryptedStringToServer("GIVE_AGENT_CURRENT_RULE" + Protocol.Delimiters.Program + AgentID);
-            int size = int.Parse(net.ReceiveDecryptedMessageToString());
-            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             AgentSingleRuleo lastrule = new AgentSingleRuleo(received);
             AgentRule_RichText_CurrentRule.Text = lastrule.GetRule();
             AgentRule_Label_ID.Text = lastrule.GetID();
@@ -1108,8 +1095,7 @@ namespace ServerGUIManagement
             AgentCommand_RichText_Command.Text = "";
             AgentCommand_ListBox_CommandList.Items.Clear();
             net.SendEncryptedStringToServer("GIVE_ALL" + Protocol.Delimiters.Program + AgentID + Protocol.Delimiters.Program + "COMMANDS");
-            int size = int.Parse(net.ReceiveDecryptedMessageToString());
-            byte[] received = net.ReceiveDecryptedMessageToBytes(size);
+            byte[] received = net.ReceiveHeavyDecryptedMessageToBytes();
             AgentMultipleCommandOutputso commands = new AgentMultipleCommandOutputso(received);
             var commandsList = commands.GetList();
             foreach (var command in commandsList)
@@ -1117,32 +1103,32 @@ namespace ServerGUIManagement
                 AgentCommand_ListBox_CommandList.Items.Add(command.ToString());
             }
             AgentCommand_ListBox_CommandList.DoubleClick += (sender, e) =>
-           {
-               ListBox list = (ListBox)sender;
-               if (list.SelectedItem != null)
-               {
-                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
-                   FindCommandInListByID(commandsList, ID);
-               }
-           };
+            {
+                ListBox list = (ListBox)sender;
+                if (list.SelectedItem != null)
+                {
+                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                    FindCommandInListByID(commandsList, ID);
+                }
+            };
             AgentCommand_ListBox_CommandList.KeyUp += (sender, e) =>
-           {
-               ListBox list = (ListBox)sender;
-               if (list.SelectedItem != null)
-               {
-                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
-                   FindCommandInListByID(commandsList, ID);
-               }
-           };
+            {
+                ListBox list = (ListBox)sender;
+                if (list.SelectedItem != null)
+                {
+                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                    FindCommandInListByID(commandsList, ID);
+                }
+            };
             AgentCommand_ListBox_CommandList.KeyDown += (sender, e) =>
-           {
-               ListBox list = (ListBox)sender;
-               if (list.SelectedItem != null)
-               {
-                   string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
-                   FindCommandInListByID(commandsList, ID);
-               }
-           };
+            {
+                ListBox list = (ListBox)sender;
+                if (list.SelectedItem != null)
+                {
+                    string ID = betweenStrings(list.SelectedItem.ToString(), "ID: ", " ");
+                    FindCommandInListByID(commandsList, ID);
+                }
+            };
         }
 
         private void AgentCommand_Button_Send_Click(object sender, EventArgs e)

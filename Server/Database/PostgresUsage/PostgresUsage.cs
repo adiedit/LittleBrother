@@ -9,6 +9,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 namespace PostgresUsageClass
 {
     public static class PostgresAdminManagementUsage {
+
         public static void SendCommandToAgent(string Computer_ID, string command, Dictionary<string, Net> AgentIDAndItsSocket)
         {
             try {
@@ -147,6 +148,7 @@ namespace PostgresUsageClass
         }
         public static AgentSingleRuleo GetLastRule(string Computer_ID)
         {
+            Console.WriteLine("Trying to read from " + Computer_ID);
             PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
 
             using (var cmd = new NpgsqlCommand(@"
@@ -671,12 +673,69 @@ namespace PostgresUsageClass
 
     public static class ManagementDatabaseUsage
     {
+        public static void CreateDatabaseForAgent(string computerId)
+        {
+            PostgresUsage postgres = SetupConnection();
+            try
+            {
+                postgres.ExecuteWithOutOutput("CREATE DATABASE d" + computerId + ";");
+            }
+            catch (PostgresException ex) when (ex.SqlState == "42P04") // 42P04 = duplicate_database
+            {
+                Console.WriteLine("Database already exists for agent " + computerId + ", skipping creation.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Failed to create database for agent " + computerId + "\n" + ex.ToString());
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
 
+        public static void InsertAgentData(string computerId, string clientId, string name, bool isOnline, bool isRequireSupport, string version, string description, string problemDescription)
+        {
+            PostgresUsage postgres = SetupConnection();
+            using (var cmd = new NpgsqlCommand(@"
+INSERT INTO agent_data (
+    computer_id,
+    client_id,
+    is_online,
+    is_require_support,
+    version,
+    description,
+    problem_description
+)
+VALUES (
+    @computer_id,
+    @client_id,
+    @is_online,
+    @is_require_support,
+    @version,
+    @description,
+    @problem_description
+)",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                cmd.Parameters.AddWithValue("@client_id", clientId ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@name", name ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@is_online", isOnline);
+                cmd.Parameters.AddWithValue("@is_require_support", isRequireSupport);
+                cmd.Parameters.AddWithValue("@version", version);
+                cmd.Parameters.AddWithValue("@description", description);
+                cmd.Parameters.AddWithValue("@problem_description", problemDescription ?? (object)DBNull.Value);
+
+                cmd.ExecuteNonQuery();
+            }
+            postgres.CloseAll();
+        }
         public static PostgresUsage SetupConnection()
         {
             try
             {
-                return new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                return new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -689,7 +748,7 @@ namespace PostgresUsageClass
         {
             try
             {
-                postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                postgres = new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -748,19 +807,36 @@ namespace PostgresUsageClass
             }
         }
 
-        public static string GetClientIDByUsername(PostgresUsage postgres, string userName)
+        public static string GetClientIDByUsername(string userName)
+        {
+            PostgresUsage postgres = SetupConnection();
+            var reader = postgres.GetOutputFromExecution("SELECT client_id FROM login WHERE username = '" + userName + "';");
+            string res = reader.GetValue(0).ToString();
+            Console.WriteLine("Client ID for user " + userName + " is: " + res);
+            reader.Close();
+            postgres.CloseAll();
+            return res;
+        }
+        public static string GetClientIDByUsername(PostgresUsage postgres,string userName)
         {
             var reader = postgres.GetOutputFromExecution("SELECT client_id FROM login WHERE username = '" + userName + "';");
             string res = reader.GetValue(0).ToString();
             Console.WriteLine("Client ID for user " + userName + " is: " + res);
             reader.Close();
+            postgres.CloseAll();
             return res;
         }
 
-        public static void ConnectClientwithComputer(PostgresUsage postgres, string userName, string computerID)
+        public static void ConnectClientwithComputer(string client_id, string computerID)
         {
-            string clientID = GetClientIDByUsername(postgres, userName);
-            postgres.ExecuteWithOutOutput("INSERT INTO connected_computer(client_id, computer_id) VALUES('" + clientID + "', '" + computerID + "');");
+            PostgresUsage postgres = SetupConnection();
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO connected_computer(client_id, computer_id) VALUES(@clientid, @computerid);";
+            cmd.Parameters.AddWithValue("clientid", client_id);
+            cmd.Parameters.AddWithValue("computerid", computerID);
+            cmd.ExecuteNonQuery();
+            postgres.CloseAll();
         }
     }
 
@@ -1113,7 +1189,7 @@ namespace PostgresUsageClass
             }
         }
 
-        private static void CreateAgentDatabase(PostgresUsage postgres)
+        public static void CreateAgentDatabase(PostgresUsage postgres)
         {
             Console.WriteLine("Creating tables for new Agent Database...");
             postgres.ExecuteWithOutOutput("CREATE TABLE messages (" +
@@ -1169,56 +1245,59 @@ namespace PostgresUsageClass
         {
             try
             {
-                PostgresUsage postgres = new PostgresUsage($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                PostgresUsage postgres = new PostgresUsage(
+                    $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
                 return postgres;
             }
             catch (Exception ex)
             {
                 if (ex.HResult == -2147467259)
                 {
-                    Console.WriteLine("No data base Exist");
-                    Console.WriteLine("Trying to create new Database for that Agent");
-                    PostgresUsage postgres = null;
-                    try
-                    {
-                        postgres = ManagementDatabaseUsage.SetupConnection();
-                        postgres.ExecuteWithOutOutput($"CREATE DATABASE d{database};");
-                        postgres.CloseAll();
-                        postgres.Reconnect($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                    Console.WriteLine("No database exists. Creating new database for agent...");
 
-                    }
-                    catch (Exception exFatal)
-                    {
-                        if (ex.HResult == -2147467259)
-                        {
-                            Console.WriteLine("Fatal error, There's no management database");
-                            postgres.CloseAll();
-                            return null;
-                        }
-                        else
-                        {
-                            Console.WriteLine(exFatal.ToString());
-                            postgres.CloseAll();
-                            return null;
-                        }
-                    }
-                    if (postgres != null)
+                    ManagementDatabaseUsage.CreateDatabaseForAgent(database);
+
+                    PostgresUsage postgres = null;
+                    for (int i = 0; i < 10; i++)
                     {
                         try
                         {
-                            CreateAgentDatabase(postgres);
-                            return postgres;
+                            Thread.Sleep(200);
+                            postgres = new PostgresUsage(
+                                $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
+                            break;
                         }
-                        catch (Exception exFatal)
+                        catch
                         {
-                            Console.WriteLine(exFatal);
-                            postgres.CloseAll();
-                            return null;
+                            Console.WriteLine($"Waiting for database to be ready... attempt {i + 1}/10");
                         }
                     }
+
+                    if (postgres == null)
+                    {
+                        Console.WriteLine("Failed to connect to newly created agent database after 10 attempts.");
+                        return null;
+                    }
+
+                    try
+                    {
+                        CreateAgentDatabase(postgres);
+                    }
+                    catch (Exception createEx)
+                    {
+                        Console.WriteLine("Failed to initialize agent database tables:\n" + createEx.ToString());
+                        postgres.CloseAll();
+                        return null;
+                    }
+
+                    return postgres;
+                }
+                else
+                {
+                    Console.WriteLine("There's a problem connecting to Agent Database:\n" + ex.ToString());
+                    return null;
                 }
             }
-            return null;
         }
     }
 
