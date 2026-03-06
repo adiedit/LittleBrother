@@ -206,7 +206,7 @@ internal class Program
             }
         }
     }
-    public static void InstallerAndConnectorToAgentThread()
+    public async Task HandleMulipleInstallerConnections()
     {
         // Testing puposes for now
         Dictionary<string, string> OpenedAuthenticatedSessions = new Dictionary<string, string>();
@@ -222,94 +222,124 @@ internal class Program
             {
                 socket.Listen(1);
                 Socket sock = socket.Accept();
-                Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
-                while (net.IsOnline())
+                Task.Run(() => InstallerAndConnectorToAgent(sock, OpenedAuthenticatedSessions));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Something went wrong with one of the installer connections\n" + ex.ToString());
+            }
+        }
+    }
+    public static void InstallerAndConnectorToAgent(Socket sock, Dictionary<string, string> OpenedAuthenticatedSessions)
+    {
+
+        Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
+        while (net.IsOnline())
+        {
+            string[] spliter = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
+            if (spliter[0] == "CONFIRM_CONNECTION_FOR_INSTALLER")
+            {
+                Console.WriteLine("Received connection for installer with connection code: " + spliter[1]);
+                if (OpenedAuthenticatedSessions.ContainsKey(spliter[1]))
                 {
-                    string[] spliter = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
-                    if (spliter[0] == "CONFIRM_CONNECTION_FOR_INSTALLER")
+                    net.SendEncryptedStringToServer("CONFIRM_CONNECTION");
+                    string connection_code = spliter[1];
+                    spliter = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
+                    if (spliter[0] == "CONFIRM_SPECIAL_ID_FOR_INSTALLER")
                     {
-                        Console.WriteLine("Received connection for installer with connection code: " + spliter[1]);
-                        if (OpenedAuthenticatedSessions.ContainsKey(spliter[1]))
+                        Console.WriteLine(spliter[0]);
+                        if (spliter[1] == OpenedAuthenticatedSessions[connection_code])
                         {
-                            net.SendEncryptedStringToServer("CONFIRM_CONNECTION");
-                            string connection_code = spliter[1];
+                            Console.WriteLine(spliter[1]);
+                            net.SendEncryptedStringToServer("CONFIRM_SPECIAL_ID");
                             spliter = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
-                            if (spliter[0] == "CONFIRM_SPECIAL_ID_FOR_INSTALLER")
+                            if (spliter[0] == "CONNECT_COMPUTER_ID_TO_SPECIAL")
                             {
-                                Console.WriteLine(spliter[0]);
-                                if (spliter[1] == OpenedAuthenticatedSessions[connection_code])
+                                string computerId = spliter[1].ToLower();
+                                try
                                 {
-                                    Console.WriteLine(spliter[1]);
-                                    net.SendEncryptedStringToServer("CONFIRM_SPECIAL_ID");
-                                    spliter = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
-                                    if (spliter[0] == "CONNECT_COMPUTER_ID_TO_SPECIAL")
-                                    {
-                                        string computerId = spliter[1].ToLower();
-                                        try
-                                        {
-                                            ManagementDatabaseUsage.CreateDatabaseForAgent(computerId);
-                                            PostgresUsage test = AgentDatabaseUsage.SetupConnection(computerId);
-                                            AgentDatabaseUsage.CreateAgentDatabase(test);
-                                            test.CloseAll();
-                                            ManagementDatabaseUsage.ConnectClientwithComputer(OpenedAuthenticatedSessions[connection_code], computerId);
-                                            ManagementDatabaseUsage.InsertAgentData(computerId, OpenedAuthenticatedSessions[connection_code], "", false, false, NewstVersion, "", "");
-                                            Console.WriteLine("Computer ID " + computerId + " connected to user " + OpenedAuthenticatedSessions[connection_code] + " in database successfully.");
-                                            net.SendEncryptedStringToServer("CONFIRM_CONNECTION");
-                                            SendNewestAgentFile(net);
-                                            OpenedAuthenticatedSessions.Remove(connection_code);
-                                            break;
-                                        }
-                                        catch (Exception ex)
-                                        {
-                                            Console.WriteLine("Failed to connect computer ID to user in database.\n" + ex.ToString());
-                                            net.SendEncryptedStringToServer("FAILED_TO_CONNECT");
-                                            PostgresUsage manager = ManagementDatabaseUsage.SetupConnection();
-                                            manager.ExecuteWithOutOutput($"DELETE FROM agent_data WHERE computer_id = '{computerId}'");
-                                            manager.ExecuteWithOutOutput($"DELETE FROM connected_computer WHERE computer_id = '{computerId}'");
-                                            manager.ExecuteWithOutOutput($"DROP DATABASE d{computerId}");
-                                            manager.CloseAll();
-                                            break;
-                                        }
-                                    }
-                                    else
-                                    {
-                                        net.SendEncryptedStringToServer("INVALID_REQUEST");
-                                        break;
-                                    }
+                                    ManagementDatabaseUsage.CreateDatabaseForAgent(computerId);
+                                    PostgresUsage test = AgentDatabaseUsage.SetupConnection(computerId);
+                                    AgentDatabaseUsage.CreateAgentDatabase(test);
+                                    test.CloseAll();
+                                    ManagementDatabaseUsage.ConnectClientwithComputer(OpenedAuthenticatedSessions[connection_code], computerId);
+                                    ManagementDatabaseUsage.InsertAgentData(computerId, OpenedAuthenticatedSessions[connection_code], "", false, false, NewstVersion, "", "");
+                                    Console.WriteLine("Computer ID " + computerId + " connected to user " + OpenedAuthenticatedSessions[connection_code] + " in database successfully.");
+                                    net.SendEncryptedStringToServer("CONFIRM_CONNECTION");
+                                    SendNewestAgentFile(net);
+                                    OpenedAuthenticatedSessions.Remove(connection_code);
+                                    break;
                                 }
-                                else
+                                catch (Exception ex)
                                 {
-                                    net.SendEncryptedStringToServer("INVALID_SPECIAL_ID");
+                                    Console.WriteLine("Failed to connect computer ID to user in database.\n" + ex.ToString());
+                                    net.SendEncryptedStringToServer("FAILED_TO_CONNECT");
+                                    PostgresUsage manager = ManagementDatabaseUsage.SetupConnection();
+                                    manager.ExecuteWithOutOutput($"DELETE FROM agent_data WHERE computer_id = '{computerId}'");
+                                    manager.ExecuteWithOutOutput($"DELETE FROM connected_computer WHERE computer_id = '{computerId}'");
+                                    manager.ExecuteWithOutOutput($"DROP DATABASE d{computerId}");
+                                    manager.CloseAll();
                                     break;
                                 }
                             }
                             else
                             {
-                                if (spliter[0] == "DECLINE_CONNECTION_FOR_INSTALLER")
-                                {
-                                    break;
-                                }
-                                else
-                                {
-                                    Console.WriteLine("Received connection for installer with invalid connection code. Closing connection.");
-                                    net.SendEncryptedStringToServer("INVALID_CONNECTION_CODE");
-                                }
+                                net.SendEncryptedStringToServer("INVALID_REQUEST");
+                                break;
                             }
                         }
                         else
                         {
-                            net.SendEncryptedStringToServer("INCORRECT_CONNECTION_FOR_INSTALLER");
+                            net.SendEncryptedStringToServer("INVALID_SPECIAL_ID");
+                            break;
+                        }
+                    }
+                    else
+                    {
+                        if (spliter[0] == "DECLINE_CONNECTION_FOR_INSTALLER")
+                        {
+                            break;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Received connection for installer with invalid connection code. Closing connection.");
+                            net.SendEncryptedStringToServer("INVALID_CONNECTION_CODE");
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Something went wrong with InstallerAndConnectorToAgentThread\n" + ex.ToString());
+                else
+                {
+                    net.SendEncryptedStringToServer("INCORRECT_CONNECTION_FOR_INSTALLER");
+                }
             }
         }
     }
-
+    public async Task HandleMulitpleAgentConnectionsToServer()
+    {
+        try
+        {
+            Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+            socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
+            while (true)
+            {
+                try
+                {
+                    socket.Listen(1);
+                    Socket sock = socket.Accept();
+                    Task.Run(() => ServerFunction(sock));
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Something went wrong with one of the connections\n" + ex.ToString());
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Something went wrong with the main server socket\n" + ex.ToString());
+        }
+    }
     private static void Main(string[] args)
     {
         Thread t = new Thread(() => AdminManagmentThread());
@@ -318,61 +348,9 @@ internal class Program
         Thread tt = new Thread(() => CheckIfAgentsOnlineThread());
         tt.IsBackground = true;
         tt.Start();
-        Thread ttt = new Thread(() => InstallerAndConnectorToAgentThread());
-        ttt.IsBackground = true;
-        ttt.Start();
-        while (true)
-        {
-            try
-            {
-                Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-                socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-                socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.DefaultServerPort));
-                socket.Listen(1);
-                Socket sock = socket.Accept();
+        Task.Run(() => new Program().HandleMulipleInstallerConnections());
 
-
-
-                ServerFunction(sock);
-                Console.WriteLine("Client Disconnected.");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Something went wrong with ServerFunction\n" + ex.ToString());
-            }
-        }
-
-
-        //PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
-        //if (postgres != null)
-        //{
-        //    UsingProtobuf.SimpleStringOutputt testing = new SimpleStringOutputt("condition", "action", "this is a test");
-        //    Console.WriteLine("The Output -> " + testing.GetOutput());
-        //    Console.WriteLine("converting to byte array");
-        //    byte[] byteArray = testing.ToByteArray();
-        //    Console.WriteLine("Byte array length: " + byteArray.Length);
-
-        //    SimpleStringOutputt simpleString = new SimpleStringOutputt(byteArray);
-
-        //    Console.WriteLine("The Output from byte array -> " + simpleString.GetOutput());
-
-        //    //Console.WriteLine("Username: ");
-        //    //string username = Console.ReadLine();
-        //    //Console.WriteLine("Password: ");
-        //    //string password = Console.ReadLine();
-        //    //ManagementDatabaseUsage.CreateNewUser(postgres, username, password);
-        //    //string computerID = Console.ReadLine().ToLower();
-        //    //ManagementDatabaseUsage.ConnectClientwithComputer(postgres, username, computerID);
-
-        //    //postgres = AgentDatabaseUsage.SetupConnection(computerID);
-        //    //Console.WriteLine("What Message you want to add:");
-        //    //string msg = Console.ReadLine();
-        //    //AgentDatabaseUsage.InsertMessage(postgres, msg);
-        //    //AgentDatabaseUsage.PrintAllMessages(postgres);
-        //    //Console.WriteLine("Deleting the message you just added...");
-        //    //AgentDatabaseUsage.DeleteMessage(postgres, msg);
-        //    //AgentDatabaseUsage.PrintAllMessages(postgres);
-        //}
+        Task.Run(() => new Program().HandleMulitpleAgentConnectionsToServer()).Wait();
     }
     public static void CheckIfAgentsOnlineThread()
     {
