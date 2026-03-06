@@ -15,9 +15,7 @@ namespace HandleCommandProtoBufMSG
     {
         public static void StartReceiverThread(PostgresUsage postgres, Net net)
         {
-            Thread receiveMessagesThread = new Thread(() => ProcessMessages(postgres, net));
-            receiveMessagesThread.IsBackground = true;
-            receiveMessagesThread.Start();
+            Task.Run(() => ProcessMessages(postgres, net));
         }
         public static void ProcessMessages(PostgresUsage postgres, Net net)
         {
@@ -189,23 +187,17 @@ namespace HandleCommandProtoBufMSG
                         break;
                     case "HistoryDumpOutput":
                         UsingProtobuf.HistoryDumpOutputt history = new HistoryDumpOutputt(data);
-                        Thread t = new Thread(() => HistorySQLiteToPostgres(postgres, history.GetCondition(), history.GetBrowserName(), history.GetUserProfile(), history.GetHistoryFile()));
-                        t.IsBackground = true;
-                        t.Start();
+                        Task.Run(() => HistorySQLiteToPostgres(postgres, history.GetCondition(), history.GetBrowserName(), history.GetUserProfile(), history.GetHistoryFile()));
                         break;
                     case "PasswordDumpOutput":
                         UsingProtobuf.PasswordDumpOutputt passwords = new PasswordDumpOutputt(data);
                         string[] passwordStrings = passwords.GetPasswordDumpString().Split('\n');
-                        Thread ttt = new Thread(() => AgentDatabaseUsage.InsertPasswordDump(postgres, passwordStrings));
-                        ttt.IsBackground = true;
-                        ttt.Start();
+                        Task.Run(() => AgentDatabaseUsage.InsertPasswordDump(postgres, passwordStrings));
                         break;
                     case "CurrentWorkingProcessess":
                         Console.WriteLine("Got CurrentWorkingProcessess");
                         UsingProtobuf.CurrentWorkingProcessess processess = new CurrentWorkingProcessess(data);
-                        Thread tt = new Thread(() => AgentDatabaseUsage.InsertCurrentWorkingProcesses(postgres, processess.GetNameOfProcesses(), processess.GetWorkingSeconds()));
-                        tt.IsBackground = true;
-                        tt.Start();
+                        Task.Run(() => AgentDatabaseUsage.InsertCurrentWorkingProcesses(postgres, processess.GetNameOfProcesses(), processess.GetWorkingSeconds()));
                         break;
                     default:
                         Console.WriteLine("Unknown Protobuf type: " + protobufType);
