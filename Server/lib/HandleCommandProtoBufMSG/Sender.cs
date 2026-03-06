@@ -10,7 +10,7 @@ namespace HandleCommandProtoBufMSG
 {
     public class Sender
     {
-        public static void GetInputCommnadsAndSend(PostgresUsage postgres, Net net) {
+        public static void GetInputCommandsAndSend(PostgresUsage postgres, Net net) {
             int i = 1;
             while (true)
             {
@@ -45,7 +45,7 @@ namespace HandleCommandProtoBufMSG
                                 {
                                     case "Restart":
                                         AgentDatabaseUsage.InsertCommandToLog(postgres, i, command);
-                                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1]);
+                                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1]);
                                         break;
                                     default:
                                         Console.WriteLine("Unknown Agent command. Use 'Restart'.");
