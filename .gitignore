@@ -57,5 +57,8 @@ Server/lib/HandleCommandProtoBufMSG/obj/
 Installer/obj/
 Installer/bin/
 Installer/Installer.csproj.user
+Client/obj/
+Client/bin/
+Client/Client.csproj.user
 
 
