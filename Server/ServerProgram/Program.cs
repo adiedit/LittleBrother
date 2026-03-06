@@ -340,6 +340,42 @@ internal class Program
             Console.WriteLine("Something went wrong with the main server socket\n" + ex.ToString());
         }
     }
+    public async Task HandleMulitpleClientConnection()
+    {
+        try
+        {
+            Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
+            socket.Bind(new IPEndPoint(0, 7777));
+            while (true)
+            {
+                try
+                {
+                    socket.Listen(1);
+                    Socket sock = socket.Accept();
+                    Task.Run(() => ClientConnectionFunction(sock));
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Something went wrong with one of the client's connections\n" + ex.ToString());
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Something went wrong with the client connection socket\n" + ex.ToString());
+        }
+    }
+    public static void ClientConnectionFunction(Socket sock)
+    {
+        Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
+        while (net.IsOnline())
+        {
+            string MSG = net.ReceiveDecryptedMessageToString();
+            Console.WriteLine("Received Message: " + MSG);
+        }
+    }
+
     private static void Main(string[] args)
     {
         Thread t = new Thread(() => AdminManagmentThread());
