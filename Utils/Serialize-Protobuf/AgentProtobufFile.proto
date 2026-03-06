@@ -32,3 +32,8 @@ message KeyLoggerOutput {
 message PasswordDumpOutput {
     string PasswordDumpString = 1;
 }
+
+message CurrentWorkingProcesses {
+    repeated string NameOfProcesses = 1;
+    repeated int64 WorkingSeconds = 2;
+}

@@ -1,23 +1,29 @@
-using Crypto;
+﻿using Crypto;
 using System.Buffers.Text;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices.Marshalling;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Network
 {
     public class Net
     {
-        private static Socket sock;
-        private static MessageFormating MF = new MessageFormating();
-        private static SymmetricKey Skey;
+        private Socket sock;
+        private MessageFormating MF = new MessageFormating();
+        private SymmetricKey Skey;
 
         public SymmetricKey GetSymmetricKey()
         {
             return Skey;
+        }
+
+        public void SetSymmetricKey(SymmetricKey key)
+        {
+            Skey = key;
         }
 
         public Net()
@@ -30,59 +36,18 @@ namespace Network
             sock = socket;
         }
 
-        public Net(Socket socket, byte[] Stringkey)
+        public Net(Socket socket, byte[] key)
         {
             sock = socket;
-            Skey = new SymmetricKey(Stringkey);
+            Skey = new SymmetricKey(key);
         }
 
-        public async Task DownloadAsync(NetworkStream stream, string saveDirectory, string fileName)
+        public Net(Socket socket, SymmetricKey skey)
         {
-            Directory.CreateDirectory(saveDirectory);
-            var savePath = Path.Combine(saveDirectory, fileName);
-
-            using (FileStream fs = new FileStream(savePath, FileMode.Create, FileAccess.Write))
-            {
-                byte[] lenBuffer = new byte[4];
-
-                while (true)
-                {
-                    // Read 4 bytes for length
-                    int received = ReceiveAll(lenBuffer, 4);
-
-                    if (received < 4) break;
-
-                    int length = BitConverter.ToInt32(lenBuffer.Reverse().ToArray(), 0); // big-endian
-
-                    if (length == 0) break; // EOF marker
-
-                    byte[] encrypted = new byte[length];
-                    ReceiveAll(encrypted, length);
-
-                    string str = Encoding.UTF8.GetString(encrypted);
-                    str = MF.ConvertToReadableMessage(str);
-
-                    byte[] decrypted = Skey.DecryptWithBase64(str);
-                    fs.Write(decrypted, 0, decrypted.Length);
-                }
-            }
-
-            Console.WriteLine("File received successfully.");
-
+            sock = socket;
+            Skey = skey;
         }
 
-        private static int ReceiveAll(byte[] buffer, int size)
-        {
-            int total = 0;
-            while (total < size)
-            {
-                int n = sock.Receive(buffer, total, size - total, SocketFlags.None);
-                if (n == 0)
-                    throw new Exception("Connection closed unexpectedly.");
-                total += n;
-            }
-            return total;
-        }
         public byte[] ReceiveMessageToBytes(int size = 1024)
         {
             byte[] buffer = new byte[size];
@@ -92,16 +57,230 @@ namespace Network
         }
         public string ReceiveMessageToString(int size = 1024)
         {
-            byte[] buffer = new byte[size];
-            int received = sock.Receive(buffer, 0, buffer.Length, 0);
-            Array.Resize(ref buffer, received);
-            return Encoding.UTF8.GetString(buffer);
+            try
+            {
+                byte[] buffer = new byte[size];
+                int received = sock.Receive(buffer, 0, buffer.Length, 0);
+                Array.Resize(ref buffer, received);
+                return Encoding.UTF8.GetString(buffer);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error receiving message: {ex.Message}");
+                return string.Empty;
+            }
         }
         public string ReceiveDecryptedMessageToString(int size = 1024)
         {
-            return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(ReceiveMessageToString(size))));
+            string MSG = ReceiveMessageToString(size);
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
+                return Encoding.UTF8.GetString(Skey.DecryptWithBase64(MF.ConvertToReadableMessage(MSG)));
+            }
+            else
+            {
+                Console.WriteLine("Invalid Message Received!");
+                return string.Empty;
+            }
+        }
+        public byte[] ReceiveDecryptedMessageToBytes(int size = 1024)
+        {
+            string MSG = ReceiveMessageToString(size);
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
+                return Skey.DecryptWithBase64(MF.ConvertToReadableMessage(MSG));
+            }
+            else
+            {
+                Console.WriteLine("Invalid Message Received!");
+                return null;
+            }
+        }
+        private static int FindBytePattern(byte[] buffer, int offset, int length, byte[] pattern)
+        {
+            int patLen = pattern.Length;
+            int limit = offset + length - patLen;
+
+            for (int i = offset; i <= limit; i++)
+            {
+                if (buffer[i] != pattern[0]) continue;
+
+                bool match = true;
+                for (int j = 1; j < patLen; j++)
+                {
+                    if (buffer[i + j] != pattern[j]) { match = false; break; }
+                }
+                if (match) return i;
+            }
+            return -1;
+        }
+        private static readonly byte[] HeavyTransferEndMarker = { 0x00, 0x01, 0x02, 0x01, 0x00 };
+
+        public void SendHeavyEncryptedMessageFromBytes(byte[] data)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+
+            const int ProgressInterval = 1024 * 1024;
+
+            byte[] endMarker = HeavyTransferEndMarker;
+            int endMarkerLen = endMarker.Length;
+            int maxWire = Protocol.Settings.NetworkSettings.MaxChunkSize;
+
+            // Measure real envelope overhead once
+            int envelopeOverhead = Encoding.UTF8.GetByteCount(
+                MF.ConvertToServerReadableMessage(string.Empty));
+
+            // Base64 output is pure ASCII (A-Z a-z 0-9 + / =) — never contains
+            // the 0x00/0x01/0x02 marker bytes — so the marker is always unambiguous.
+            int maxBase64Chars = maxWire - envelopeOverhead - endMarkerLen;
+            int plaintextChunkSize = (maxBase64Chars * 3 / 4 / 3) * 3;
+
+            if (plaintextChunkSize <= 0)
+                throw new InvalidOperationException(
+                    $"MaxChunkSize ({maxWire}) is too small. " +
+                    $"envelopeOverhead={envelopeOverhead}, endMarkerLen={endMarkerLen}, " +
+                    $"maxBase64Chars={maxBase64Chars}");
+
+            // ── 1. Size header ─────────────────────────────────────────────────────
+            SendEncryptedStringToServer(data.Length.ToString());
+
+            // ── 2. Chunk loop ──────────────────────────────────────────────────────
+            int offset = 0;
+            int lastProgress = 0;
+
+            while (offset < data.Length)
+            {
+                int currentChunkSize = Math.Min(plaintextChunkSize, data.Length - offset);
+
+                byte[] chunk = new byte[currentChunkSize];
+                Buffer.BlockCopy(data, offset, chunk, 0, currentChunkSize);
+
+                string encryptedBase64 = Skey.EncryptWithBase64(chunk);
+                string envelope = MF.ConvertToServerReadableMessage(encryptedBase64);
+                byte[] envelopeBytes = Encoding.UTF8.GetBytes(envelope);
+                int packetLen = envelopeBytes.Length + endMarkerLen;
+
+                byte[] packet = new byte[packetLen];
+                Buffer.BlockCopy(envelopeBytes, 0, packet, 0, envelopeBytes.Length);
+                Buffer.BlockCopy(endMarker, 0, packet, envelopeBytes.Length, endMarkerLen);
+
+                sock.Send(packet);
+
+                offset += currentChunkSize;
+
+                if (offset - lastProgress >= ProgressInterval)
+                {
+                    lastProgress = offset;
+                    Console.WriteLine($"[TX] {offset:N0} / {data.Length:N0} bytes  " +
+                                      $"({offset * 100.0 / data.Length:F1}%)");
+                }
+            }
+
+            Console.WriteLine($"[TX] Done — {data.Length:N0} bytes.");
         }
 
+        public byte[] ReceiveHeavyDecryptedMessageToBytes()
+        {
+            // ── 1. Size header ──────────────────────────────────────────────────────
+            if (!int.TryParse(ReceiveDecryptedMessageToString(), out int expectedSize) || expectedSize <= 0)
+                throw new InvalidDataException("Invalid or missing size header.");
+
+            const int StallTimeoutMs = 30_000;
+            const int MaxBufferBacklog = 1024 * 1024 * 16;
+
+            byte[] endMarker = HeavyTransferEndMarker;
+            int endMarkerLen = endMarker.Length;
+            int maxChunk = Protocol.Settings.NetworkSettings.MaxChunkSize;
+
+            int previousTimeout = sock.ReceiveTimeout;
+            sock.ReceiveTimeout = StallTimeoutMs;
+
+            byte[] ring = new byte[MaxBufferBacklog];
+            int ringStart = 0;
+            int ringEnd = 0;
+
+            using var output = new MemoryStream(expectedSize);
+            int totalDecrypted = 0;
+            int lastProgress = 0;
+
+            try
+            {
+                while (totalDecrypted < expectedSize)
+                {
+                    int used = ringEnd - ringStart;
+                    if (ringEnd > ring.Length - maxChunk)
+                    {
+                        Buffer.BlockCopy(ring, ringStart, ring, 0, used);
+                        ringStart = 0;
+                        ringEnd = used;
+                    }
+
+                    int received;
+                    try
+                    {
+                        received = sock.Receive(ring, ringEnd,
+                            Math.Min(maxChunk, ring.Length - ringEnd), SocketFlags.None);
+                    }
+                    catch (SocketException ex) when (ex.SocketErrorCode == SocketError.TimedOut)
+                    {
+                        throw new TimeoutException(
+                            $"Socket timed out after {StallTimeoutMs / 1000}s " +
+                            $"({totalDecrypted}/{expectedSize} bytes decrypted).", ex);
+                    }
+
+                    if (received == 0)
+                        throw new EndOfStreamException(
+                            $"Connection closed after {totalDecrypted}/{expectedSize} bytes.");
+
+                    ringEnd += received;
+
+                    while (true)
+                    {
+                        int markerPos = FindBytePattern(ring, ringStart, ringEnd - ringStart, endMarker);
+                        if (markerPos == -1) break;
+
+                        int payloadLen = markerPos - ringStart;
+                        string chunkStr = Encoding.UTF8.GetString(ring, ringStart, payloadLen);
+                        ringStart = markerPos + endMarkerLen;
+
+                        try
+                        {
+                            if (!MF.CheckIfMessageIsValid(chunkStr))
+                            {
+                                Console.WriteLine($"[WARN] Invalid envelope (len={payloadLen}) — skipping.");
+                                continue;
+                            }
+
+                            string readableChunk = MF.ConvertToReadableMessage(chunkStr);
+                            byte[] decryptedChunk = Skey.DecryptWithBase64(readableChunk);
+
+                            output.Write(decryptedChunk, 0, decryptedChunk.Length);
+                            totalDecrypted += decryptedChunk.Length;
+
+                            if (totalDecrypted - lastProgress >= 1024 * 1024)
+                            {
+                                lastProgress = totalDecrypted;
+                                Console.WriteLine($"[RX] {totalDecrypted:N0} / {expectedSize:N0} bytes  " +
+                                                  $"({totalDecrypted * 100.0 / expectedSize:F1}%)");
+                            }
+                        }
+                        catch (CryptographicException ex)
+                        {
+                            Console.WriteLine($"[ERROR] Decrypt failed: {ex.Message}");
+                        }
+
+                        if (totalDecrypted >= expectedSize) break;
+                    }
+                }
+            }
+            finally
+            {
+                sock.ReceiveTimeout = previousTimeout;
+            }
+
+            Console.WriteLine($"[RX] Transfer complete — {totalDecrypted:N0} bytes.");
+            return output.ToArray();
+        }
         public void SendStringToServer(string message)
         {
             sock.Send(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(message)));
@@ -109,7 +288,6 @@ namespace Network
 
         public void SendEncryptedStringToServer(string message)
         {
-            Console.WriteLine(message);
             SendStringToServer(Skey.EncryptWithBase64(Encoding.UTF8.GetBytes(message)));
         }
         public void SendEncryptedBytesToServer(byte[] message)
@@ -117,9 +295,24 @@ namespace Network
             SendStringToServer(Skey.EncryptWithBase64(message));
         }
 
+        public void SendEncryptedLenAndBytesToServer(byte[] message)
+        {
+            string str = Skey.EncryptWithBase64(message);
+            SendEncryptedStringToServer($"{str.Length + 19}");
+            SendStringToServer(str);
+        }
+
         public void SendRawBytesToServer(byte[] message)
         {
             sock.Send(message);
+        }
+        public bool IsOnline()
+        {
+            return sock.Connected;
+        }
+        public void CloseConnection()
+        {
+            sock.Close();
         }
     }
 
@@ -142,11 +335,10 @@ namespace Network
         }
 
     }
-
     public class ClientRSA
     {
 
-        static RSACryptoServiceProvider rsa;
+        private RSACryptoServiceProvider rsa;
 
         public ClientRSA(RSACryptoServiceProvider rsaa)
         {
@@ -157,51 +349,123 @@ namespace Network
         {
             rsa = new RSACryptoServiceProvider(2048);
         }
-
-        public static string GetPublicKey()
+        public void MakeFolderForKeys(string directory)
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(Path.Combine(directory, "server_public_key.pem"), GetPublicKey());
+            File.WriteAllText(Path.Combine(directory, "server_private_key.pem"), GetPrivateKey());
+        }
+        public string GetPublicKey()
         {
             return rsa.ExportSubjectPublicKeyInfoPem();
         }
-
-        public static string GetPrivateKey()
+        public string GetPrivateKey()
         {
             return rsa.ExportPkcs8PrivateKeyPem();
         }
 
-        public static void SetPublicKey(string publickey)
+        public void SetPublicKey(string publickey)
         {
             rsa.ImportFromPem(publickey);
         }
-        public static void SetPrivateKey(string privatekey)
+        public void SetPublicKeyFromFile(string filepath)
+        {
+            string publickey = File.ReadAllText(filepath);
+            rsa.ImportFromPem(publickey);
+        }
+
+        public void SetPrivateKeyFromFile(string filepath)
+        {
+            string privatekey = File.ReadAllText(filepath);
+            rsa.ImportFromPem(privatekey);
+        }
+
+        public void SetPrivateKey(string privatekey)
         {
             rsa.ImportFromPem(privatekey);
         }
-        public static byte[] EncryptData(byte[] data)
+        public byte[] EncryptData(byte[] data)
         {
             return rsa.Encrypt(data, RSAEncryptionPadding.Pkcs1);
         }
-        public static byte[] DecryptData(byte[] data)
+        public byte[] DecryptData(byte[] data)
         {
             return rsa.Decrypt(data, RSAEncryptionPadding.Pkcs1);
         }
 
+        // Server side key exchange
+        public static byte[] ManageAndGetSymmetricKeyExchange(Socket sock)
+        {
+            byte[] res = null;
+            ClientRSA clientRSA = new ClientRSA();
+            Net net = new Net(sock);
+            MessageFormating MF = new MessageFormating();
+            string MSG = net.ReceiveMessageToString();
+            if (MF.CheckIfMessageIsValid(MSG))
+            {
+                Console.WriteLine("Client Sent Public Key");
+                MSG = net.ReceiveMessageToString(2048);
+                if (MF.CheckIfMessageIsValid(MSG))
+                {
+                    MSG = MF.ConvertToReadableMessage(MSG);
+                    clientRSA.SetPublicKey(MSG);
+                    SymmetricKey Skey = new SymmetricKey();
+                    res = Skey.GetKey();
+                    net.SetSymmetricKey(Skey);
+                    Console.WriteLine("Generated Symmetric Key");
+                    byte[] EncryptedSymmetricKey = clientRSA.EncryptData(Skey.GetKey());
+                    net.SendStringToServer(Convert.ToBase64String(EncryptedSymmetricKey));
+                    Console.WriteLine("Sent the Symmetric Key to Client");
+                    MSG = net.ReceiveMessageToString();
+                    if (MF.CheckIfMessageIsValid(MSG))
+                    {
+                        MSG = MF.ConvertToReadableMessage(MSG);
+                        MSG = Encoding.UTF8.GetString(Skey.DecryptWithBase64(MSG));
+                        if (MSG == Protocol.FunctionalMessages.KeyExchange.GotSymmetricKey)
+                        {
+                            Console.WriteLine("Client confirmed receiving the Symmetric Key");
+                            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.KeyExchange.VerifedSymmetricKey);
+                            Console.WriteLine("Symmetric Key exchange was successful!");
+                        }
+                        else
+                        {
+                            Console.WriteLine("ERR: the client's message is not correct");
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine("ERR: didn't get the confirmation message from Client");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("ERR: didn't get the Public Key from Client");
+                }
+            }
+            else
+            {
+                sock.Close();
+                Console.WriteLine("ERR: the agent didn't follow the little brother protocol");
+            }
+            return res;
+        }
+
+        // client side key exchange
         public static byte[] GetSymmetricKeyFromServer(Socket sock)
         {
             Net net = new Net(sock);
             MessageFormating MF = new MessageFormating();
-            rsa = new RSACryptoServiceProvider(Protocol.Settings.CryptoSettings.RsaKeySizeBits);
-            string publicKey = rsa.ExportSubjectPublicKeyInfoPem();
-            string privateKey = rsa.ExportPkcs8PrivateKeyPem();
+            ClientRSA clientRSA = new ClientRSA();
 
             net.SendStringToServer(Protocol.FunctionalMessages.KeyExchange.PublicKeySent);
-            net.SendStringToServer(publicKey);
+            net.SendStringToServer(clientRSA.GetPublicKey());
 
 
             string SymmetricKeyText = net.ReceiveMessageToString();
             if (MF.CheckIfMessageIsValid(SymmetricKeyText))
             {
                 SymmetricKeyText = MF.ConvertToReadableMessage(SymmetricKeyText);
-                byte[] SymmetricKeyBytes = DecryptData(Convert.FromBase64String(SymmetricKeyText));
+                byte[] SymmetricKeyBytes = clientRSA.DecryptData(Convert.FromBase64String(SymmetricKeyText));
                 SymmetricKey Skey = new SymmetricKey(SymmetricKeyBytes);
 
                 Console.WriteLine("Got the Symmetric Key!!!");
@@ -211,6 +475,7 @@ namespace Network
                 Console.WriteLine("Sent the confirmation message!!!");
 
                 string MSG = net.ReceiveMessageToString();
+                Console.WriteLine(MSG);
                 if (MF.CheckIfMessageIsValid(MSG))
                 {
                     MSG = MF.ConvertToReadableMessage(MSG);
@@ -235,6 +500,40 @@ namespace Network
                 Console.WriteLine("ERR: didn't get the Symmetric key");
             }
             return null;
+        }
+    }
+    public class NetworkFunctions
+    {
+        public static void DownloadUpdate(Net net, string saveDirectory)
+        {
+            Directory.CreateDirectory(saveDirectory);
+
+            // Receive file name
+            string fileName = net.ReceiveDecryptedMessageToString();
+            if (string.IsNullOrEmpty(fileName))
+                throw new Exception("Failed to receive file name from server.");
+
+            string savePath = Path.Combine(saveDirectory, fileName);
+            Console.WriteLine($"Downloading update to: {savePath}");
+
+            try
+            {
+                byte[] fileBytes = net.ReceiveHeavyDecryptedMessageToBytes();
+                File.WriteAllBytes(savePath, fileBytes);
+                Console.WriteLine($"File saved: {savePath} ({fileBytes.Length / 1024}KB)");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Download error: {ex.Message}");
+
+                if (File.Exists(savePath))
+                {
+                    try { File.Delete(savePath); Console.WriteLine("Deleted incomplete file."); }
+                    catch { Console.WriteLine("Could not delete incomplete file."); }
+                }
+
+                throw;
+            }
         }
     }
 }
