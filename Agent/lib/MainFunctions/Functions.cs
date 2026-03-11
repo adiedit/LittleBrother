@@ -180,7 +180,7 @@ namespace Functions
 
         public static void ReplaceOldAndStartMainFunction(Net net, SymmetricKey Skey, string[] args, string passwords = "null")
         {
-            InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs);
+            InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs, ProtobufMessages);
             bool CanHandleInterrupts = interruptHandle.StartUpCheckForInterrupts();
             Functions.Update.ReplaceOldVersion(args, net, Skey, CanHandleInterrupts);
             if (CanHandleInterrupts)

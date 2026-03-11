@@ -117,6 +117,21 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AgentCommand_RichText_Guide.Text" xml:space="preserve">
+    <value>Commands:
+
+cmd:(Command) sends the command to the Agent and the output is received
+
+Power:SHUTDOWN - shuts down the computer of the agent
+
+Agent:Restart - restart the agent program
+Agent:HistoryDump - Sends the history dump of all the detected browsers to server
+Agent:ScreenShotActiveWindow - Sends a screenshot of an active window to server
+Agent:ScreenShotDesktop - Sends a desktop screenshot to server
+Agent:KillProcess:ProcessName - kills a process with the name
+Agent:ShowMessage:message - makes a popup on the screen with a message
+Agent:GetCurrentWorkingProcesses - Sends all the working processes in the computer to the server</value>
+  </data>
   <data name="AgentRule_RichText_Functions.Text" xml:space="preserve">
     <value>Actions:
 

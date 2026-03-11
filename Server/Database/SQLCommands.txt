@@ -94,11 +94,70 @@ CREATE DATABASE management;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE login (
-	client_id TEXT DEFAULT encode(gen_random_bytes(16), 'hex') NOT NULL UNIQUE PRIMARY KEY,
-	received_time timestamp default current_timestamp,	
-	username VARCHAR(20) NOT NULL,
-	password VARCHAR(20) NOT NULL
+    client_id TEXT DEFAULT encode(gen_random_bytes(16), 'hex') PRIMARY KEY,
+    received_time TIMESTAMP DEFAULT current_timestamp,
+    username VARCHAR(20) NOT NULL,
+    password_hash TEXT NOT NULL,
 );
+
+// IF USING THE OLD VERSION OF DATABASE
+
+ALTER TABLE login ADD password_salt TEXT DEFAULT encode(gen_random_bytes(16), 'hex');
+ALTER TABLE login RENAME password TO password_hash;
+
+// CREATE A FUNCTION TO HASH THE PASSWORD AND MAKE A TRIGGER
+
+-- Enable pgsodium (available on Supabase, or install manually)
+CREATE EXTENSION IF NOT EXISTS pgsodium;
+
+-- Trigger function: auto-hashes password on INSERT or UPDATE
+CREATE OR REPLACE FUNCTION hash_password_argon2()
+RETURNS TRIGGER AS $$
+BEGIN
+    -- Only hash if password_hash is being set as plaintext
+    -- Convention: insert plaintext into password_hash, trigger replaces it
+    IF TG_OP = 'INSERT' OR NEW.password_hash IS DISTINCT FROM OLD.password_hash THEN
+        NEW.password_hash := pgsodium.crypto_pwhash_str(
+            NEW.password_hash::bytea  -- plaintext password
+        );
+        -- Salt is embedded in the Argon2 output, so clear the separate salt column
+        NEW.password_salt := NULL;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Attach trigger to login table
+CREATE OR REPLACE TRIGGER trg_hash_password
+BEFORE INSERT OR UPDATE OF password_hash
+ON login
+FOR EACH ROW
+EXECUTE FUNCTION hash_password_argon2();
+
+CREATE OR REPLACE FUNCTION verify_password(
+    p_username VARCHAR(20),
+    p_plaintext TEXT
+) RETURNS BOOLEAN AS $$
+DECLARE
+    v_hash TEXT;
+BEGIN
+    SELECT password_hash INTO v_hash
+    FROM login
+    WHERE username = p_username;
+
+    IF NOT FOUND THEN
+        RETURN FALSE;
+    END IF;
+
+    RETURN pgsodium.crypto_pwhash_str_verify(
+        v_hash,
+        p_plaintext::bytea
+    );
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+
+
 
 CREATE TABLE connected_computer(
 	client_id TEXT NOT NULL,
@@ -129,7 +188,7 @@ CREATE TABLE agent_data (
 
 ####### TESTING FILLUP #######
 
-INSERT INTO login(username, password) VALUES('test', '123456');
+INSERT INTO login(username, password_hash) VALUES('test', '123456');
 
 INSERT INTO connected_computer(client_id, computer_id) VALUES('1', '11111'); 
 

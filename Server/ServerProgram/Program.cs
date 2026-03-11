@@ -211,7 +211,7 @@ internal class Program
         // Testing puposes for now
         Dictionary<string, string> OpenedAuthenticatedSessions = new Dictionary<string, string>();
         // connection_code , ClientID
-        OpenedAuthenticatedSessions.Add("test", "6a18c53b5d484a26297bd6d78ca562b5");
+        OpenedAuthenticatedSessions.Add("test", "09e8d304af63f8da2dfe936ad0a28381");
 
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
@@ -395,15 +395,44 @@ internal class Program
             List<string> AgentsToRemove = new List<string>();
             foreach (var agent in AgentIDAndItsSocket)
             {
-                if (!agent.Value.IsOnline()) {
+                if (!agent.Value.IsOnline())
+                {
+                    SetAgentOffline(agent.Key);
                     AgentsToRemove.Add(agent.Key);
+                }
+                else {
+                    SetAgentOnline(agent.Key);
                 }
             }
             foreach (var agentId in AgentsToRemove)
             {
                 AgentIDAndItsSocket.Remove(agentId);
             }
-            Thread.Sleep(60000);
+            Thread.Sleep(5000);
+        }
+    }
+    public static void SetAgentOnline(string computerId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        using (var cmd = new NpgsqlCommand(
+            "UPDATE agent_data SET is_online = true WHERE computer_id = @computer_id",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+            cmd.ExecuteNonQuery();
+            postgres.CloseAll();
+        }
+    }
+    public static void SetAgentOffline(string computerId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        using (var cmd = new NpgsqlCommand(
+            "UPDATE agent_data SET is_online = false WHERE computer_id = @computer_id",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+            cmd.ExecuteNonQuery();
+            postgres.CloseAll();
         }
     }
     public static void ServerFunction(Socket sock, byte[] oldKey = null)

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Buffers;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
@@ -289,7 +290,10 @@ namespace Serialize_Protobuf_Management
 
         public AgentMultipleMessagess(byte[] bytes)
         {
-            multipleMessages = AgentMultipleMessages.Parser.ParseFrom(bytes);
+            if (bytes != null)
+                multipleMessages = AgentMultipleMessages.Parser.ParseFrom(bytes);
+            else
+                multipleMessages = new AgentMultipleMessages();
         }
 
         public List<AgentSingleMessagee> GetList()
@@ -386,7 +390,13 @@ namespace Serialize_Protobuf_Management
 
         public AgentMultipleKeylogIntervalo(byte[] bytes)
         {
-            multipleKeylogs = AgentMultipleKeylogInterval.Parser.ParseFrom(bytes);
+            if (bytes != null)
+            {
+                multipleKeylogs = AgentMultipleKeylogInterval.Parser.ParseFrom(bytes);
+            }
+            else {
+                multipleKeylogs = new AgentMultipleKeylogInterval();
+            }
         }
 
         public List<AgentSingleKeylogIntervalo> GetList()
@@ -603,7 +613,10 @@ namespace Serialize_Protobuf_Management
 
         public AgentMultipleHistoryDumpo(byte[] bytes)
         {
-            multipleHistories = AgentMultipleHistoryDump.Parser.ParseFrom(bytes);
+            if (bytes != null)
+                multipleHistories = AgentMultipleHistoryDump.Parser.ParseFrom(bytes);
+            else
+                multipleHistories = new AgentMultipleHistoryDump();
         }
 
         public List<AgentSingleHistoryDumpo> GetList()
@@ -707,8 +720,11 @@ namespace Serialize_Protobuf_Management
         }
 
         public AgentMultiplePasswordDumpo(byte[] bytes)
-        {
-            multiplePasswords = AgentMultiplePasswordDump.Parser.ParseFrom(bytes);
+        {   
+            if(bytes != null) 
+                multiplePasswords = AgentMultiplePasswordDump.Parser.ParseFrom(bytes);
+            else 
+                multiplePasswords = new AgentMultiplePasswordDump();
         }
 
         public List<AgentSinglePasswordDumpo> GetList()
@@ -846,7 +862,10 @@ namespace Serialize_Protobuf_Management
 
         public AgentMultipleScreenShoto(byte[] bytes)
         {
-            multipleScreenshots = AgentMultipleScreenShots.Parser.ParseFrom(bytes);
+            if(bytes != null) 
+                multipleScreenshots = AgentMultipleScreenShots.Parser.ParseFrom(bytes);
+            else
+                multipleScreenshots = new AgentMultipleScreenShots();
         }
 
         public List<AgentSingleScreenShoto> GetList()
@@ -948,7 +967,10 @@ namespace Serialize_Protobuf_Management
 
         public AgentMultipleCommandOutputso(byte[] bytes)
         {
-            multipleCommands = AgentMultipleCommandOutputs.Parser.ParseFrom(bytes);
+            if(bytes != null)
+                multipleCommands = AgentMultipleCommandOutputs.Parser.ParseFrom(bytes);
+            else
+                multipleCommands = new AgentMultipleCommandOutputs();
         }
 
         public List<AgentSingleCommandOutputo> GetList()

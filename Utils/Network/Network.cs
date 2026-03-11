@@ -118,7 +118,10 @@ namespace Network
 
         public void SendHeavyEncryptedMessageFromBytes(byte[] data)
         {
-            if (data == null) throw new ArgumentNullException(nameof(data));
+            if (data == null) {
+                SendEncryptedStringToServer("0");
+                return;
+            }
 
             const int ProgressInterval = 1024 * 1024;
 
@@ -182,8 +185,11 @@ namespace Network
         public byte[] ReceiveHeavyDecryptedMessageToBytes()
         {
             // ── 1. Size header ──────────────────────────────────────────────────────
-            if (!int.TryParse(ReceiveDecryptedMessageToString(), out int expectedSize) || expectedSize <= 0)
+            if (!int.TryParse(ReceiveDecryptedMessageToString(), out int expectedSize) || expectedSize < 0)
                 throw new InvalidDataException("Invalid or missing size header.");
+            if (expectedSize == 0) {
+                return null;
+            }
 
             const int StallTimeoutMs = 30_000;
             const int MaxBufferBacklog = 1024 * 1024 * 16;

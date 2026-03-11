@@ -282,7 +282,16 @@ namespace Browser
             InstalledBrowsers = GetAllBrowsers();
             _automation.AddFocusChangedEventHandler(null, focusChangeHandler);
         }
-
+        public BrowserManager(List<ProtobufMessage> messageList)
+        {
+            Thread.Sleep(200);
+            _automation = new CUIAutomation();
+            this.MessageList = new List<ProtobufMessage>();
+            MessageList = messageList;
+            focusChangeHandler = new FocusChangeHandler(this);
+            InstalledBrowsers = GetAllBrowsers();
+            _automation.AddFocusChangedEventHandler(null, focusChangeHandler);
+        }
         public bool CompareBrowserCurrentSite(string url)
         {
             string CurrentBrowser = "";

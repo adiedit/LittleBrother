@@ -605,7 +605,7 @@
             AgentCommand_RichText_Guide.ReadOnly = true;
             AgentCommand_RichText_Guide.Size = new Size(610, 290);
             AgentCommand_RichText_Guide.TabIndex = 8;
-            AgentCommand_RichText_Guide.Text = "Commands:\n\ncmd:(Command) sends the command to the Agent and the output is received\n\nPower:SHUTDOWN - shuts down the computer of the agent\n\nAgent:Restart - restart the agent program";
+            AgentCommand_RichText_Guide.Text = resources.GetString("AgentCommand_RichText_Guide.Text");
             // 
             // AgentCommand_Button_Back
             // 

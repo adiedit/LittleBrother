@@ -22,7 +22,7 @@ namespace PostgresUsageClass
                         Random rand = new Random();
                         int randValue = rand.Next(0, int.MaxValue);
                         string[] split = command.Split(Protocol.Delimiters.Field);
-                        if (split.Length > 2)
+                        if (split.Length > 3)
                         {
                             Console.WriteLine("Invalid command format. Use: <Type>:<Command> Example: cmd:whoami");
                         }
@@ -46,9 +46,18 @@ namespace PostgresUsageClass
                                 case "Agent":
                                     switch (split[1])
                                     {
+                                        case "ScreenShotActiveWindow":
+                                        case "ScreenShotDesktop":
+                                        case "GetCurrentWorkingProcesses":
+                                        case "GetBrowserHistory":
                                         case "Restart":
                                             AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
-                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + split[1].ToUpper());
+                                            break;
+                                        case "KillProcess":
+                                        case "ShowMessage":
+                                            AgentDatabaseUsage.InsertCommandToLog(postgres, randValue, command);
+                                            AgentNet.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + split[1].ToUpper() + Protocol.Delimiters.Interrupt + split[2]);
                                             break;
                                         default:
                                             Console.WriteLine("Unknown Agent command. Use 'Restart'.");

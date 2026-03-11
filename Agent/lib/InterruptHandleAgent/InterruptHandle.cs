@@ -1,13 +1,16 @@
-﻿using Crypto;
+﻿using Browser;
+using Crypto;
 using Functions;
 using Google.Protobuf;
 using Network;
+using PuppeteerSharp;
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
 using System.Text;
 using SystemLibrary;
+using UsingProtobuf;
 using static System.Net.Mime.MediaTypeNames;
 
 namespace InterruptAgent
@@ -17,12 +20,13 @@ namespace InterruptAgent
         private Net net;
         private SymmetricKey Skey;
         private List<string> CommandOutputs;
-
-        public InterruptHandle(Net net, SymmetricKey skey, List<string> commandOutputs)
+        private List<ProtobufMessage> protobufMessages;
+        public InterruptHandle(Net net, SymmetricKey skey, List<string> commandOutputs, List<ProtobufMessage> messages)
         {
             this.net = net;
             Skey = skey;
             CommandOutputs = commandOutputs;
+            protobufMessages = messages;
         }
 
         public bool StartUpCheckForInterrupts()
@@ -57,7 +61,7 @@ namespace InterruptAgent
         public void CheckForInterrupts()
         {
             Dictionary<int, string> InterruptsHistory = new Dictionary<int, string>();
-
+            BrowserManager browser = new BrowserManager(protobufMessages);
             MessageFormating MF = new MessageFormating();
             Console.WriteLine("Check For Interrupts");
             while (true)
@@ -88,13 +92,36 @@ namespace InterruptAgent
                         }
                         break;
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent:
-                        string AgentAction = InterruptAndArgs[1];
-                        if (AgentAction == Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart)
-                        {
-                            net.SendEncryptedStringToServer("CLOSE_CONNECTION");
-                            Console.WriteLine(Assembly.GetEntryAssembly().Location[..^4] + ".exe");
-                            Process.Start(Assembly.GetEntryAssembly().Location[..^4] + ".exe", "");
-                            Environment.Exit(0);
+                        string AgentAction = InterruptAndArgs[1].ToUpper();
+                        switch (AgentAction) {
+                            case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart:
+                                net.SendEncryptedStringToServer("CLOSE_CONNECTION");
+                                Console.WriteLine(Assembly.GetEntryAssembly().Location[..^4] + ".exe");
+                                Process.Start(Assembly.GetEntryAssembly().Location[..^4] + ".exe", "");
+                                Environment.Exit(0);
+                                break;
+                            case "SCREENSHOTACTIVEWINDOW":
+                                protobufMessages.Add(SystemControl.ProgramWindow.ScreenShotActiveWindow("Admin Request"));
+                                break;
+                            case "SCREENSHOTDESKTOP":
+                                protobufMessages.Add(SystemControl.ProgramWindow.ScreenShotDesktop("Admin Request"));
+                                break;
+                            case "KILLPROCESS":
+                                protobufMessages.Add(SystemControl.ProcessManagemet.KillProcess(InterruptAndArgs[2]));
+                                break;
+                            case "SHOWMESSAGE":
+                                protobufMessages.Add(SystemControl.ProgramWindow.ShowMessageBox(InterruptAndArgs[2]));
+                                break;
+                            case "GETCURRENTWORKINGPROCESSES":
+                                protobufMessages.Add(SystemControl.ProcessManagemet.GetRunningProcessesStatus("Admin Request"));
+                                break;
+                            case "GETBROWSERHISTORY":
+                                protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
+                                break;
+                        }
+                        if (AgentAction == "GetBrowserHistory".ToUpper()) {
+                            Console.WriteLine("Here");
+                            protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
                         }
                         break;
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageValid:

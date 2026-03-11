@@ -12,6 +12,9 @@
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\..\..\Utils\System\SystemLibrary.csproj" />
+    <ProjectReference Include="..\NodeManager\lib\Browser\Browser.csproj" />
+    <ProjectReference Include="..\NodeManager\lib\Games\Games.csproj" />
+    <ProjectReference Include="..\NodeManager\lib\SystemControl\SystemControl.csproj" />
   </ItemGroup>
 
   <ItemGroup>

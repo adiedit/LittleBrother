@@ -43,12 +43,13 @@ namespace HandleCommandProtoBufMSG
                             case "Agent":
                                 switch (split[1])
                                 {
+                                    case "GetBrowserHistory":
                                     case "Restart":
                                         AgentDatabaseUsage.InsertCommandToLog(postgres, i, command);
-                                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1]);
+                                        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent + Protocol.Delimiters.Interrupt + i + Protocol.Delimiters.Interrupt + split[1].ToUpper());
                                         break;
                                     default:
-                                        Console.WriteLine("Unknown Agent command. Use 'Restart'.");
+                                        Console.WriteLine("Unknown Agent command. Use 'Restart'. " + command);
                                         break;
                                 }
                                 break;

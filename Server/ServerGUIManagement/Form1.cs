@@ -1167,6 +1167,5 @@ namespace ServerGUIManagement
             AgentRule_GroupBox.Visible = false;
             ClearAgentCommandPanel();
         }
-
     }
 }
