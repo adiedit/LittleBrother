@@ -346,7 +346,7 @@ internal class Program
         {
             Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            socket.Bind(new IPEndPoint(0, 7777));
+            socket.Bind(new IPEndPoint(0, 7778));
             while (true)
             {
                 try
@@ -373,9 +373,55 @@ internal class Program
         {
             string MSG = net.ReceiveDecryptedMessageToString();
             Console.WriteLine("Received Message: " + MSG);
+            string[] spliter = MSG.Split(Protocol.Delimiters.Program);
+            if (spliter[0] == "LOGIN_REQUEST")
+            {
+                string client_id = GetClientIdIfValidLogin(spliter[1], spliter[2]);
+                if (client_id != null)
+                {
+                    net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                }
+                else {
+                    net.SendEncryptedStringToServer("LOGIN_FAILED");
+                }
+            }
+            else {
+                net.SendEncryptedStringToServer("INVAILD_REQUEST");
+            }
         }
     }
+    public static string GetClientIdIfValidLogin(string username, string password)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        try
+        {
+            using (var cmd = new NpgsqlCommand(@"
+SELECT 
+    client_id 
+FROM 
+    login 
+WHERE 
+    username = @username 
+    AND verify_password(@username, @password) = TRUE",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@username", username);
+                cmd.Parameters.AddWithValue("@password", password);
 
+                object result = cmd.ExecuteScalar();
+                return result == null ? null : result.ToString();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("Error during login:\n" + ex.ToString());
+            return null;
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
+    }
     private static void Main(string[] args)
     {
         Thread t = new Thread(() => AdminManagmentThread());
@@ -385,7 +431,7 @@ internal class Program
         tt.IsBackground = true;
         tt.Start();
         Task.Run(() => new Program().HandleMulipleInstallerConnections());
-
+        Task.Run(() => new Program().HandleMulitpleClientConnection());
         Task.Run(() => new Program().HandleMulitpleAgentConnectionsToServer()).Wait();
     }
     public static void CheckIfAgentsOnlineThread()
