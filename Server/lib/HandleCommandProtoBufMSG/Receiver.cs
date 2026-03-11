@@ -197,7 +197,7 @@ namespace HandleCommandProtoBufMSG
                     case "CurrentWorkingProcessess":
                         Console.WriteLine("Got CurrentWorkingProcessess");
                         UsingProtobuf.CurrentWorkingProcessess processess = new CurrentWorkingProcessess(data);
-                        Task.Run(() => AgentDatabaseUsage.InsertCurrentWorkingProcesses(postgres, processess.GetNameOfProcesses(), processess.GetWorkingSeconds()));
+                        Task.Run(() => AgentDatabaseUsage.InsertCurrentWorkingProcesses(postgres, processess.GetNameOfProcesses(), processess.GetWorkingSeconds(), processess.GetPids()));
                         break;
                     default:
                         Console.WriteLine("Unknown Protobuf type: " + protobufType);

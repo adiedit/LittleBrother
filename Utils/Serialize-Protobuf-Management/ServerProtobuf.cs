@@ -433,43 +433,37 @@ namespace Serialize_Protobuf_Management
     {
         private AgentSingleProcessInfo singleProcess;
 
-        public AgentSingleProcessInfoo(string id, string processName, long workingTime)
+        public AgentSingleProcessInfoo(string id, string processName, long workingTime, int pid)
         {
             singleProcess = new AgentSingleProcessInfo()
             {
                 ID = id,
                 ProcessName = processName,
-                WorkingTime = workingTime
+                WorkingTime = workingTime,
+                PID = pid
             };
         }
-
         public AgentSingleProcessInfoo(AgentSingleProcessInfo singleProcess)
         {
             this.singleProcess = singleProcess;
         }
-
         public AgentSingleProcessInfoo(byte[] bytes)
         {
             singleProcess = AgentSingleProcessInfo.Parser.ParseFrom(bytes);
         }
-
         public AgentSingleProcessInfo GetAgentSingleProcessInfo() { return singleProcess; }
-
         public string GetID() { return singleProcess.ID; }
-
         public void SetID(string id) { singleProcess.ID = id; }
-
         public string GetProcessName() { return singleProcess.ProcessName; }
         public void SetProcessName(string processName) { singleProcess.ProcessName = processName; }
-
         public long GetWorkingTime() { return singleProcess.WorkingTime; }
-
         public void SetWorkingTime(long workingTime) { singleProcess.WorkingTime = workingTime; }
-
+        public int GetPID() { return singleProcess.PID; }
+        public void SetPID(int pid) { singleProcess.PID = pid; }
         public byte[] ToByteArray() { return singleProcess.ToByteArray(); }
         public override string ToString()
         {
-            return "ID: " + GetID() + " ProcessName: " + GetProcessName();
+            return "ID: " + GetID() + " ProcessName: " + GetProcessName() + " PID: " + GetPID();
         }
     }
 

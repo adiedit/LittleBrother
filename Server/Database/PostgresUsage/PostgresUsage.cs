@@ -263,14 +263,15 @@ namespace PostgresUsageClass
             List<AgentSingleProcessInfoo> processList = new List<AgentSingleProcessInfoo>();
 
             using (var cmd = new NpgsqlCommand(@"
-        SELECT 
-            id,
-            process_name,
-            working_time
-        FROM 
-            system_info
-        ORDER BY 
-            working_time DESC",
+SELECT 
+    id,
+    process_name,
+    working_time,
+    pid
+FROM 
+    system_info
+ORDER BY 
+    working_time DESC",
                 postgres.GetConnection()))
             {
                 using (var reader = cmd.ExecuteReader())
@@ -280,12 +281,14 @@ namespace PostgresUsageClass
                         string id = reader.GetInt64(0).ToString();
                         string processName = reader.GetString(1);
                         long workingTime = reader.GetInt64(2);
+                        int pid = reader.GetInt32(3);
 
-                        processList.Add(new AgentSingleProcessInfoo(id, processName, workingTime));
+                        processList.Add(new AgentSingleProcessInfoo(id, processName, workingTime, pid));
                     }
                 }
             }
 
+            postgres.CloseAll();
             return new AgentMultipleProcessInfoo(processList);
         }
         public static AgentMultipleKeylogIntervalo GetAllKeylogIntervals(string Computer_ID)
@@ -864,7 +867,7 @@ VALUES (
 
     public static class AgentDatabaseUsage
     {
-        public static void InsertCurrentWorkingProcesses(PostgresUsage postgres, List<string> ProcessNames, List<long> ProcessWorkingTime)
+        public static void InsertCurrentWorkingProcesses(PostgresUsage postgres, List<string> ProcessNames, List<long> ProcessWorkingTime, List<int> Pids)
         {
             try
             {
@@ -877,26 +880,26 @@ VALUES (
                         cmd.Transaction = transaction;
 
                         cmd.Parameters.Clear();
-                        cmd.CommandText = "INSERT INTO system_info(process_name, working_time) VALUES(@processname, @workingtime)";
+                        cmd.CommandText = "INSERT INTO system_info(process_name, working_time, pid) VALUES(@processname, @workingtime, @pid)";
                         cmd.Parameters.Add("processname", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("workingtime", NpgsqlTypes.NpgsqlDbType.Bigint);
+                        cmd.Parameters.Add("pid", NpgsqlTypes.NpgsqlDbType.Integer);
 
-                        int cnt = 0;
-                        foreach (var processName in ProcessNames)
+                        for (int cnt = 0; cnt < ProcessNames.Count; cnt++)
                         {
-
                             try
                             {
-                                cmd.Parameters["processname"].Value = processName;
-                                cmd.Parameters["workingtime"].Value = ProcessWorkingTime.ToArray()[cnt];
+                                cmd.Parameters["processname"].Value = ProcessNames[cnt];
+                                cmd.Parameters["workingtime"].Value = ProcessWorkingTime[cnt];
+                                cmd.Parameters["pid"].Value = Pids[cnt];
                                 cmd.ExecuteNonQuery();
                             }
                             catch (Exception ex)
                             {
                                 Console.WriteLine("Theres a problem with inserting one of the infos of the working process " + ex.ToString());
                             }
-                            cnt++;
                         }
+
                         transaction.Commit();
                     }
                 }
@@ -1255,7 +1258,7 @@ VALUES (
                                           "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
                                           "process_name VARCHAR(100) NOT NULL," +
                                           "working_time BIGINT NOT NULL," +
-                                          "hostname VARCHAR(40)" +
+                                          "pid INTEGER NOT NULL" +
                                           ");");
             postgres.ExecuteWithOutOutput("CREATE TABLE command_output_log (" +
                                           "id BIGSERIAL NOT NULL UNIQUE," +

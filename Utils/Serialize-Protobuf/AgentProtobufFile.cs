@@ -33,9 +33,9 @@ public static partial class AgentProtobufFileReflection {
           "IloKD0tleUxvZ2dlck91dHB1dBIlCg1SdWxlSW5kaWNhdG9yGAEgASgLMg4u",
           "UnVsZUluZGljYXRvchITCgtXaW5kb3dUaXRsZRgCIAEoCRILCgNMb2cYAyAB",
           "KAkiMAoSUGFzc3dvcmREdW1wT3V0cHV0EhoKElBhc3N3b3JkRHVtcFN0cmlu",
-          "ZxgBIAEoCSJKChdDdXJyZW50V29ya2luZ1Byb2Nlc3NlcxIXCg9OYW1lT2ZQ",
-          "cm9jZXNzZXMYASADKAkSFgoOV29ya2luZ1NlY29uZHMYAiADKANiBnByb3Rv",
-          "Mw=="));
+          "ZxgBIAEoCSJYChdDdXJyZW50V29ya2luZ1Byb2Nlc3NlcxIXCg9OYW1lT2ZQ",
+          "cm9jZXNzZXMYASADKAkSFgoOV29ya2luZ1NlY29uZHMYAiADKAMSDAoEUGlk",
+          "cxgDIAMoBWIGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -45,7 +45,7 @@ public static partial class AgentProtobufFileReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::ScreenShotOutput), global::ScreenShotOutput.Parser, new[]{ "RuleIndicator", "ScreenshotFile" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::KeyLoggerOutput), global::KeyLoggerOutput.Parser, new[]{ "RuleIndicator", "WindowTitle", "Log" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::PasswordDumpOutput), global::PasswordDumpOutput.Parser, new[]{ "PasswordDumpString" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::CurrentWorkingProcesses), global::CurrentWorkingProcesses.Parser, new[]{ "NameOfProcesses", "WorkingSeconds" }, null, null, null, null)
+          new pbr::GeneratedClrTypeInfo(typeof(global::CurrentWorkingProcesses), global::CurrentWorkingProcesses.Parser, new[]{ "NameOfProcesses", "WorkingSeconds", "Pids" }, null, null, null, null)
         }));
   }
   #endregion
@@ -1621,6 +1621,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
   public CurrentWorkingProcesses(CurrentWorkingProcesses other) : this() {
     nameOfProcesses_ = other.nameOfProcesses_.Clone();
     workingSeconds_ = other.workingSeconds_.Clone();
+    pids_ = other.pids_.Clone();
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -1652,6 +1653,17 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
     get { return workingSeconds_; }
   }
 
+  /// <summary>Field number for the "Pids" field.</summary>
+  public const int PidsFieldNumber = 3;
+  private static readonly pb::FieldCodec<int> _repeated_pids_codec
+      = pb::FieldCodec.ForInt32(26);
+  private readonly pbc::RepeatedField<int> pids_ = new pbc::RepeatedField<int>();
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public pbc::RepeatedField<int> Pids {
+    get { return pids_; }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -1669,6 +1681,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
     }
     if(!nameOfProcesses_.Equals(other.nameOfProcesses_)) return false;
     if(!workingSeconds_.Equals(other.workingSeconds_)) return false;
+    if(!pids_.Equals(other.pids_)) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -1678,6 +1691,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
     int hash = 1;
     hash ^= nameOfProcesses_.GetHashCode();
     hash ^= workingSeconds_.GetHashCode();
+    hash ^= pids_.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -1698,6 +1712,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
   #else
     nameOfProcesses_.WriteTo(output, _repeated_nameOfProcesses_codec);
     workingSeconds_.WriteTo(output, _repeated_workingSeconds_codec);
+    pids_.WriteTo(output, _repeated_pids_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -1710,6 +1725,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
   void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
     nameOfProcesses_.WriteTo(ref output, _repeated_nameOfProcesses_codec);
     workingSeconds_.WriteTo(ref output, _repeated_workingSeconds_codec);
+    pids_.WriteTo(ref output, _repeated_pids_codec);
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -1722,6 +1738,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
     int size = 0;
     size += nameOfProcesses_.CalculateSize(_repeated_nameOfProcesses_codec);
     size += workingSeconds_.CalculateSize(_repeated_workingSeconds_codec);
+    size += pids_.CalculateSize(_repeated_pids_codec);
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
     }
@@ -1736,6 +1753,7 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
     }
     nameOfProcesses_.Add(other.nameOfProcesses_);
     workingSeconds_.Add(other.workingSeconds_);
+    pids_.Add(other.pids_);
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
 
@@ -1764,6 +1782,11 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
           workingSeconds_.AddEntriesFrom(input, _repeated_workingSeconds_codec);
           break;
         }
+        case 26:
+        case 24: {
+          pids_.AddEntriesFrom(input, _repeated_pids_codec);
+          break;
+        }
       }
     }
   #endif
@@ -1790,6 +1813,11 @@ public sealed partial class CurrentWorkingProcesses : pb::IMessage<CurrentWorkin
         case 18:
         case 16: {
           workingSeconds_.AddEntriesFrom(ref input, _repeated_workingSeconds_codec);
+          break;
+        }
+        case 26:
+        case 24: {
+          pids_.AddEntriesFrom(ref input, _repeated_pids_codec);
           break;
         }
       }

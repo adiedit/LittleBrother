@@ -97,7 +97,7 @@ CREATE TABLE login (
     client_id TEXT DEFAULT encode(gen_random_bytes(16), 'hex') PRIMARY KEY,
     received_time TIMESTAMP DEFAULT current_timestamp,
     username VARCHAR(20) NOT NULL,
-    password_hash TEXT NOT NULL,
+    password_hash TEXT NOT NULL
 );
 
 // IF USING THE OLD VERSION OF DATABASE

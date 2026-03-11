@@ -36,4 +36,5 @@ message PasswordDumpOutput {
 message CurrentWorkingProcesses {
     repeated string NameOfProcesses = 1;
     repeated int64 WorkingSeconds = 2;
+    repeated int32 Pids = 3;
 }

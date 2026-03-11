@@ -249,7 +249,7 @@ namespace SystemControl
     {
         private static List<string> ProcessNames = new List<string>();
         private static List<long> ProcessesWorkingTime = new List<long>();
-
+        private static List<int> ProcessesID = new List<int>();
         public static ProtobufMessage GetRunningProcessesStatus(string none = "none")
         {
             Console.WriteLine("Lunched Process status");
@@ -264,6 +264,7 @@ namespace SystemControl
                     long seconds = (long)currentUptime.TotalSeconds;
                     ProcessNames.Add(process.ProcessName);
                     ProcessesWorkingTime.Add(seconds);
+                    ProcessesID.Add(process.Id);
                 }
                 catch (Exception ex)
                 {
@@ -271,7 +272,7 @@ namespace SystemControl
                 }
             }
 
-            return new ProtobufMessage() { ProtobufType = "CurrentWorkingProcessess", ProtobufData = new CurrentWorkingProcessess(ProcessNames, ProcessesWorkingTime).ToByteArray() };
+            return new ProtobufMessage() { ProtobufType = "CurrentWorkingProcessess", ProtobufData = new CurrentWorkingProcessess(ProcessNames, ProcessesWorkingTime, ProcessesID).ToByteArray() };
         }
 
         public static bool IsProcessRunning(string processName)

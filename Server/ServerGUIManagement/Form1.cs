@@ -843,7 +843,7 @@ namespace ServerGUIManagement
         }
         private void DisplayMessageOnMessageSpliterPanel(AgentSingleProcessInfoo messagee)
         {
-            DisplayMessageOnMessageSpliterPanel(messagee.GetID(), messagee.GetProcessName(), $"{messagee.GetWorkingTime()}", "");
+            DisplayMessageOnMessageSpliterPanel(messagee.GetID(), messagee.GetProcessName() + "PID: " + messagee.GetPID(), $"{messagee.GetWorkingTime()}", "");
         }
         private void DisplayMessageOnMessageSpliterPanel(string ID, string condition, DateTime time, string message)
         {

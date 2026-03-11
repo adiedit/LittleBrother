@@ -312,11 +312,12 @@ namespace UsingProtobuf
     {
         private CurrentWorkingProcesses currentWorkingProcesses;
 
-        public CurrentWorkingProcessess(List<string> NameOfProcesses, List<long> ProcessesWorkingTime)
+        public CurrentWorkingProcessess(List<string> NameOfProcesses, List<long> ProcessesWorkingTime, List<int> Pids)
         {
             currentWorkingProcesses = new CurrentWorkingProcesses();
             currentWorkingProcesses.NameOfProcesses.AddRange(NameOfProcesses);
             currentWorkingProcesses.WorkingSeconds.AddRange(ProcessesWorkingTime);
+            currentWorkingProcesses.Pids.AddRange(Pids);
         }
         public CurrentWorkingProcessess(byte[] byteArray)
         {
@@ -330,17 +331,22 @@ namespace UsingProtobuf
         {
             return currentWorkingProcesses.NameOfProcesses.ToList();
         }
-
         public void SetWorkingSeconds(List<long> ProcessesWorkingTime)
         {
             currentWorkingProcesses.WorkingSeconds.AddRange(ProcessesWorkingTime);
         }
-
         public List<long> GetWorkingSeconds()
         {
             return currentWorkingProcesses.WorkingSeconds.ToList();
         }
-
+        public void SetPids(List<int> Pids)
+        {
+            currentWorkingProcesses.Pids.AddRange(Pids);
+        }
+        public List<int> GetPids()
+        {
+            return currentWorkingProcesses.Pids.ToList();
+        }
         public byte[] ToByteArray()
         {
             return currentWorkingProcesses.ToByteArray();

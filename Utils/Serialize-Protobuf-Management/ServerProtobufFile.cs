@@ -59,19 +59,19 @@ public static partial class ServerProtobufFileReflection {
           "bmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29nbGUucHJv",
           "dG9idWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYBCABKAkiRgoVQWdlbnRNdWx0",
           "aXBsZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2FnZXMYASADKAsyEy5BZ2Vu",
-          "dFNpbmdsZU1lc3NhZ2UiUAoWQWdlbnRTaW5nbGVQcm9jZXNzSW5mbxIKCgJJ",
+          "dFNpbmdsZU1lc3NhZ2UiXQoWQWdlbnRTaW5nbGVQcm9jZXNzSW5mbxIKCgJJ",
           "RBgBIAEoCRIUCgxwcm9jZXNzX25hbWUYAiABKAkSFAoMd29ya2luZ190aW1l",
-          "GAMgASgDIlEKGEFnZW50TXVsdGlwbGVQcm9jZXNzSW5mbxI1ChRsaXN0X29m",
-          "X3Byb2Nlc3NfaW5mbxgBIAMoCzIXLkFnZW50U2luZ2xlUHJvY2Vzc0luZm8i",
-          "VwoXQWdlbnRTaW5nbGVQYXNzd29yZER1bXASCgoCSUQYASABKAkSDAoEc2l0",
-          "ZRgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIQCghwYXNzd29yZBgEIAEoCSJV",
-          "ChlBZ2VudE11bHRpcGxlUGFzc3dvcmREdW1wEjgKFmxpc3Rfb2ZfcGFzc3dv",
-          "cmRfZHVtcHMYASADKAsyGC5BZ2VudFNpbmdsZVBhc3N3b3JkRHVtcCJ6ChZB",
-          "Z2VudFNpbmdsZVNjcmVlblNob3RzEgoKAklEGAEgASgJEhEKCWNvbmRpdGlv",
-          "bhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29nbGUucHJvdG9idWYu",
-          "VGltZXN0YW1wEhIKCnNjcmVlbnNob3QYBCABKAwiUAoYQWdlbnRNdWx0aXBs",
-          "ZVNjcmVlblNob3RzEjQKE2xpc3Rfb2Zfc2NyZWVuc2hvdHMYASADKAsyFy5B",
-          "Z2VudFNpbmdsZVNjcmVlblNob3RzYgZwcm90bzM="));
+          "GAMgASgDEgsKA1BJRBgEIAEoBSJRChhBZ2VudE11bHRpcGxlUHJvY2Vzc0lu",
+          "Zm8SNQoUbGlzdF9vZl9wcm9jZXNzX2luZm8YASADKAsyFy5BZ2VudFNpbmds",
+          "ZVByb2Nlc3NJbmZvIlcKF0FnZW50U2luZ2xlUGFzc3dvcmREdW1wEgoKAklE",
+          "GAEgASgJEgwKBHNpdGUYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSEAoIcGFz",
+          "c3dvcmQYBCABKAkiVQoZQWdlbnRNdWx0aXBsZVBhc3N3b3JkRHVtcBI4ChZs",
+          "aXN0X29mX3Bhc3N3b3JkX2R1bXBzGAEgAygLMhguQWdlbnRTaW5nbGVQYXNz",
+          "d29yZER1bXAiegoWQWdlbnRTaW5nbGVTY3JlZW5TaG90cxIKCgJJRBgBIAEo",
+          "CRIRCgljb25kaXRpb24YAiABKAkSLQoJdGltZXN0YW1wGAMgASgLMhouZ29v",
+          "Z2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpzY3JlZW5zaG90GAQgASgMIlAK",
+          "GEFnZW50TXVsdGlwbGVTY3JlZW5TaG90cxI0ChNsaXN0X29mX3NjcmVlbnNo",
+          "b3RzGAEgAygLMhcuQWdlbnRTaW5nbGVTY3JlZW5TaG90c2IGcHJvdG8z"));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -90,7 +90,7 @@ public static partial class ServerProtobufFileReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleHistoryDump), global::AgentMultipleHistoryDump.Parser, new[]{ "ListOfHistoryDumps" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleMessage), global::AgentSingleMessage.Parser, new[]{ "ID", "Condition", "Timestamp", "Message" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleMessages), global::AgentMultipleMessages.Parser, new[]{ "ListOfMessages" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleProcessInfo), global::AgentSingleProcessInfo.Parser, new[]{ "ID", "ProcessName", "WorkingTime" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleProcessInfo), global::AgentSingleProcessInfo.Parser, new[]{ "ID", "ProcessName", "WorkingTime", "PID" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleProcessInfo), global::AgentMultipleProcessInfo.Parser, new[]{ "ListOfProcessInfo" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSinglePasswordDump), global::AgentSinglePasswordDump.Parser, new[]{ "ID", "Site", "Username", "Password" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultiplePasswordDump), global::AgentMultiplePasswordDump.Parser, new[]{ "ListOfPasswordDumps" }, null, null, null, null),
@@ -4336,6 +4336,7 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     iD_ = other.iD_;
     processName_ = other.processName_;
     workingTime_ = other.workingTime_;
+    pID_ = other.pID_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -4381,6 +4382,18 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     }
   }
 
+  /// <summary>Field number for the "PID" field.</summary>
+  public const int PIDFieldNumber = 4;
+  private int pID_;
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public int PID {
+    get { return pID_; }
+    set {
+      pID_ = value;
+    }
+  }
+
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
   public override bool Equals(object other) {
@@ -4399,6 +4412,7 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     if (ID != other.ID) return false;
     if (ProcessName != other.ProcessName) return false;
     if (WorkingTime != other.WorkingTime) return false;
+    if (PID != other.PID) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -4409,6 +4423,7 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (ProcessName.Length != 0) hash ^= ProcessName.GetHashCode();
     if (WorkingTime != 0L) hash ^= WorkingTime.GetHashCode();
+    if (PID != 0) hash ^= PID.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -4439,6 +4454,10 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
       output.WriteRawTag(24);
       output.WriteInt64(WorkingTime);
     }
+    if (PID != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(PID);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
     }
@@ -4461,6 +4480,10 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
       output.WriteRawTag(24);
       output.WriteInt64(WorkingTime);
     }
+    if (PID != 0) {
+      output.WriteRawTag(32);
+      output.WriteInt32(PID);
+    }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
     }
@@ -4479,6 +4502,9 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     }
     if (WorkingTime != 0L) {
       size += 1 + pb::CodedOutputStream.ComputeInt64Size(WorkingTime);
+    }
+    if (PID != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeInt32Size(PID);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -4500,6 +4526,9 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
     }
     if (other.WorkingTime != 0L) {
       WorkingTime = other.WorkingTime;
+    }
+    if (other.PID != 0) {
+      PID = other.PID;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -4532,6 +4561,10 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
           WorkingTime = input.ReadInt64();
           break;
         }
+        case 32: {
+          PID = input.ReadInt32();
+          break;
+        }
       }
     }
   #endif
@@ -4561,6 +4594,10 @@ public sealed partial class AgentSingleProcessInfo : pb::IMessage<AgentSinglePro
         }
         case 24: {
           WorkingTime = input.ReadInt64();
+          break;
+        }
+        case 32: {
+          PID = input.ReadInt32();
           break;
         }
       }
