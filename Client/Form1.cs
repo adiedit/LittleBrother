@@ -5,7 +5,7 @@ namespace Client
 {
     public partial class Form1 : Form
     {
-        private Net net;
+        public Net net;
         public Form1()
         {
             Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -53,7 +53,8 @@ namespace Client
             if (net.ReceiveDecryptedMessageToString() == "LOGIN_SUCCESS")
             {
                 //byte[] bytes = net.ReceiveHeavyDecryptedMessageToBytes();
-                Login_Label_Error.Text = "Username and password are correct.";
+                Mainform main = new Mainform(net);
+                main.Show();
             }
             else
             {

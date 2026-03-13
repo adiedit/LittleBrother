@@ -380,6 +380,19 @@ internal class Program
                 if (client_id != null)
                 {
                     net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                    bool got_agent_list = false;
+                    for (int i = 0; i < 3; i++) {
+                        GetAgentsByClientId(client_id);
+                        if (net.ReceiveDecryptedMessageToString() == "GOT_AGENT_LIST") {
+                            got_agent_list = true;
+                            break;
+                        }
+                    }
+                    if (!got_agent_list) {
+                        Console.WriteLine("The agent cannot get the agent list");
+                        sock.Close();
+                    }
+
                 }
                 else {
                     net.SendEncryptedStringToServer("LOGIN_FAILED");
@@ -389,6 +402,55 @@ internal class Program
                 net.SendEncryptedStringToServer("INVAILD_REQUEST");
             }
         }
+    }
+    // Add this function inside PostgresAdminManagementUsage, alongside GetAllAgents()
+
+    public static AgentListInfoo GetAgentsByClientId(string clientId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+        using (var cmd = new NpgsqlCommand(@"
+SELECT 
+    ad.computer_id,
+    ad.client_id,
+    ad.is_online,
+    ad.is_require_support,
+    ad.version
+FROM 
+    agent_data ad
+INNER JOIN 
+    connected_computer cc ON ad.computer_id = cc.computer_id
+WHERE 
+    cc.client_id = @client_id
+ORDER BY 
+    ad.computer_id",
+            postgres.GetConnection()))
+        {
+            cmd.Parameters.AddWithValue("@client_id", clientId);
+
+            using (var reader = cmd.ExecuteReader())
+            {
+                while (reader.Read())
+                {
+                    string computerId = reader.GetString(0);
+                    string agentClientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                    bool isOnline = reader.GetBoolean(2);
+                    bool isRequireSupport = reader.GetBoolean(3);
+                    string version = reader.GetString(4);
+
+                    agentList.Add(new AgentSingleListInfoo(
+                        computerId,
+                        agentClientId,
+                        isOnline,
+                        isRequireSupport,
+                        version
+                    ));
+                }
+            }
+        }
+        postgres.CloseAll();
+        return new AgentListInfoo(agentList);
     }
     public static string GetClientIdIfValidLogin(string username, string password)
     {
