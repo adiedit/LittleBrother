@@ -21,9 +21,10 @@ message ChangeUserInfo {
 message AgentSingleListInfo {
     string computer_id = 1;
     string client_id = 2;
-    bool isOnline = 4;
-    bool isRequireSupport = 5;
-    string version = 6;
+    string name = 3;
+    bool isOnline = 5;
+    bool isRequireSupport = 6;
+    string version = 7;
 }
 message AgentSingleInfo {
     string computer_id = 1;

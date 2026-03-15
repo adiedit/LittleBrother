@@ -21,7 +21,7 @@ namespace Client
         // ── Cached list for filter/re-render ─────────────────────────────────
         private List<AgentSingleListInfoo> _allAgents = new();
 
-        public Mainform(Net net)
+        public Mainform(Net net, string username)
         {
             InitializeComponent();
             this.net = net;
@@ -34,6 +34,7 @@ namespace Client
                     AgentListInfoo listInfo = new AgentListInfoo(net.ReceiveHeavyDecryptedMessageToBytes());
                     net.SendEncryptedStringToServer("GOT_AGENT_LIST");
                     gotList = true;
+                    Main_Label_Username_Value.Text = username;
                     SetUpAgentList(listInfo);
                     break;
                 }
@@ -78,7 +79,8 @@ namespace Client
                     bool match =
                         agent.GetComputerID().ToLowerInvariant().Contains(query) ||
                         agent.GetClientID().ToLowerInvariant().Contains(query) ||
-                        agent.GetVersion().ToLowerInvariant().Contains(query);
+                        agent.GetVersion().ToLowerInvariant().Contains(query) ||
+                        agent.GetName().ToLowerInvariant().Contains(query);
                     if (!match) continue;
                 }
 
@@ -113,7 +115,6 @@ namespace Client
                 Main_Panel_CardScroll.Controls.Add(card);
             }
 
-            // Extend scrollable height so the last row is reachable
             int totalRows = (agents.Count + CardsPerRow - 1) / CardsPerRow;
             Main_Panel_CardScroll.AutoScrollMinSize =
                 new Size(0, totalRows * (CardH + CardGapY) + CardGapY);
@@ -128,12 +129,15 @@ namespace Client
         {
             bool online = agent.IsOnline();
             bool needSupport = agent.IsRequireSupport();
-            Color statusColor = online ? Color.FromArgb(34, 197, 94) : Color.FromArgb(239, 68, 68);
+            bool hasName = !string.IsNullOrWhiteSpace(agent.GetName());
+            Color statusColor = online
+                ? Color.FromArgb(34, 197, 94)
+                : Color.FromArgb(239, 68, 68);
             Color borderColor = needSupport
-                ? Color.FromArgb(251, 113, 133)          // pink border = needs support
-                : (online
-                    ? Color.FromArgb(99, 102, 241)        // indigo border = online
-                    : Color.FromArgb(55, 55, 85));         // muted border = offline
+                ? Color.FromArgb(251, 113, 133)   // pink  = needs support
+                : online
+                    ? Color.FromArgb(99, 102, 241) // indigo = online
+                    : Color.FromArgb(55, 55, 85);  // muted  = offline
 
             // ── Outer border shell ────────────────────────────────────────────
             Panel border = new Panel();
@@ -154,22 +158,35 @@ namespace Client
             dot.BackColor = statusColor;
             card.Controls.Add(dot);
 
-            // ── Computer ID ───────────────────────────────────────────────────
-            Label lblName = new Label();
-            lblName.AutoSize = false;
-            lblName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblName.ForeColor = Color.FromArgb(226, 232, 240);
-            lblName.Location = new Point(30, 10);
-            lblName.Size = new Size(CardW - 44, 22);
-            lblName.Text = agent.GetComputerID();
-            card.Controls.Add(lblName);
+            // ── Title: name if set, otherwise computer ID ─────────────────────
+            Label lblTitle = new Label();
+            lblTitle.AutoSize = false;
+            lblTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblTitle.ForeColor = Color.FromArgb(226, 232, 240);
+            lblTitle.Location = new Point(30, 8);
+            lblTitle.Size = new Size(CardW - 44, 22);
+            lblTitle.Text = hasName ? agent.GetName() : agent.GetComputerID();
+            card.Controls.Add(lblTitle);
+
+            // ── Computer ID sub-label (only when name is the title) ───────────
+            if (hasName)
+            {
+                Label lblComputerId = new Label();
+                lblComputerId.AutoSize = false;
+                lblComputerId.Font = new Font("Segoe UI", 7.5F);
+                lblComputerId.ForeColor = Color.FromArgb(100, 116, 139);
+                lblComputerId.Location = new Point(30, 28);
+                lblComputerId.Size = new Size(CardW - 44, 14);
+                lblComputerId.Text = agent.GetComputerID();
+                card.Controls.Add(lblComputerId);
+            }
 
             // ── Status label ──────────────────────────────────────────────────
             Label lblStatus = new Label();
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Segoe UI", 8F);
             lblStatus.ForeColor = statusColor;
-            lblStatus.Location = new Point(30, 34);
+            lblStatus.Location = new Point(30, 44);
             lblStatus.Text = online ? "Online" : "Offline";
             card.Controls.Add(lblStatus);
 
@@ -180,7 +197,7 @@ namespace Client
                 badge.AutoSize = false;
                 badge.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
                 badge.ForeColor = Color.FromArgb(251, 113, 133);
-                badge.Location = new Point(CardW - 106, 34);
+                badge.Location = new Point(CardW - 106, 44);
                 badge.Size = new Size(92, 16);
                 badge.Text = "⚠ Needs Support";
                 badge.TextAlign = ContentAlignment.MiddleRight;
@@ -190,32 +207,30 @@ namespace Client
             // ── Divider ───────────────────────────────────────────────────────
             Panel divider = new Panel();
             divider.BackColor = Color.FromArgb(38, 38, 60);
-            divider.Location = new Point(14, 56);
+            divider.Location = new Point(14, 64);
             divider.Size = new Size(CardW - 28, 1);
             card.Controls.Add(divider);
 
             // ── Info rows ─────────────────────────────────────────────────────
-            AddCardInfoRow(card, "Client", agent.GetClientID(), 68);
-            AddCardInfoRow(card, "Version", agent.GetVersion(), 90);
+            AddCardInfoRow(card, "Version", agent.GetVersion(), 96);
 
-            // Problem description preview (only shown if requires support)
-            //if (needSupport && !string.IsNullOrEmpty(agent.GetProblemDescription()))
-            //{
-            //    string preview = agent.GetProblemDescription();
-            //    if (preview.Length > 42) preview = preview[..42] + "…";
+            // Problem description preview
+            if (needSupport)
+            {
+                string preview = "Testing" /*agent.GetProblemDescription()*/;
+                if (preview.Length > 42) preview = preview[..42] + "…";
 
-            //    Label lblProblem = new Label();
-            //    lblProblem.AutoSize = false;
-            //    lblProblem.Font = new Font("Segoe UI", 8F, FontStyle.Italic);
-            //    lblProblem.ForeColor = Color.FromArgb(251, 113, 133);
-            //    lblProblem.Location = new Point(14, 112);
-            //    lblProblem.Size = new Size(CardW - 28, 32);
-            //    lblProblem.Text = preview;
-            //    card.Controls.Add(lblProblem);
-            //}
+                Label lblProblem = new Label();
+                lblProblem.AutoSize = false;
+                lblProblem.Font = new Font("Segoe UI", 8F, FontStyle.Italic);
+                lblProblem.ForeColor = Color.FromArgb(251, 113, 133);
+                lblProblem.Location = new Point(14, 118);
+                lblProblem.Size = new Size(CardW - 28, 28);
+                lblProblem.Text = preview;
+                card.Controls.Add(lblProblem);
+            }
 
             // ── Action buttons ────────────────────────────────────────────────
-            // Details
             Button btnDetails = new Button();
             btnDetails.Text = "Details";
             btnDetails.Font = new Font("Segoe UI", 8.5F);
@@ -225,29 +240,12 @@ namespace Client
             btnDetails.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
             btnDetails.Cursor = Cursors.Hand;
             btnDetails.Location = new Point(14, CardH - 44);
-            btnDetails.Size = new Size(80, 28);
+            btnDetails.Size = new Size(CardW - 28, 28);
             btnDetails.UseVisualStyleBackColor = false;
             card.Controls.Add(btnDetails);
 
-            // Connect
-            Button btnConnect = new Button();
-            btnConnect.Text = "Connect";
-            btnConnect.Font = new Font("Segoe UI", 8.5F);
-            btnConnect.ForeColor = Color.White;
-            btnConnect.BackColor = online ? Color.FromArgb(99, 102, 241) : Color.FromArgb(45, 45, 65);
-            btnConnect.FlatStyle = FlatStyle.Flat;
-            btnConnect.FlatAppearance.BorderColor = btnConnect.BackColor;
-            btnConnect.Cursor = online ? Cursors.Hand : Cursors.Default;
-            btnConnect.Enabled = online;
-            btnConnect.Location = new Point(CardW - 98, CardH - 44);
-            btnConnect.Size = new Size(84, 28);
-            btnConnect.UseVisualStyleBackColor = false;
-            card.Controls.Add(btnConnect);
-
-            // Capture for closures
             AgentSingleListInfoo captured = agent;
             btnDetails.Click += (s, e) => OpenAgentDetail(captured);
-            btnConnect.Click += (s, e) => OpenInstallDialog(captured);
 
             return border;
         }
@@ -278,22 +276,18 @@ namespace Client
 
         private void OpenAgentDetail(AgentSingleListInfoo agent)
         {
-            // TODO: wire up AgentDetailForm once you have the full agent info
-            // AgentDetailForm detail = new AgentDetailForm(net, agent.GetComputerID(), ...);
-            // detail.Show();
             string info =
                 $"Computer:  {agent.GetComputerID()}\n" +
+                $"Name:      {agent.GetName()}\n" +
                 $"Client:    {agent.GetClientID()}\n" +
                 $"Version:   {agent.GetVersion()}\n" +
                 $"Status:    {(agent.IsOnline() ? "Online" : "Offline")}";
-            MessageBox.Show(info, $"Agent — {agent.GetComputerID()}",
+            MessageBox.Show(info, $"Agent — {(string.IsNullOrWhiteSpace(agent.GetName()) ? agent.GetComputerID() : agent.GetName())}",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void OpenInstallDialog(AgentSingleListInfoo agent)
         {
-            // TODO: replace null args with actual agent ID / computer name once
-            //       AgentSingleListInfoo exposes them, or pass GetComputerID() as both
             //InstallForm dlg = new InstallForm(net, "", agent.GetComputerID(), agent.GetComputerID());
             //dlg.ShowDialog(this);
         }
@@ -304,9 +298,9 @@ namespace Client
 
         private void Main_Button_Refresh_Click(object sender, EventArgs e)
         {
-            // Re-request the agent list from the server
             try
             {
+                net.SendEncryptedStringToServer("GET_AGENT_LIST");
                 AgentListInfoo listInfo = new AgentListInfoo(net.ReceiveHeavyDecryptedMessageToBytes());
                 net.SendEncryptedStringToServer("GOT_AGENT_LIST");
                 SetUpAgentList(listInfo);
@@ -335,8 +329,7 @@ namespace Client
 
         private void Main_Button_Disconnect_Click(object sender, EventArgs e)
         {
-            try { net.SendEncryptedStringToServer("DISCONNECT"); }
-            catch { }
+            net.SendEncryptedStringToServer("DISCONNECT");
             Application.Exit();
         }
     }

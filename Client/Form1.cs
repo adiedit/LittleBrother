@@ -9,7 +9,7 @@ namespace Client
     public partial class Form1 : Form
     {
         public Net net;
-
+        public string username;
         public Form1()
         {
             Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -47,7 +47,7 @@ namespace Client
             Login_Label_Status.Text = "Connecting...";
             Login_Button_Connect.Enabled = false;
 
-            string username = Login_TextBox_Username.Text.Trim();
+            username = Login_TextBox_Username.Text.Trim();
             string password = Login_TextBox_Password.Text;
 
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
@@ -72,15 +72,15 @@ namespace Client
             string status = net.ReceiveDecryptedMessageToString();
             if (status == "LOGIN_SUCCESS")
             {
-                Mainform main = new Mainform(net);
+                Mainform main = new Mainform(net , username);
                 main.FormClosed += (s, e) => Application.Exit();
                 Hide();
                 main.Show();
             }
             else
             {
-                Login_Label_Error.Text = status;
-                //Login_Label_Error.Text = "Username or password is incorrect.";
+                //Login_Label_Error.Text = status;
+                Login_Label_Error.Text = "Username or password is incorrect.";
                 Login_Button_Connect.Enabled = true;
                 Login_Label_Status.Text = "";
             }

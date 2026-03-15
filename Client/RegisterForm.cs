@@ -11,6 +11,7 @@ namespace Client
 
         public RegisterForm(Net net)
         {
+
             _net = net;
             InitializeComponent();
         }

@@ -144,9 +144,24 @@ namespace Serialize_Protobuf_Management
     public class AgentSingleListInfoo
     {
         private AgentSingleListInfo singleInfo;
-        public AgentSingleListInfoo(string computer_id, string client_id = "", bool isOnline = false, bool isRequireSupport = false, string version = "1.0")
+
+        public AgentSingleListInfoo(
+            string computer_id,
+            string client_id = "",
+            bool isOnline = false,
+            bool isRequireSupport = false,
+            string version = "1.0",
+            string name = "")
         {
-            this.singleInfo = new AgentSingleListInfo() { ComputerId = computer_id, ClientId = client_id, IsOnline = isOnline, IsRequireSupport = isRequireSupport, Version = version };
+            singleInfo = new AgentSingleListInfo()
+            {
+                ComputerId = computer_id,
+                ClientId = client_id,
+                Name = name,
+                IsOnline = isOnline,
+                IsRequireSupport = isRequireSupport,
+                Version = version
+            };
         }
 
         public AgentSingleListInfoo(AgentSingleListInfo singleInfo)
@@ -163,8 +178,12 @@ namespace Serialize_Protobuf_Management
 
         public string GetComputerID() { return singleInfo.ComputerId; }
         public void SetComputerID(string computerID) { singleInfo.ComputerId = computerID; }
+
         public string GetClientID() { return singleInfo.ClientId; }
         public void SetClientID(string clientID) { singleInfo.ClientId = clientID; }
+
+        public string GetName() { return singleInfo.Name; }
+        public void SetName(string name) { singleInfo.Name = name; }
 
         public bool IsOnline() { return singleInfo.IsOnline; }
         public void IsOnline(bool isOnline) { singleInfo.IsOnline = isOnline; }
@@ -172,8 +191,8 @@ namespace Serialize_Protobuf_Management
         public bool IsRequireSupport() { return singleInfo.IsRequireSupport; }
 
         public string GetVersion() { return singleInfo.Version; }
-        public byte[] ToByteArray() { return singleInfo.ToByteArray(); }
 
+        public byte[] ToByteArray() { return singleInfo.ToByteArray(); }
     }
     public class AgentListInfoo
     {

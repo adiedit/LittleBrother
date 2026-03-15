@@ -368,73 +368,92 @@ internal class Program
     }
     public static void ClientConnectionFunction(Socket sock)
     {
+        string client_id = "";
         Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
+        bool IsInMain = false;
         while (net.IsOnline())
         {
             string MSG = net.ReceiveDecryptedMessageToString();
             Console.WriteLine("Received Message: " + MSG);
             string[] spliter = MSG.Split(Protocol.Delimiters.Program);
-            switch (spliter[0])
+            if (IsInMain)
             {
-                case "LOGIN_REQUEST":
-                    string client_id = GetClientIdIfValidLogin(spliter[1], spliter[2]);
-                    if (client_id != null)
-                    {
-                        net.SendEncryptedStringToServer("LOGIN_SUCCESS");
-                        bool got_agent_list = false;
-                        for (int i = 0; i < 3; i++)
+                switch (spliter[0])
+                {
+                    case "GET_AGENT_LIST":
+                        AgentListInfoo list = GetAgentsByClientId(client_id);
+                        net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
+                        string ack = net.ReceiveDecryptedMessageToString();
+                        break;
+
+                }
+            }
+            else
+            {
+                switch (spliter[0])
+                {
+                    case "LOGIN_REQUEST":
+                        client_id = GetClientIdIfValidLogin(spliter[1], spliter[2]);
+                        if (client_id != null)
                         {
-                            AgentListInfoo list = GetAgentsByClientId(client_id);
-                            net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
-                            string ack = net.ReceiveDecryptedMessageToString();
-                            if (ack == "GOT_AGENT_LIST")
+                            net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                            bool got_agent_list = false;
+                            for (int i = 0; i < 3; i++)
                             {
-                                got_agent_list = true;
-                                break;
+                                AgentListInfoo list = GetAgentsByClientId(client_id);
+                                net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
+                                string ack = net.ReceiveDecryptedMessageToString();
+                                if (ack == "GOT_AGENT_LIST")
+                                {
+                                    got_agent_list = true;
+                                    IsInMain = true;
+                                    break;
+                                }
+                                Thread.Sleep(1000);
                             }
-                            Thread.Sleep(1000);
+                            if (!got_agent_list)
+                            {
+                                Console.WriteLine("The agent cannot get the agent list");
+                                sock.Close();
+                            }
+
                         }
-                        if (!got_agent_list)
+                        else
                         {
-                            Console.WriteLine("The agent cannot get the agent list");
-                            sock.Close();
+                            net.SendEncryptedStringToServer("LOGIN_FAILED");
+                        }
+                        break;
+                    case "REGISTER_REQUEST":
+                        string regUsername = spliter.Length > 1 ? spliter[1] : "";
+                        string regPassword = spliter.Length > 2 ? spliter[2] : "";
+                        string regFirstName = spliter.Length > 3 ? spliter[3] : "";
+                        string regLastName = spliter.Length > 4 ? spliter[4] : "";
+                        string regDescription = spliter.Length > 5 ? spliter[5] : "";
+
+                        Console.WriteLine($"Username: {regUsername} \nPassword: {regPassword} \nFirstName: {regFirstName} \nLastName: {regLastName} \nDescription: {regDescription}");
+
+                        if (string.IsNullOrWhiteSpace(regUsername) || regUsername.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(regUsername, @"^[a-zA-Z0-9_]+$"))
+                        {
+                            net.SendEncryptedStringToServer("INVALID_USERNAME");
+                            continue;
                         }
 
-                    }
-                    else
-                    {
-                        net.SendEncryptedStringToServer("LOGIN_FAILED");
-                    }
-                    break;
-                case "REGISTER_REQUEST":
-                    string regUsername = spliter.Length > 1 ? spliter[1] : "";
-                    string regPassword = spliter.Length > 2 ? spliter[2] : "";
-                    string regFirstName = spliter.Length > 3 ? spliter[3] : "";
-                    string regLastName = spliter.Length > 4 ? spliter[4] : "";
-                    string regDescription = spliter.Length > 5 ? spliter[5] : "";
+                        string registerResult = /*ManagementDatabaseUsage.*/RegisterUser(
+                            regUsername, regPassword, regFirstName, regLastName, regDescription);
 
-                    Console.WriteLine($"Username: {regUsername} \nPassword: {regPassword} \nFirstName: {regFirstName} \nLastName: {regLastName} \nDescription: {regDescription}");
-
-                    if (string.IsNullOrWhiteSpace(regUsername) || regUsername.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(regUsername, @"^[a-zA-Z0-9_]+$"))
-                    {
-                        net.SendEncryptedStringToServer("INVALID_USERNAME");
-                        continue;
-                    }
-
-                    string registerResult = /*ManagementDatabaseUsage.*/RegisterUser(
-                        regUsername, regPassword, regFirstName, regLastName, regDescription);
-
-                    // Forward the stored procedure's return value directly to the client
-                    // ("REGISTER_SUCCESS", "USERNAME_TAKEN", or "REGISTER_ERROR_...")
-                    net.SendEncryptedStringToServer(registerResult);
-                    break;
-                default:
-                    Console.WriteLine("Received invalid message from client: " + MSG);
-                    net.SendEncryptedStringToServer("INVALID_MESSAGE");
-                    break;
+                        // Forward the stored procedure's return value directly to the client
+                        // ("REGISTER_SUCCESS", "USERNAME_TAKEN", or "REGISTER_ERROR_...")
+                        net.SendEncryptedStringToServer(registerResult);
+                        break;
+                    default:
+                        Console.WriteLine("Received invalid message from client: " + MSG);
+                        net.SendEncryptedStringToServer("INVALID_MESSAGE");
+                        break;
+                }
             }
         }
     }
+
     public static string RegisterUser(
     string username,
     string password,
@@ -481,7 +500,8 @@ SELECT
     ad.client_id,
     ad.is_online,
     ad.is_require_support,
-    ad.version
+    ad.version,
+    ad.name
 FROM 
     agent_data ad
 INNER JOIN 
@@ -503,17 +523,20 @@ ORDER BY
                     bool isOnline = reader.GetBoolean(2);
                     bool isRequireSupport = reader.GetBoolean(3);
                     string version = reader.GetString(4);
+                    string name = reader.IsDBNull(5) ? "" : reader.GetString(5);
 
                     agentList.Add(new AgentSingleListInfoo(
                         computerId,
                         agentClientId,
                         isOnline,
                         isRequireSupport,
-                        version
+                        version,
+                        name
                     ));
                 }
             }
         }
+
         postgres.CloseAll();
         return new AgentListInfoo(agentList);
     }
