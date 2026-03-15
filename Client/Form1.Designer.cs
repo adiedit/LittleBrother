@@ -30,6 +30,7 @@ namespace Client
             Login_Button_Connect = new Button();
             Login_Label_Error = new Label();
             Login_Label_Status = new Label();
+            Login_Button_Register = new Button();
             Login_GroupBox.SuspendLayout();
             SuspendLayout();
             // 
@@ -45,6 +46,7 @@ namespace Client
             Login_GroupBox.Controls.Add(Login_TextBox_Password);
             Login_GroupBox.Controls.Add(Login_Button_Connect);
             Login_GroupBox.Controls.Add(Login_Label_Error);
+            Login_GroupBox.Controls.Add(Login_Button_Register);
             Login_GroupBox.Controls.Add(Login_Label_Status);
             Login_GroupBox.FlatStyle = FlatStyle.Flat;
             Login_GroupBox.Font = new Font("Segoe UI", 9F);
@@ -52,7 +54,7 @@ namespace Client
             Login_GroupBox.Location = new Point(180, 40);
             Login_GroupBox.Name = "Login_GroupBox";
             Login_GroupBox.Padding = new Padding(10);
-            Login_GroupBox.Size = new Size(340, 370);
+            Login_GroupBox.Size = new Size(340, 424);
             Login_GroupBox.TabIndex = 0;
             Login_GroupBox.TabStop = false;
             Login_GroupBox.Text = "Sign In";
@@ -154,13 +156,29 @@ namespace Client
             Login_Button_Connect.UseVisualStyleBackColor = false;
             Login_Button_Connect.Click += Login_Button_Connect_Click;
             // 
+            // Login_Button_Register
+            // 
+            Login_Button_Register.BackColor = Color.FromArgb(38, 38, 60);
+            Login_Button_Register.Cursor = Cursors.Hand;
+            Login_Button_Register.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
+            Login_Button_Register.FlatStyle = FlatStyle.Flat;
+            Login_Button_Register.Font = new Font("Segoe UI", 9F);
+            Login_Button_Register.ForeColor = Color.FromArgb(148, 163, 184);
+            Login_Button_Register.Location = new Point(90, 278);
+            Login_Button_Register.Name = "Login_Button_Register";
+            Login_Button_Register.Size = new Size(160, 28);
+            Login_Button_Register.TabIndex = 3;
+            Login_Button_Register.Text = "Create Account";
+            Login_Button_Register.UseVisualStyleBackColor = false;
+            Login_Button_Register.Click += Login_Button_Register_Click;
+            // 
             // Login_Label_Error
             // 
             Login_Label_Error.Font = new Font("Segoe UI", 9F);
             Login_Label_Error.ForeColor = Color.FromArgb(251, 113, 133);
-            Login_Label_Error.Location = new Point(10, 282);
+            Login_Label_Error.Location = new Point(10, 330);
             Login_Label_Error.Name = "Login_Label_Error";
-            Login_Label_Error.Size = new Size(320, 36);
+            Login_Label_Error.Size = new Size(320, 44);
             Login_Label_Error.TabIndex = 5;
             Login_Label_Error.TextAlign = ContentAlignment.TopCenter;
             // 
@@ -168,7 +186,7 @@ namespace Client
             // 
             Login_Label_Status.Font = new Font("Segoe UI", 8.5F);
             Login_Label_Status.ForeColor = Color.FromArgb(100, 116, 139);
-            Login_Label_Status.Location = new Point(10, 328);
+            Login_Label_Status.Location = new Point(10, 382);
             Login_Label_Status.Name = "Login_Label_Status";
             Login_Label_Status.Size = new Size(320, 20);
             Login_Label_Status.TabIndex = 6;
@@ -179,7 +197,7 @@ namespace Client
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(18, 18, 30);
-            ClientSize = new Size(700, 450);
+            ClientSize = new Size(700, 500);
             Controls.Add(Login_GroupBox);
             Font = new Font("Segoe UI", 9.5F);
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -204,6 +222,7 @@ namespace Client
         private TextBox Login_TextBox_Password;
         private Button Login_Button_Connect;
         private Label Login_Label_Error;
+        private Button Login_Button_Register;
         private Label Login_Label_Status;
     }
 }

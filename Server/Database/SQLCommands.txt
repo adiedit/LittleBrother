@@ -176,6 +176,47 @@ CREATE TABLE agent_data (
 );
 
 
+
+
+CREATE OR REPLACE FUNCTION register_user(
+    p_username    VARCHAR(20),
+    p_password    TEXT,
+    p_firstname   VARCHAR(20) DEFAULT '',
+    p_lastname    VARCHAR(20) DEFAULT '',
+    p_description TEXT        DEFAULT ''
+)
+RETURNS TEXT AS $$
+DECLARE
+    v_client_id TEXT;
+BEGIN
+    -- Duplicate username check (case-insensitive)
+    IF EXISTS (
+        SELECT 1 FROM login WHERE LOWER(username) = LOWER(p_username)
+    ) THEN
+        RETURN 'USERNAME_TAKEN';
+    END IF;
+ 
+    -- Insert login row; existing trigger auto-hashes password_hash
+    INSERT INTO login (username, password_hash)
+    VALUES (p_username, p_password)
+    RETURNING client_id INTO v_client_id;
+ 
+    -- Insert user_data — coalesce to '' so NOT NULL is never violated
+    INSERT INTO user_data (client_id, firstname, lastname, description)
+    VALUES (
+        v_client_id,
+        COALESCE(NULLIF(TRIM(p_firstname),   ''), ''),
+        COALESCE(NULLIF(TRIM(p_lastname),    ''), ''),
+        COALESCE(NULLIF(TRIM(p_description), ''), '')
+    );
+ 
+    RETURN 'REGISTER_SUCCESS';
+ 
+EXCEPTION WHEN OTHERS THEN
+    RETURN 'REGISTER_ERROR_' || SQLERRM;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
 ####### TESTING FILLUP #######
 
 INSERT INTO login(username, password_hash) VALUES('test', '123456');

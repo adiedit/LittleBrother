@@ -23,8 +23,8 @@ namespace Client
 
         public Mainform(Net net)
         {
-            this.net = net;
             InitializeComponent();
+            this.net = net;
 
             bool gotList = false;
             for (int i = 0; i < 3; i++)

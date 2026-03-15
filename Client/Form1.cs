@@ -1,11 +1,15 @@
 using Network;
+using System;
 using System.Net.Sockets;
+using System.Threading;
+using System.Windows.Forms;
 
 namespace Client
 {
     public partial class Form1 : Form
     {
         public Net net;
+
         public Form1()
         {
             Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
@@ -14,6 +18,20 @@ namespace Client
                 Thread.Sleep(5000);
                 socket.Connect("localhost", 7778);
                 net = new Net(socket, ClientRSA.GetSymmetricKeyFromServer(socket));
+                InitializeComponent();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to connect to server: {ex.Message}");
+                Environment.Exit(1);
+            }
+        }
+        public Form1(Net net)
+        {
+            
+            try
+            {
+                this.net = net;
                 InitializeComponent();
             }
             catch (Exception ex)
@@ -39,27 +57,46 @@ namespace Client
                 Login_Button_Connect.Enabled = true;
                 return;
             }
-            SendLoginRequest(username, password);
-            Thread.Sleep(2000);
-            // TODO: add your authentication logic here
-            // e.g. net.SendEncryptedStringToServer("LOGIN" + delimiter + username + delimiter + password);
 
+            SendLoginRequest(username, password);
             Login_Button_Connect.Enabled = true;
             Login_Label_Status.Text = "";
         }
+
         private void SendLoginRequest(string username, string password)
         {
-            net.SendEncryptedStringToServer("LOGIN_REQUEST" + Protocol.Delimiters.Program + username + Protocol.Delimiters.Program + password);
-            if (net.ReceiveDecryptedMessageToString() == "LOGIN_SUCCESS")
+            net.SendEncryptedStringToServer(
+                "LOGIN_REQUEST" + Protocol.Delimiters.Program +
+                username + Protocol.Delimiters.Program +
+                password);
+            string status = net.ReceiveDecryptedMessageToString();
+            if (status == "LOGIN_SUCCESS")
             {
-                //byte[] bytes = net.ReceiveHeavyDecryptedMessageToBytes();
                 Mainform main = new Mainform(net);
+                main.FormClosed += (s, e) => Application.Exit();
+                Hide();
                 main.Show();
             }
             else
             {
-                Login_Label_Error.Text = "Username or password is incorrect.";
+                Login_Label_Error.Text = status;
+                //Login_Label_Error.Text = "Username or password is incorrect.";
+                Login_Button_Connect.Enabled = true;
+                Login_Label_Status.Text = "";
             }
+        }
+
+        private void Login_Button_Register_Click(object sender, EventArgs e)
+        {
+            OpenRegister();
+        }
+
+        private void OpenRegister()
+        {
+            RegisterForm reg = new RegisterForm(net);
+            reg.Owner = this;
+            Hide();
+            reg.Show();
         }
     }
 }

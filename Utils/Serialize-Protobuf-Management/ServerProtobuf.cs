@@ -201,7 +201,10 @@ namespace Serialize_Protobuf_Management
 
         public AgentListInfoo(byte[] bytes)
         {
-            listInfo = AgentListInfo.Parser.ParseFrom(bytes);
+            if(bytes != null)
+                listInfo = AgentListInfo.Parser.ParseFrom(bytes);
+            else 
+                listInfo = new AgentListInfo();
         }
 
         public List<AgentSingleListInfoo> GetList()
