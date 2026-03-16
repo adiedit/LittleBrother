@@ -17,6 +17,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.IO;
+using System.Linq.Expressions;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection.Metadata;
@@ -380,12 +381,31 @@ internal class Program
             {
                 switch (spliter[0])
                 {
+                    case "CLEAR_SUPPORT":
+                        string status = ClearAgentSupport(spliter[1]);
+                        if (status == "OK")
+                            net.SendEncryptedStringToServer("SUPPORT_OK");
+                        else
+                            net.SendEncryptedStringToServer(status);
+                        break;
                     case "GET_AGENT_LIST":
                         AgentListInfoo list = GetAgentsByClientId(client_id);
                         net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
-                        string ack = net.ReceiveDecryptedMessageToString();
+                        net.ReceiveDecryptedMessageToString();
                         break;
-
+                    case "SUPPORT_REQUEST":
+                        bool GotBroken = false;
+                        foreach (string computer_id in spliter[3].Split(',')) {
+                            string result = SetAgentSupport(computer_id, spliter[2]);
+                            if (result != "OK") {
+                                net.SendEncryptedStringToServer(result);
+                                GotBroken = true;
+                                break;
+                            }
+                        }
+                        if(!GotBroken)
+                            net.SendEncryptedStringToServer("SUPPORT_OK");
+                        break;
                 }
             }
             else
@@ -453,7 +473,37 @@ internal class Program
             }
         }
     }
+    public static string SetAgentSupport(string computerId, string problemDescription)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        try
+        {
+            using var cmd = new NpgsqlCommand(
+                "SELECT set_agent_support(@computer_id, @problem)",
+                postgres.GetConnection());
 
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+            cmd.Parameters.AddWithValue("@problem", problemDescription ?? "");
+
+            string result = cmd.ExecuteScalar()?.ToString() ?? "SUPPORT_ERROR_null response";
+
+            if (result.StartsWith("SUPPORT_ERROR_"))
+                Console.WriteLine("SetAgentSupport failed: " + result["SUPPORT_ERROR_".Length..]);
+            else
+                Console.WriteLine($"SetAgentSupport OK — agent {computerId}");
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("SetAgentSupport exception:\n" + ex);
+            return "SUPPORT_ERROR_" + ex.Message;
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
+    }
     public static string RegisterUser(
     string username,
     string password,
@@ -501,7 +551,8 @@ SELECT
     ad.is_online,
     ad.is_require_support,
     ad.version,
-    ad.name
+    ad.name,
+    ad.problem_description
 FROM 
     agent_data ad
 INNER JOIN 
@@ -524,6 +575,7 @@ ORDER BY
                     bool isRequireSupport = reader.GetBoolean(3);
                     string version = reader.GetString(4);
                     string name = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                    string problemDescription = reader.IsDBNull(6) ? "" : reader.GetString(6);
 
                     agentList.Add(new AgentSingleListInfoo(
                         computerId,
@@ -531,7 +583,8 @@ ORDER BY
                         isOnline,
                         isRequireSupport,
                         version,
-                        name
+                        name,
+                        problemDescription
                     ));
                 }
             }
@@ -539,6 +592,36 @@ ORDER BY
 
         postgres.CloseAll();
         return new AgentListInfoo(agentList);
+    }
+    public static string ClearAgentSupport(string computerId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        try
+        {
+            using var cmd = new NpgsqlCommand(
+                "SELECT clear_agent_support(@computer_id)",
+                postgres.GetConnection());
+
+            cmd.Parameters.AddWithValue("@computer_id", computerId);
+
+            string result = cmd.ExecuteScalar()?.ToString() ?? "SUPPORT_ERROR_null response";
+
+            if (result.StartsWith("SUPPORT_ERROR_"))
+                Console.WriteLine("ClearAgentSupport failed: " + result["SUPPORT_ERROR_".Length..]);
+            else
+                Console.WriteLine($"ClearAgentSupport OK — agent {computerId}");
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("ClearAgentSupport exception:\n" + ex);
+            return "SUPPORT_ERROR_" + ex.Message;
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
     }
     public static string GetClientIdIfValidLogin(string username, string password)
     {

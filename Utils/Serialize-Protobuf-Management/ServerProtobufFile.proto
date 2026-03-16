@@ -22,9 +22,10 @@ message AgentSingleListInfo {
     string computer_id = 1;
     string client_id = 2;
     string name = 3;
-    bool isOnline = 5;
-    bool isRequireSupport = 6;
-    string version = 7;
+    bool isOnline = 4;
+    bool isRequireSupport = 5;
+    string version = 6;
+    string problem_description = 7;
 }
 message AgentSingleInfo {
     string computer_id = 1;

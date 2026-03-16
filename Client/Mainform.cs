@@ -10,6 +10,7 @@ namespace Client
     public partial class Mainform : Form
     {
         public Net net;
+        private string username = "";
 
         // ── Card layout constants ─────────────────────────────────────────────
         private const int CardW = 300;
@@ -25,6 +26,7 @@ namespace Client
         {
             InitializeComponent();
             this.net = net;
+            this.username = username;
 
             bool gotList = false;
             for (int i = 0; i < 3; i++)
@@ -52,7 +54,7 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
-        // SetUpAgentList — entry point called from constructor
+        // SetUpAgentList
         // ─────────────────────────────────────────────────────────────────────
         private void SetUpAgentList(AgentListInfoo list)
         {
@@ -61,7 +63,7 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
-        // ApplyFilter — reads search box + online-only checkbox, then renders
+        // ApplyFilter
         // ─────────────────────────────────────────────────────────────────────
         private void ApplyFilter()
         {
@@ -71,8 +73,7 @@ namespace Client
             var filtered = new List<AgentSingleListInfoo>();
             foreach (AgentSingleListInfoo agent in _allAgents)
             {
-                if (onlineOnly && !agent.IsOnline())
-                    continue;
+                if (onlineOnly && !agent.IsOnline()) continue;
 
                 if (!string.IsNullOrEmpty(query))
                 {
@@ -83,7 +84,6 @@ namespace Client
                         agent.GetName().ToLowerInvariant().Contains(query);
                     if (!match) continue;
                 }
-
                 filtered.Add(agent);
             }
 
@@ -96,7 +96,7 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
-        // RenderCards — clears the scroll panel and lays cards out in a grid
+        // RenderCards
         // ─────────────────────────────────────────────────────────────────────
         private void RenderCards(List<AgentSingleListInfoo> agents)
         {
@@ -123,7 +123,7 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
-        // BuildCard — creates one agent card panel
+        // BuildCard
         // ─────────────────────────────────────────────────────────────────────
         private Panel BuildCard(AgentSingleListInfoo agent)
         {
@@ -134,31 +134,31 @@ namespace Client
                 ? Color.FromArgb(34, 197, 94)
                 : Color.FromArgb(239, 68, 68);
             Color borderColor = needSupport
-                ? Color.FromArgb(251, 113, 133)   // pink  = needs support
+                ? Color.FromArgb(251, 113, 133)
                 : online
-                    ? Color.FromArgb(99, 102, 241) // indigo = online
-                    : Color.FromArgb(55, 55, 85);  // muted  = offline
+                    ? Color.FromArgb(99, 102, 241)
+                    : Color.FromArgb(55, 55, 85);
 
-            // ── Outer border shell ────────────────────────────────────────────
+            // Outer border shell
             Panel border = new Panel();
             border.Size = new Size(CardW + 2, CardH + 2);
             border.BackColor = borderColor;
 
-            // ── Inner card surface ────────────────────────────────────────────
+            // Inner card surface
             Panel card = new Panel();
             card.Size = new Size(CardW, CardH);
             card.Location = new Point(1, 1);
             card.BackColor = Color.FromArgb(28, 28, 45);
             border.Controls.Add(card);
 
-            // ── Status dot ────────────────────────────────────────────────────
+            // Status dot
             Panel dot = new Panel();
             dot.Size = new Size(10, 10);
             dot.Location = new Point(14, 17);
             dot.BackColor = statusColor;
             card.Controls.Add(dot);
 
-            // ── Title: name if set, otherwise computer ID ─────────────────────
+            // Title: name if set, otherwise computer ID
             Label lblTitle = new Label();
             lblTitle.AutoSize = false;
             lblTitle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
@@ -168,7 +168,7 @@ namespace Client
             lblTitle.Text = hasName ? agent.GetName() : agent.GetComputerID();
             card.Controls.Add(lblTitle);
 
-            // ── Computer ID sub-label (only when name is the title) ───────────
+            // Computer ID sub-label (only when name is the title)
             if (hasName)
             {
                 Label lblComputerId = new Label();
@@ -181,7 +181,7 @@ namespace Client
                 card.Controls.Add(lblComputerId);
             }
 
-            // ── Status label ──────────────────────────────────────────────────
+            // Status label
             Label lblStatus = new Label();
             lblStatus.AutoSize = true;
             lblStatus.Font = new Font("Segoe UI", 8F);
@@ -190,7 +190,7 @@ namespace Client
             lblStatus.Text = online ? "Online" : "Offline";
             card.Controls.Add(lblStatus);
 
-            // ── Support badge (if needed) ─────────────────────────────────────
+            // Support badge
             if (needSupport)
             {
                 Label badge = new Label();
@@ -204,48 +204,84 @@ namespace Client
                 card.Controls.Add(badge);
             }
 
-            // ── Divider ───────────────────────────────────────────────────────
+            // Divider
             Panel divider = new Panel();
             divider.BackColor = Color.FromArgb(38, 38, 60);
             divider.Location = new Point(14, 64);
             divider.Size = new Size(CardW - 28, 1);
             card.Controls.Add(divider);
 
-            // ── Info rows ─────────────────────────────────────────────────────
-            AddCardInfoRow(card, "Version", agent.GetVersion(), 96);
+            // Version row
+            AddCardInfoRow(card, "Version", agent.GetVersion(), 74);
 
             // Problem description preview
             if (needSupport)
             {
-                string preview = "Testing" /*agent.GetProblemDescription()*/;
+                string preview = agent.GetProblemDescription();
+                if (string.IsNullOrWhiteSpace(preview)) preview = "No description provided.";
                 if (preview.Length > 42) preview = preview[..42] + "…";
 
                 Label lblProblem = new Label();
                 lblProblem.AutoSize = false;
                 lblProblem.Font = new Font("Segoe UI", 8F, FontStyle.Italic);
                 lblProblem.ForeColor = Color.FromArgb(251, 113, 133);
-                lblProblem.Location = new Point(14, 118);
-                lblProblem.Size = new Size(CardW - 28, 28);
+                lblProblem.Location = new Point(14, 96);
+                lblProblem.Size = new Size(CardW - 28, 32);
                 lblProblem.Text = preview;
                 card.Controls.Add(lblProblem);
             }
 
-            // ── Action buttons ────────────────────────────────────────────────
-            Button btnDetails = new Button();
-            btnDetails.Text = "Details";
-            btnDetails.Font = new Font("Segoe UI", 8.5F);
-            btnDetails.ForeColor = Color.FromArgb(226, 232, 240);
-            btnDetails.BackColor = Color.FromArgb(38, 38, 60);
-            btnDetails.FlatStyle = FlatStyle.Flat;
-            btnDetails.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
-            btnDetails.Cursor = Cursors.Hand;
-            btnDetails.Location = new Point(14, CardH - 44);
-            btnDetails.Size = new Size(CardW - 28, 28);
-            btnDetails.UseVisualStyleBackColor = false;
-            card.Controls.Add(btnDetails);
-
             AgentSingleListInfoo captured = agent;
-            btnDetails.Click += (s, e) => OpenAgentDetail(captured);
+
+            // ── Buttons ───────────────────────────────────────────────────────
+            if (needSupport)
+            {
+                // Details (left) + Clear Support (right)
+                Button btnDetails2 = new Button();
+                btnDetails2.Text = "Details";
+                btnDetails2.Font = new Font("Segoe UI", 8.5F);
+                btnDetails2.ForeColor = Color.FromArgb(226, 232, 240);
+                btnDetails2.BackColor = Color.FromArgb(38, 38, 60);
+                btnDetails2.FlatStyle = FlatStyle.Flat;
+                btnDetails2.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
+                btnDetails2.Cursor = Cursors.Hand;
+                btnDetails2.Location = new Point(14, CardH - 44);
+                btnDetails2.Size = new Size(128, 28);
+                btnDetails2.UseVisualStyleBackColor = false;
+                btnDetails2.Click += (s, e) => OpenAgentDetail(captured);
+                card.Controls.Add(btnDetails2);
+
+                Button btnClear = new Button();
+                btnClear.Text = "Clear Support";
+                btnClear.Font = new Font("Segoe UI", 8F);
+                btnClear.ForeColor = Color.FromArgb(251, 113, 133);
+                btnClear.BackColor = Color.FromArgb(38, 38, 60);
+                btnClear.FlatStyle = FlatStyle.Flat;
+                btnClear.FlatAppearance.BorderColor = Color.FromArgb(251, 113, 133);
+                btnClear.Cursor = Cursors.Hand;
+                btnClear.Location = new Point(150, CardH - 44);
+                btnClear.Size = new Size(136, 28);
+                btnClear.UseVisualStyleBackColor = false;
+                btnClear.Click += (s, e) => ClearAgentSupport(captured);
+                card.Controls.Add(btnClear);
+            }
+            else
+            {
+                // Full-width Details button
+                Button btnDetails = new Button();
+                btnDetails.Text = "Details";
+                btnDetails.Font = new Font("Segoe UI", 8.5F);
+                btnDetails.ForeColor = Color.FromArgb(226, 232, 240);
+                btnDetails.BackColor = Color.FromArgb(38, 38, 60);
+                btnDetails.FlatStyle = FlatStyle.Flat;
+                btnDetails.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
+                btnDetails.Cursor = Cursors.Hand;
+                btnDetails.Location = new Point(14, CardH - 44);
+                btnDetails.Size = new Size(CardW - 28, 28);
+                btnDetails.UseVisualStyleBackColor = false;
+                btnDetails.Click += (s, e) => OpenAgentDetail(captured);
+                card.Controls.Add(btnDetails);
+            }
 
             return border;
         }
@@ -271,18 +307,65 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
+        // Clear support
+        // ─────────────────────────────────────────────────────────────────────
+        private void ClearAgentSupport(AgentSingleListInfoo agent)
+        {
+            string displayName = string.IsNullOrWhiteSpace(agent.GetName())
+                ? agent.GetComputerID()
+                : agent.GetName();
+
+            DialogResult confirm = MessageBox.Show(
+                $"Clear the support request for \"{displayName}\"?",
+                "Clear Support",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                net.SendEncryptedStringToServer(
+                    "CLEAR_SUPPORT" + Protocol.Delimiters.Program + agent.GetComputerID());
+
+                string response = net.ReceiveDecryptedMessageToString();
+
+                if (response == "SUPPORT_OK")
+                {
+                    MessageBox.Show("Support request cleared.", "Done",
+                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Main_Button_Refresh_Click(this, EventArgs.Empty);
+                }
+                else
+                {
+                    string error = response.StartsWith("SUPPORT_ERROR_")
+                        ? response["SUPPORT_ERROR_".Length..]
+                        : response;
+                    MessageBox.Show($"Failed to clear support: {error}", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Connection error: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        // ─────────────────────────────────────────────────────────────────────
         // Navigation
         // ─────────────────────────────────────────────────────────────────────
-
         private void OpenAgentDetail(AgentSingleListInfoo agent)
         {
+            string displayName = string.IsNullOrWhiteSpace(agent.GetName())
+                ? agent.GetComputerID()
+                : agent.GetName();
             string info =
                 $"Computer:  {agent.GetComputerID()}\n" +
                 $"Name:      {agent.GetName()}\n" +
-                $"Client:    {agent.GetClientID()}\n" +
                 $"Version:   {agent.GetVersion()}\n" +
                 $"Status:    {(agent.IsOnline() ? "Online" : "Offline")}";
-            MessageBox.Show(info, $"Agent — {(string.IsNullOrWhiteSpace(agent.GetName()) ? agent.GetComputerID() : agent.GetName())}",
+            MessageBox.Show(info, $"Agent — {displayName}",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -293,9 +376,8 @@ namespace Client
         }
 
         // ─────────────────────────────────────────────────────────────────────
-        // Button / event handlers
+        // Event handlers
         // ─────────────────────────────────────────────────────────────────────
-
         private void Main_Button_Refresh_Click(object sender, EventArgs e)
         {
             try
@@ -323,8 +405,9 @@ namespace Client
 
         private void Main_Button_RequestSupport_Click(object sender, EventArgs e)
         {
-            //SupportForm dlg = new SupportForm(net, "");
-            //dlg.ShowDialog(this);
+            SupportForm dlg = new SupportForm(net, username, _allAgents,
+                onSuccess: () => Main_Button_Refresh_Click(this, EventArgs.Empty));
+            dlg.ShowDialog(this);
         }
 
         private void Main_Button_Disconnect_Click(object sender, EventArgs e)

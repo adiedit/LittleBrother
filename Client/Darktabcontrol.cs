@@ -1,4 +1,5 @@
 ﻿using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -18,11 +19,7 @@ namespace Client
             const int WM_NCPAINT = 0x0085;
             const int WM_ERASEBKGND = 0x0014;
 
-            if (m.Msg == WM_NCPAINT)
-            {
-                m.Result = IntPtr.Zero;
-                return;
-            }
+            if (m.Msg == WM_NCPAINT) { m.Result = IntPtr.Zero; return; }
             if (m.Msg == WM_ERASEBKGND)
             {
                 using Graphics g = Graphics.FromHdc(m.WParam);
@@ -49,7 +46,10 @@ namespace Client
         private string _placeholder = "";
         private bool _focused = false;
 
-        public string PlaceholderText
+        // Tell the designer: do not serialize this property
+        [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public new string PlaceholderText
         {
             get => _placeholder;
             set { _placeholder = value; Invalidate(); }
@@ -177,16 +177,10 @@ namespace Client
                 base.WndProc(ref m);
                 return;
             }
-            if (m.Msg == WM_NCPAINT)
-            {
-                m.Result = IntPtr.Zero;
-                return;
-            }
+            if (m.Msg == WM_NCPAINT) { m.Result = IntPtr.Zero; return; }
             if (m.Msg == WM_ERASEBKGND)
             {
                 using Graphics g = Graphics.FromHdc(m.WParam);
-                // Only fill the strip area at the top — do NOT clear the
-                // full control or it wipes out the tab page children
                 int h = ItemSize.Height + 2;
                 g.FillRectangle(new SolidBrush(StripBg), 0, 0, Width, h);
                 m.Result = (IntPtr)1;
@@ -196,7 +190,6 @@ namespace Client
             {
                 base.WndProc(ref m);
                 using Graphics g = CreateGraphics();
-                // Only repaint the strip and headers — not the full control
                 PaintStrip(g);
                 PaintAllHeaders(g);
                 return;

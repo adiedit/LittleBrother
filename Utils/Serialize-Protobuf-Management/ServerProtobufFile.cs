@@ -29,56 +29,56 @@ public static partial class ServerProtobufFileReflection {
           "dG9idWYuVGltZXN0YW1wEhQKDGNvbXB1dGVyX2lkcxgGIAMoCSJ4Cg5DaGFu",
           "Z2VVc2VySW5mbxIXCg9DaGFuZ2VkVXNlcm5hbWUYASABKAkSGAoQQ2hhbmdl",
           "ZEZpcnN0bmFtZRgCIAEoCRIXCg9DaGFuZ2VkTGFzdE5hbWUYAyABKAkSGgoS",
-          "Q2hhbmdlZERlc2NyaXB0aW9uGAQgASgJIogBChNBZ2VudFNpbmdsZUxpc3RJ",
-          "bmZvEhMKC2NvbXB1dGVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIM",
-          "CgRuYW1lGAMgASgJEhAKCGlzT25saW5lGAUgASgIEhgKEGlzUmVxdWlyZVN1",
-          "cHBvcnQYBiABKAgSDwoHdmVyc2lvbhgHIAEoCSK2AQoPQWdlbnRTaW5nbGVJ",
+          "Q2hhbmdlZERlc2NyaXB0aW9uGAQgASgJIqUBChNBZ2VudFNpbmdsZUxpc3RJ",
           "bmZvEhMKC2NvbXB1dGVyX2lkGAEgASgJEhEKCWNsaWVudF9pZBgCIAEoCRIM",
           "CgRuYW1lGAMgASgJEhAKCGlzT25saW5lGAQgASgIEhgKEGlzUmVxdWlyZVN1",
-          "cHBvcnQYBSABKAgSDwoHdmVyc2lvbhgGIAEoCRITCgtkZXNjcmlwdGlvbhgH",
-          "IAEoCRIbChNwcm9ibGVtX2Rlc2NyaXB0aW9uGAggASgJIkAKDUFnZW50TGlz",
-          "dEluZm8SLwoRbGlzdF9vZl9hZ2VudGluZm8YASADKAsyFC5BZ2VudFNpbmds",
-          "ZUxpc3RJbmZvIlUKGEFnZW50U2luZ2xlQ29tbWFuZE91dHB1dBIRCglDb21t",
-          "YW5kSUQYASABKAkSDwoHY29tbWFuZBgCIAEoCRIVCg1jb21tYW5kT3V0cHV0",
-          "GAMgASgJIlIKG0FnZW50TXVsdGlwbGVDb21tYW5kT3V0cHV0cxIzChBsaXN0",
-          "X29mX2NvbW1hbmRzGAEgAygLMhkuQWdlbnRTaW5nbGVDb21tYW5kT3V0cHV0",
-          "IloKD0FnZW50U2luZ2xlUnVsZRIKCgJJRBgBIAEoCRIMCgRydWxlGAIgASgJ",
-          "Ei0KCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3Rh",
-          "bXAiPQoSQWdlbnRNdWx0aXBsZVJ1bGVzEicKDWxpc3Rfb2ZfcnVsZXMYASAD",
-          "KAsyEC5BZ2VudFNpbmdsZVJ1bGUifwoZQWdlbnRTaW5nbGVLZXlsb2dJbnRl",
-          "cnZhbBIKCgJJRBgBIAEoCRIRCgljb25kaXRpb24YAiABKAkSLQoJdGltZXN0",
-          "YW1wGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxrZXlf",
-          "aW50ZXJ2YWwYBCABKAkiUgobQWdlbnRNdWx0aXBsZUtleWxvZ0ludGVydmFs",
-          "EjMKD2xpc3Rfb2Zfa2V5bG9ncxgBIAMoCzIaLkFnZW50U2luZ2xlS2V5bG9n",
-          "SW50ZXJ2YWwilgEKFkFnZW50U2luZ2xlSGlzdG9yeUR1bXASCgoCSUQYASAB",
-          "KAkSEQoJY29uZGl0aW9uGAIgASgJEgwKBHNpdGUYAyABKAkSDwoHYnJvd3Nl",
-          "chgEIAEoCRIPCgdwcm9maWxlGAUgASgJEi0KCXRpbWVzdGFtcBgGIAEoCzIa",
-          "Lmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUgoYQWdlbnRNdWx0aXBsZUhp",
-          "c3RvcnlEdW1wEjYKFWxpc3Rfb2ZfaGlzdG9yeV9kdW1wcxgBIAMoCzIXLkFn",
-          "ZW50U2luZ2xlSGlzdG9yeUR1bXAicwoSQWdlbnRTaW5nbGVNZXNzYWdlEgoK",
-          "AklEGAEgASgJEhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyAB",
-          "KAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB21lc3NhZ2UYBCAB",
-          "KAkiRgoVQWdlbnRNdWx0aXBsZU1lc3NhZ2VzEi0KEGxpc3Rfb2ZfbWVzc2Fn",
-          "ZXMYASADKAsyEy5BZ2VudFNpbmdsZU1lc3NhZ2UiXQoWQWdlbnRTaW5nbGVQ",
-          "cm9jZXNzSW5mbxIKCgJJRBgBIAEoCRIUCgxwcm9jZXNzX25hbWUYAiABKAkS",
-          "FAoMd29ya2luZ190aW1lGAMgASgDEgsKA1BJRBgEIAEoBSJRChhBZ2VudE11",
-          "bHRpcGxlUHJvY2Vzc0luZm8SNQoUbGlzdF9vZl9wcm9jZXNzX2luZm8YASAD",
-          "KAsyFy5BZ2VudFNpbmdsZVByb2Nlc3NJbmZvIlcKF0FnZW50U2luZ2xlUGFz",
-          "c3dvcmREdW1wEgoKAklEGAEgASgJEgwKBHNpdGUYAiABKAkSEAoIdXNlcm5h",
-          "bWUYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkiVQoZQWdlbnRNdWx0aXBsZVBh",
-          "c3N3b3JkRHVtcBI4ChZsaXN0X29mX3Bhc3N3b3JkX2R1bXBzGAEgAygLMhgu",
-          "QWdlbnRTaW5nbGVQYXNzd29yZER1bXAiegoWQWdlbnRTaW5nbGVTY3JlZW5T",
-          "aG90cxIKCgJJRBgBIAEoCRIRCgljb25kaXRpb24YAiABKAkSLQoJdGltZXN0",
-          "YW1wGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpzY3Jl",
-          "ZW5zaG90GAQgASgMIlAKGEFnZW50TXVsdGlwbGVTY3JlZW5TaG90cxI0ChNs",
-          "aXN0X29mX3NjcmVlbnNob3RzGAEgAygLMhcuQWdlbnRTaW5nbGVTY3JlZW5T",
-          "aG90c2IGcHJvdG8z"));
+          "cHBvcnQYBSABKAgSDwoHdmVyc2lvbhgGIAEoCRIbChNwcm9ibGVtX2Rlc2Ny",
+          "aXB0aW9uGAcgASgJIrYBCg9BZ2VudFNpbmdsZUluZm8SEwoLY29tcHV0ZXJf",
+          "aWQYASABKAkSEQoJY2xpZW50X2lkGAIgASgJEgwKBG5hbWUYAyABKAkSEAoI",
+          "aXNPbmxpbmUYBCABKAgSGAoQaXNSZXF1aXJlU3VwcG9ydBgFIAEoCBIPCgd2",
+          "ZXJzaW9uGAYgASgJEhMKC2Rlc2NyaXB0aW9uGAcgASgJEhsKE3Byb2JsZW1f",
+          "ZGVzY3JpcHRpb24YCCABKAkiQAoNQWdlbnRMaXN0SW5mbxIvChFsaXN0X29m",
+          "X2FnZW50aW5mbxgBIAMoCzIULkFnZW50U2luZ2xlTGlzdEluZm8iVQoYQWdl",
+          "bnRTaW5nbGVDb21tYW5kT3V0cHV0EhEKCUNvbW1hbmRJRBgBIAEoCRIPCgdj",
+          "b21tYW5kGAIgASgJEhUKDWNvbW1hbmRPdXRwdXQYAyABKAkiUgobQWdlbnRN",
+          "dWx0aXBsZUNvbW1hbmRPdXRwdXRzEjMKEGxpc3Rfb2ZfY29tbWFuZHMYASAD",
+          "KAsyGS5BZ2VudFNpbmdsZUNvbW1hbmRPdXRwdXQiWgoPQWdlbnRTaW5nbGVS",
+          "dWxlEgoKAklEGAEgASgJEgwKBHJ1bGUYAiABKAkSLQoJdGltZXN0YW1wGAMg",
+          "ASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCI9ChJBZ2VudE11bHRp",
+          "cGxlUnVsZXMSJwoNbGlzdF9vZl9ydWxlcxgBIAMoCzIQLkFnZW50U2luZ2xl",
+          "UnVsZSJ/ChlBZ2VudFNpbmdsZUtleWxvZ0ludGVydmFsEgoKAklEGAEgASgJ",
+          "EhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29n",
+          "bGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGtleV9pbnRlcnZhbBgEIAEoCSJS",
+          "ChtBZ2VudE11bHRpcGxlS2V5bG9nSW50ZXJ2YWwSMwoPbGlzdF9vZl9rZXls",
+          "b2dzGAEgAygLMhouQWdlbnRTaW5nbGVLZXlsb2dJbnRlcnZhbCKWAQoWQWdl",
+          "bnRTaW5nbGVIaXN0b3J5RHVtcBIKCgJJRBgBIAEoCRIRCgljb25kaXRpb24Y",
+          "AiABKAkSDAoEc2l0ZRgDIAEoCRIPCgdicm93c2VyGAQgASgJEg8KB3Byb2Zp",
+          "bGUYBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVm",
+          "LlRpbWVzdGFtcCJSChhBZ2VudE11bHRpcGxlSGlzdG9yeUR1bXASNgoVbGlz",
+          "dF9vZl9oaXN0b3J5X2R1bXBzGAEgAygLMhcuQWdlbnRTaW5nbGVIaXN0b3J5",
+          "RHVtcCJzChJBZ2VudFNpbmdsZU1lc3NhZ2USCgoCSUQYASABKAkSEQoJY29u",
+          "ZGl0aW9uGAIgASgJEi0KCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90",
+          "b2J1Zi5UaW1lc3RhbXASDwoHbWVzc2FnZRgEIAEoCSJGChVBZ2VudE11bHRp",
+          "cGxlTWVzc2FnZXMSLQoQbGlzdF9vZl9tZXNzYWdlcxgBIAMoCzITLkFnZW50",
+          "U2luZ2xlTWVzc2FnZSJdChZBZ2VudFNpbmdsZVByb2Nlc3NJbmZvEgoKAklE",
+          "GAEgASgJEhQKDHByb2Nlc3NfbmFtZRgCIAEoCRIUCgx3b3JraW5nX3RpbWUY",
+          "AyABKAMSCwoDUElEGAQgASgFIlEKGEFnZW50TXVsdGlwbGVQcm9jZXNzSW5m",
+          "bxI1ChRsaXN0X29mX3Byb2Nlc3NfaW5mbxgBIAMoCzIXLkFnZW50U2luZ2xl",
+          "UHJvY2Vzc0luZm8iVwoXQWdlbnRTaW5nbGVQYXNzd29yZER1bXASCgoCSUQY",
+          "ASABKAkSDAoEc2l0ZRgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIQCghwYXNz",
+          "d29yZBgEIAEoCSJVChlBZ2VudE11bHRpcGxlUGFzc3dvcmREdW1wEjgKFmxp",
+          "c3Rfb2ZfcGFzc3dvcmRfZHVtcHMYASADKAsyGC5BZ2VudFNpbmdsZVBhc3N3",
+          "b3JkRHVtcCJ6ChZBZ2VudFNpbmdsZVNjcmVlblNob3RzEgoKAklEGAEgASgJ",
+          "EhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29n",
+          "bGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnNjcmVlbnNob3QYBCABKAwiUAoY",
+          "QWdlbnRNdWx0aXBsZVNjcmVlblNob3RzEjQKE2xpc3Rfb2Zfc2NyZWVuc2hv",
+          "dHMYASADKAsyFy5BZ2VudFNpbmdsZVNjcmVlblNob3RzYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
           new pbr::GeneratedClrTypeInfo(typeof(global::UserInfo), global::UserInfo.Parser, new[]{ "Username", "Firstname", "Lastname", "Description", "Timestamp", "ComputerIds" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::ChangeUserInfo), global::ChangeUserInfo.Parser, new[]{ "ChangedUsername", "ChangedFirstname", "ChangedLastName", "ChangedDescription" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleListInfo), global::AgentSingleListInfo.Parser, new[]{ "ComputerId", "ClientId", "Name", "IsOnline", "IsRequireSupport", "Version" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleListInfo), global::AgentSingleListInfo.Parser, new[]{ "ComputerId", "ClientId", "Name", "IsOnline", "IsRequireSupport", "Version", "ProblemDescription" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleInfo), global::AgentSingleInfo.Parser, new[]{ "ComputerId", "ClientId", "Name", "IsOnline", "IsRequireSupport", "Version", "Description", "ProblemDescription" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentListInfo), global::AgentListInfo.Parser, new[]{ "ListOfAgentinfo" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleCommandOutput), global::AgentSingleCommandOutput.Parser, new[]{ "CommandID", "Command", "CommandOutput" }, null, null, null, null),
@@ -834,6 +834,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     isOnline_ = other.isOnline_;
     isRequireSupport_ = other.isRequireSupport_;
     version_ = other.version_;
+    problemDescription_ = other.problemDescription_;
     _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
   }
 
@@ -880,7 +881,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
   }
 
   /// <summary>Field number for the "isOnline" field.</summary>
-  public const int IsOnlineFieldNumber = 5;
+  public const int IsOnlineFieldNumber = 4;
   private bool isOnline_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -892,7 +893,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
   }
 
   /// <summary>Field number for the "isRequireSupport" field.</summary>
-  public const int IsRequireSupportFieldNumber = 6;
+  public const int IsRequireSupportFieldNumber = 5;
   private bool isRequireSupport_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -904,7 +905,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
   }
 
   /// <summary>Field number for the "version" field.</summary>
-  public const int VersionFieldNumber = 7;
+  public const int VersionFieldNumber = 6;
   private string version_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -912,6 +913,18 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     get { return version_; }
     set {
       version_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
+  /// <summary>Field number for the "problem_description" field.</summary>
+  public const int ProblemDescriptionFieldNumber = 7;
+  private string problemDescription_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string ProblemDescription {
+    get { return problemDescription_; }
+    set {
+      problemDescription_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
     }
   }
 
@@ -936,6 +949,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     if (IsOnline != other.IsOnline) return false;
     if (IsRequireSupport != other.IsRequireSupport) return false;
     if (Version != other.Version) return false;
+    if (ProblemDescription != other.ProblemDescription) return false;
     return Equals(_unknownFields, other._unknownFields);
   }
 
@@ -949,6 +963,7 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     if (IsOnline != false) hash ^= IsOnline.GetHashCode();
     if (IsRequireSupport != false) hash ^= IsRequireSupport.GetHashCode();
     if (Version.Length != 0) hash ^= Version.GetHashCode();
+    if (ProblemDescription.Length != 0) hash ^= ProblemDescription.GetHashCode();
     if (_unknownFields != null) {
       hash ^= _unknownFields.GetHashCode();
     }
@@ -980,16 +995,20 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
       output.WriteString(Name);
     }
     if (IsOnline != false) {
-      output.WriteRawTag(40);
+      output.WriteRawTag(32);
       output.WriteBool(IsOnline);
     }
     if (IsRequireSupport != false) {
-      output.WriteRawTag(48);
+      output.WriteRawTag(40);
       output.WriteBool(IsRequireSupport);
     }
     if (Version.Length != 0) {
-      output.WriteRawTag(58);
+      output.WriteRawTag(50);
       output.WriteString(Version);
+    }
+    if (ProblemDescription.Length != 0) {
+      output.WriteRawTag(58);
+      output.WriteString(ProblemDescription);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(output);
@@ -1014,16 +1033,20 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
       output.WriteString(Name);
     }
     if (IsOnline != false) {
-      output.WriteRawTag(40);
+      output.WriteRawTag(32);
       output.WriteBool(IsOnline);
     }
     if (IsRequireSupport != false) {
-      output.WriteRawTag(48);
+      output.WriteRawTag(40);
       output.WriteBool(IsRequireSupport);
     }
     if (Version.Length != 0) {
-      output.WriteRawTag(58);
+      output.WriteRawTag(50);
       output.WriteString(Version);
+    }
+    if (ProblemDescription.Length != 0) {
+      output.WriteRawTag(58);
+      output.WriteString(ProblemDescription);
     }
     if (_unknownFields != null) {
       _unknownFields.WriteTo(ref output);
@@ -1052,6 +1075,9 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     }
     if (Version.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Version);
+    }
+    if (ProblemDescription.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(ProblemDescription);
     }
     if (_unknownFields != null) {
       size += _unknownFields.CalculateSize();
@@ -1082,6 +1108,9 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
     }
     if (other.Version.Length != 0) {
       Version = other.Version;
+    }
+    if (other.ProblemDescription.Length != 0) {
+      ProblemDescription = other.ProblemDescription;
     }
     _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
   }
@@ -1114,16 +1143,20 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
           Name = input.ReadString();
           break;
         }
-        case 40: {
+        case 32: {
           IsOnline = input.ReadBool();
           break;
         }
-        case 48: {
+        case 40: {
           IsRequireSupport = input.ReadBool();
           break;
         }
-        case 58: {
+        case 50: {
           Version = input.ReadString();
+          break;
+        }
+        case 58: {
+          ProblemDescription = input.ReadString();
           break;
         }
       }
@@ -1157,16 +1190,20 @@ public sealed partial class AgentSingleListInfo : pb::IMessage<AgentSingleListIn
           Name = input.ReadString();
           break;
         }
-        case 40: {
+        case 32: {
           IsOnline = input.ReadBool();
           break;
         }
-        case 48: {
+        case 40: {
           IsRequireSupport = input.ReadBool();
           break;
         }
-        case 58: {
+        case 50: {
           Version = input.ReadString();
+          break;
+        }
+        case 58: {
+          ProblemDescription = input.ReadString();
           break;
         }
       }

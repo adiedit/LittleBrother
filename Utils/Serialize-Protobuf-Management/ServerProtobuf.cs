@@ -151,7 +151,8 @@ namespace Serialize_Protobuf_Management
             bool isOnline = false,
             bool isRequireSupport = false,
             string version = "1.0",
-            string name = "")
+            string name = "",
+            string problem_description = "")
         {
             singleInfo = new AgentSingleListInfo()
             {
@@ -160,7 +161,8 @@ namespace Serialize_Protobuf_Management
                 Name = name,
                 IsOnline = isOnline,
                 IsRequireSupport = isRequireSupport,
-                Version = version
+                Version = version,
+                ProblemDescription = problem_description
             };
         }
 
@@ -191,6 +193,9 @@ namespace Serialize_Protobuf_Management
         public bool IsRequireSupport() { return singleInfo.IsRequireSupport; }
 
         public string GetVersion() { return singleInfo.Version; }
+
+        public string GetProblemDescription() { return singleInfo.ProblemDescription; }
+        public void SetProblemDescription(string description) { singleInfo.ProblemDescription = description; }
 
         public byte[] ToByteArray() { return singleInfo.ToByteArray(); }
     }

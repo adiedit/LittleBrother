@@ -72,7 +72,7 @@ namespace Client
             string status = net.ReceiveDecryptedMessageToString();
             if (status == "LOGIN_SUCCESS")
             {
-                Mainform main = new Mainform(net , username);
+                Mainform main = new Mainform(net, username);
                 main.FormClosed += (s, e) => Application.Exit();
                 Hide();
                 main.Show();
