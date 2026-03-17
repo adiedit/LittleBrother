@@ -726,6 +726,7 @@ ORDER BY
 INSERT INTO agent_data (
     computer_id,
     client_id,
+    name,
     is_online,
     is_require_support,
     version,
@@ -735,6 +736,7 @@ INSERT INTO agent_data (
 VALUES (
     @computer_id,
     @client_id,
+    @name,
     @is_online,
     @is_require_support,
     @version,

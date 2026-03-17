@@ -32,6 +32,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 internal class Program
 {
     public static string NewstVersion = "V1.1";
+    public static Dictionary<string, (string, string)> OpenedAuthenticatedSessions = new Dictionary<string, (string, string)>();
     private static string GenerateRandomString()
     {
         Random rand = new Random();
@@ -210,9 +211,6 @@ internal class Program
     public async Task HandleMulipleInstallerConnections()
     {
         // Testing puposes for now
-        Dictionary<string, string> OpenedAuthenticatedSessions = new Dictionary<string, string>();
-        // connection_code , ClientID
-        OpenedAuthenticatedSessions.Add("test", "09e8d304af63f8da2dfe936ad0a28381");
 
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
@@ -231,7 +229,7 @@ internal class Program
             }
         }
     }
-    public static void InstallerAndConnectorToAgent(Socket sock, Dictionary<string, string> OpenedAuthenticatedSessions)
+    public static void InstallerAndConnectorToAgent(Socket sock, Dictionary<string,(string,string)> OpenedAuthenticatedSessions)
     {
 
         Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
@@ -249,7 +247,7 @@ internal class Program
                     if (spliter[0] == "CONFIRM_SPECIAL_ID_FOR_INSTALLER")
                     {
                         Console.WriteLine(spliter[0]);
-                        if (spliter[1] == OpenedAuthenticatedSessions[connection_code])
+                        if (spliter[1] == OpenedAuthenticatedSessions[connection_code].Item1)
                         {
                             Console.WriteLine(spliter[1]);
                             net.SendEncryptedStringToServer("CONFIRM_SPECIAL_ID");
@@ -263,8 +261,9 @@ internal class Program
                                     PostgresUsage test = AgentDatabaseUsage.SetupConnection(computerId);
                                     AgentDatabaseUsage.CreateAgentDatabase(test);
                                     test.CloseAll();
-                                    ManagementDatabaseUsage.ConnectClientwithComputer(OpenedAuthenticatedSessions[connection_code], computerId);
-                                    ManagementDatabaseUsage.InsertAgentData(computerId, OpenedAuthenticatedSessions[connection_code], "", false, false, NewstVersion, "", "");
+                                    ManagementDatabaseUsage.ConnectClientwithComputer(OpenedAuthenticatedSessions[connection_code].Item1, computerId);
+                                    Console.WriteLine($"{OpenedAuthenticatedSessions[connection_code].Item1} {OpenedAuthenticatedSessions[connection_code].Item2}");
+                                    ManagementDatabaseUsage.InsertAgentData(computerId, OpenedAuthenticatedSessions[connection_code].Item1, OpenedAuthenticatedSessions[connection_code].Item2, false, false, NewstVersion, "", "");
                                     Console.WriteLine("Computer ID " + computerId + " connected to user " + OpenedAuthenticatedSessions[connection_code] + " in database successfully.");
                                     net.SendEncryptedStringToServer("CONFIRM_CONNECTION");
                                     SendNewestAgentFile(net);
@@ -367,6 +366,14 @@ internal class Program
             Console.WriteLine("Something went wrong with the client connection socket\n" + ex.ToString());
         }
     }
+
+    public static string GenerateConnectionCode(string client_id, string agentName) {
+        string code = GenerateRandomString();
+        Console.WriteLine("Generated Connection Code: " + code);
+        OpenedAuthenticatedSessions.Add(code, (client_id, agentName));
+        return code;
+    }
+
     public static void ClientConnectionFunction(Socket sock)
     {
         string client_id = "";
@@ -381,6 +388,9 @@ internal class Program
             {
                 switch (spliter[0])
                 {
+                    case "GENERATE_CONNECTION_CODE":
+                        net.SendEncryptedStringToServer(GenerateConnectionCode(client_id, spliter[1]));
+                        break;
                     case "CLEAR_SUPPORT":
                         string status = ClearAgentSupport(spliter[1]);
                         if (status == "OK")

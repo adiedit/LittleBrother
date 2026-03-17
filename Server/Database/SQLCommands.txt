@@ -217,6 +217,57 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
+CREATE OR REPLACE FUNCTION set_agent_support(
+    p_computer_id         TEXT,
+    p_problem_description TEXT
+)
+RETURNS TEXT AS $$
+BEGIN
+    UPDATE agent_data
+    SET
+        is_require_support  = TRUE,
+        problem_description = p_problem_description
+    WHERE
+        computer_id = p_computer_id;
+ 
+    IF NOT FOUND THEN
+        RETURN 'SUPPORT_ERROR_agent not found';
+    END IF;
+ 
+    RETURN 'OK';
+ 
+EXCEPTION WHEN OTHERS THEN
+    RETURN 'SUPPORT_ERROR_' || SQLERRM;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+ 
+ 
+
+CREATE OR REPLACE FUNCTION clear_agent_support(
+    p_computer_id TEXT
+)
+RETURNS TEXT AS $$
+BEGIN
+    UPDATE agent_data
+    SET
+        is_require_support  = FALSE,
+        problem_description = ''
+    WHERE
+        computer_id = p_computer_id;
+ 
+    IF NOT FOUND THEN
+        RETURN 'SUPPORT_ERROR_agent not found';
+    END IF;
+ 
+    RETURN 'OK';
+ 
+EXCEPTION WHEN OTHERS THEN
+    RETURN 'SUPPORT_ERROR_' || SQLERRM;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+ 
+
+
 ####### TESTING FILLUP #######
 
 INSERT INTO login(username, password_hash) VALUES('test', '123456');

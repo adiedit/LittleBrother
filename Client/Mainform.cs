@@ -399,8 +399,8 @@ namespace Client
 
         private void Main_Button_AddAgent_Click(object sender, EventArgs e)
         {
-            //InstallForm dlg = new InstallForm(net, "", null, null);
-            //dlg.ShowDialog(this);
+            InstallForm dlg = new InstallForm(net, "", null, null);
+            dlg.ShowDialog(this);
         }
 
         private void Main_Button_RequestSupport_Click(object sender, EventArgs e)
