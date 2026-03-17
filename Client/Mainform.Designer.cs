@@ -34,6 +34,7 @@ namespace Client
             Main_Button_AddAgent = new Button();
             Main_Button_RequestSupport = new Button();
             Main_Button_Disconnect = new Button();
+            Main_Button_CopyClientId = new Button();
             Main_Panel_Content = new Panel();
             Main_Label_Content_Header = new Label();
             Main_Label_Content_Subtitle = new Label();
@@ -62,6 +63,7 @@ namespace Client
             Main_Panel_Sidebar.Controls.Add(Main_Button_AddAgent);
             Main_Panel_Sidebar.Controls.Add(Main_Button_RequestSupport);
             Main_Panel_Sidebar.Controls.Add(Main_Button_Disconnect);
+            Main_Panel_Sidebar.Controls.Add(Main_Button_CopyClientId);
             Main_Panel_Sidebar.Location = new Point(0, 0);
             Main_Panel_Sidebar.Name = "Main_Panel_Sidebar";
             Main_Panel_Sidebar.Size = new Size(220, 800);
@@ -118,18 +120,32 @@ namespace Client
             Main_Label_Status_Key.Location = new Point(16, 138);
             Main_Label_Status_Key.Name = "Main_Label_Status_Key";
             Main_Label_Status_Key.TabIndex = 6;
-            Main_Label_Status_Key.Text = "Status";
+            Main_Label_Status_Key.Text = "Client ID";
             // Main_Label_Status_Value
-            Main_Label_Status_Value.Font = new System.Drawing.Font("Segoe UI", 9F);
-            Main_Label_Status_Value.ForeColor = Color.FromArgb(34, 197, 94);
-            Main_Label_Status_Value.Location = new Point(80, 138);
+            Main_Label_Status_Value.Font = new System.Drawing.Font("Segoe UI", 7.5F);
+            Main_Label_Status_Value.ForeColor = Color.FromArgb(226, 232, 240);
+            Main_Label_Status_Value.Location = new Point(16, 152);
             Main_Label_Status_Value.Name = "Main_Label_Status_Value";
-            Main_Label_Status_Value.Size = new Size(124, 16);
+            Main_Label_Status_Value.Size = new Size(188, 16);
             Main_Label_Status_Value.TabIndex = 7;
             Main_Label_Status_Value.Text = "Connected";
+            // Main_Button_CopyClientId
+            Main_Button_CopyClientId.BackColor = Color.FromArgb(38, 38, 60);
+            Main_Button_CopyClientId.Cursor = Cursors.Hand;
+            Main_Button_CopyClientId.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
+            Main_Button_CopyClientId.FlatStyle = FlatStyle.Flat;
+            Main_Button_CopyClientId.Font = new System.Drawing.Font("Segoe UI", 7F);
+            Main_Button_CopyClientId.ForeColor = Color.FromArgb(148, 163, 184);
+            Main_Button_CopyClientId.Location = new Point(16, 170);
+            Main_Button_CopyClientId.Name = "Main_Button_CopyClientId";
+            Main_Button_CopyClientId.Size = new Size(188, 20);
+            Main_Button_CopyClientId.TabIndex = 14;
+            Main_Button_CopyClientId.Text = "Copy Client ID";
+            Main_Button_CopyClientId.UseVisualStyleBackColor = false;
+            Main_Button_CopyClientId.Click += Main_Button_CopyClientId_Click;
             // Main_Panel_SidebarDivider2
             Main_Panel_SidebarDivider2.BackColor = Color.FromArgb(38, 38, 60);
-            Main_Panel_SidebarDivider2.Location = new Point(16, 166);
+            Main_Panel_SidebarDivider2.Location = new Point(16, 196);
             Main_Panel_SidebarDivider2.Name = "Main_Panel_SidebarDivider2";
             Main_Panel_SidebarDivider2.Size = new Size(188, 1);
             Main_Panel_SidebarDivider2.TabIndex = 8;
@@ -137,7 +153,7 @@ namespace Client
             Main_Label_Section_Actions.AutoSize = true;
             Main_Label_Section_Actions.Font = new System.Drawing.Font("Segoe UI", 7.5F, FontStyle.Bold);
             Main_Label_Section_Actions.ForeColor = Color.FromArgb(99, 102, 241);
-            Main_Label_Section_Actions.Location = new Point(16, 180);
+            Main_Label_Section_Actions.Location = new Point(16, 210);
             Main_Label_Section_Actions.Name = "Main_Label_Section_Actions";
             Main_Label_Section_Actions.TabIndex = 9;
             Main_Label_Section_Actions.Text = "ACTIONS";
@@ -148,7 +164,7 @@ namespace Client
             Main_Button_Refresh.FlatStyle = FlatStyle.Flat;
             Main_Button_Refresh.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             Main_Button_Refresh.ForeColor = Color.FromArgb(226, 232, 240);
-            Main_Button_Refresh.Location = new Point(16, 204);
+            Main_Button_Refresh.Location = new Point(16, 234);
             Main_Button_Refresh.Name = "Main_Button_Refresh";
             Main_Button_Refresh.Size = new Size(188, 34);
             Main_Button_Refresh.TabIndex = 10;
@@ -162,7 +178,7 @@ namespace Client
             Main_Button_AddAgent.FlatStyle = FlatStyle.Flat;
             Main_Button_AddAgent.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             Main_Button_AddAgent.ForeColor = Color.White;
-            Main_Button_AddAgent.Location = new Point(16, 248);
+            Main_Button_AddAgent.Location = new Point(16, 278);
             Main_Button_AddAgent.Name = "Main_Button_AddAgent";
             Main_Button_AddAgent.Size = new Size(188, 34);
             Main_Button_AddAgent.TabIndex = 11;
@@ -176,7 +192,7 @@ namespace Client
             Main_Button_RequestSupport.FlatStyle = FlatStyle.Flat;
             Main_Button_RequestSupport.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             Main_Button_RequestSupport.ForeColor = Color.FromArgb(226, 232, 240);
-            Main_Button_RequestSupport.Location = new Point(16, 292);
+            Main_Button_RequestSupport.Location = new Point(16, 322);
             Main_Button_RequestSupport.Name = "Main_Button_RequestSupport";
             Main_Button_RequestSupport.Size = new Size(188, 34);
             Main_Button_RequestSupport.TabIndex = 12;
@@ -313,6 +329,7 @@ namespace Client
         private Button Main_Button_AddAgent;
         private Button Main_Button_RequestSupport;
         private Button Main_Button_Disconnect;
+        private Button Main_Button_CopyClientId;
         private Panel Main_Panel_Content;
         private Label Main_Label_Content_Header;
         private Label Main_Label_Content_Subtitle;

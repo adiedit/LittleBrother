@@ -14,7 +14,7 @@ namespace Client
 
         // ── Card layout constants ─────────────────────────────────────────────
         private const int CardW = 300;
-        private const int CardH = 200;
+        private const int CardH = 240; // increased from 200 to avoid button overlap
         private const int CardGapX = 16;
         private const int CardGapY = 16;
         private const int CardsPerRow = 3;
@@ -37,6 +37,8 @@ namespace Client
                     net.SendEncryptedStringToServer("GOT_AGENT_LIST");
                     gotList = true;
                     Main_Label_Username_Value.Text = username;
+                    string clientId = net.ReceiveDecryptedMessageToString();
+                    Main_Label_Status_Value.Text = clientId;
                     SetUpAgentList(listInfo);
                     break;
                 }
@@ -124,6 +126,15 @@ namespace Client
 
         // ─────────────────────────────────────────────────────────────────────
         // BuildCard
+        // Layout (CardH = 240):
+        //   y=8   title
+        //   y=28  computer ID sub-label (if hasName)
+        //   y=44  status / support badge
+        //   y=64  divider
+        //   y=74  Version row
+        //   y=96  problem description (needSupport only, height 36, ends y=132)
+        //   y=152 row 1 buttons  (CardH - 88)
+        //   y=182 Disconnect Agent (CardH - 58) — 14px gap between rows
         // ─────────────────────────────────────────────────────────────────────
         private Panel BuildCard(AgentSingleListInfoo agent)
         {
@@ -214,7 +225,7 @@ namespace Client
             // Version row
             AddCardInfoRow(card, "Version", agent.GetVersion(), 74);
 
-            // Problem description preview
+            // Problem description preview (needSupport only)
             if (needSupport)
             {
                 string preview = agent.GetProblemDescription();
@@ -226,17 +237,16 @@ namespace Client
                 lblProblem.Font = new Font("Segoe UI", 8F, FontStyle.Italic);
                 lblProblem.ForeColor = Color.FromArgb(251, 113, 133);
                 lblProblem.Location = new Point(14, 96);
-                lblProblem.Size = new Size(CardW - 28, 32);
+                lblProblem.Size = new Size(CardW - 28, 36);
                 lblProblem.Text = preview;
                 card.Controls.Add(lblProblem);
             }
 
             AgentSingleListInfoo captured = agent;
 
-            // ── Buttons ───────────────────────────────────────────────────────
+            // ── Row 1: Details + Clear Support (if needed) ────────────────────
             if (needSupport)
             {
-                // Details (left) + Clear Support (right)
                 Button btnDetails2 = new Button();
                 btnDetails2.Text = "Details";
                 btnDetails2.Font = new Font("Segoe UI", 8.5F);
@@ -245,8 +255,8 @@ namespace Client
                 btnDetails2.FlatStyle = FlatStyle.Flat;
                 btnDetails2.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
                 btnDetails2.Cursor = Cursors.Hand;
-                btnDetails2.Location = new Point(14, CardH - 44);
-                btnDetails2.Size = new Size(128, 28);
+                btnDetails2.Location = new Point(14, CardH - 88);
+                btnDetails2.Size = new Size(128, 26);
                 btnDetails2.UseVisualStyleBackColor = false;
                 btnDetails2.Click += (s, e) => OpenAgentDetail(captured);
                 card.Controls.Add(btnDetails2);
@@ -259,15 +269,14 @@ namespace Client
                 btnClear.FlatStyle = FlatStyle.Flat;
                 btnClear.FlatAppearance.BorderColor = Color.FromArgb(251, 113, 133);
                 btnClear.Cursor = Cursors.Hand;
-                btnClear.Location = new Point(150, CardH - 44);
-                btnClear.Size = new Size(136, 28);
+                btnClear.Location = new Point(150, CardH - 88);
+                btnClear.Size = new Size(136, 26);
                 btnClear.UseVisualStyleBackColor = false;
                 btnClear.Click += (s, e) => ClearAgentSupport(captured);
                 card.Controls.Add(btnClear);
             }
             else
             {
-                // Full-width Details button
                 Button btnDetails = new Button();
                 btnDetails.Text = "Details";
                 btnDetails.Font = new Font("Segoe UI", 8.5F);
@@ -276,12 +285,27 @@ namespace Client
                 btnDetails.FlatStyle = FlatStyle.Flat;
                 btnDetails.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
                 btnDetails.Cursor = Cursors.Hand;
-                btnDetails.Location = new Point(14, CardH - 44);
-                btnDetails.Size = new Size(CardW - 28, 28);
+                btnDetails.Location = new Point(14, CardH - 88);
+                btnDetails.Size = new Size(CardW - 28, 26);
                 btnDetails.UseVisualStyleBackColor = false;
                 btnDetails.Click += (s, e) => OpenAgentDetail(captured);
                 card.Controls.Add(btnDetails);
             }
+
+            // ── Row 2: Disconnect Agent (always shown, full width, red) ───────
+            Button btnDisconnect = new Button();
+            btnDisconnect.Text = "Disconnect Agent";
+            btnDisconnect.Font = new Font("Segoe UI", 8F);
+            btnDisconnect.ForeColor = Color.FromArgb(239, 68, 68);
+            btnDisconnect.BackColor = Color.FromArgb(38, 38, 60);
+            btnDisconnect.FlatStyle = FlatStyle.Flat;
+            btnDisconnect.FlatAppearance.BorderColor = Color.FromArgb(239, 68, 68);
+            btnDisconnect.Cursor = Cursors.Hand;
+            btnDisconnect.Location = new Point(14, CardH - 56);
+            btnDisconnect.Size = new Size(CardW - 28, 26);
+            btnDisconnect.UseVisualStyleBackColor = false;
+            btnDisconnect.Click += (s, e) => DisconnectAgent(captured);
+            card.Controls.Add(btnDisconnect);
 
             return border;
         }
@@ -304,6 +328,43 @@ namespace Client
             lVal.Size = new Size(CardW - 88, 16);
             lVal.Text = value;
             card.Controls.Add(lVal);
+        }
+
+        // ─────────────────────────────────────────────────────────────────────
+        // Disconnect agent from user
+        // ─────────────────────────────────────────────────────────────────────
+        private void DisconnectAgent(AgentSingleListInfoo agent)
+        {
+            string displayName = string.IsNullOrWhiteSpace(agent.GetName())
+                ? agent.GetComputerID()
+                : agent.GetName();
+
+            DialogResult confirm = MessageBox.Show(
+                $"Disconnect \"{displayName}\" from your account?\n\nThis will remove the agent from your list.",
+                "Disconnect Agent",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (confirm != DialogResult.Yes) return;
+
+            try
+            {
+                net.SendEncryptedStringToServer(
+                    "DISCONNECT_AGENT" + Protocol.Delimiters.Program + agent.GetComputerID());
+
+                string response = net.ReceiveDecryptedMessageToString();
+
+                if (response == "DISCONNECT_AGENT_OK")
+                    Main_Button_Refresh_Click(this, EventArgs.Empty);
+                else
+                    MessageBox.Show($"Failed to disconnect agent: {response}", "Error",
+                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Connection error: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         // ─────────────────────────────────────────────────────────────────────
@@ -408,6 +469,20 @@ namespace Client
             SupportForm dlg = new SupportForm(net, username, _allAgents,
                 onSuccess: () => Main_Button_Refresh_Click(this, EventArgs.Empty));
             dlg.ShowDialog(this);
+        }
+
+        private void Main_Button_CopyClientId_Click(object sender, EventArgs e)
+        {
+            string id = Main_Label_Status_Value.Text;
+            if (!string.IsNullOrEmpty(id) && id != "—")
+            {
+                Clipboard.SetText(id);
+                Main_Button_CopyClientId.Text = "Copied!";
+                System.Windows.Forms.Timer t = new System.Windows.Forms.Timer();
+                t.Interval = 2000;
+                t.Tick += (s, ev) => { Main_Button_CopyClientId.Text = "Copy Client ID"; t.Stop(); t.Dispose(); };
+                t.Start();
+            }
         }
 
         private void Main_Button_Disconnect_Click(object sender, EventArgs e)

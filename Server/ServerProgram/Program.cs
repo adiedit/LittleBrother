@@ -388,6 +388,13 @@ internal class Program
             {
                 switch (spliter[0])
                 {
+                    case "DISCONNECT":
+                        Console.WriteLine("The Client has disconnected from the server");
+                        break;
+                    case "DISCONNECT_AGENT":
+                        string disconnectResult = DisconnectAgentFromUser(spliter[1], client_id);
+                        net.SendEncryptedStringToServer(disconnectResult);
+                        break;
                     case "GENERATE_CONNECTION_CODE":
                         net.SendEncryptedStringToServer(GenerateConnectionCode(client_id, spliter[1]));
                         break;
@@ -435,6 +442,7 @@ internal class Program
                                 string ack = net.ReceiveDecryptedMessageToString();
                                 if (ack == "GOT_AGENT_LIST")
                                 {
+                                    net.SendEncryptedStringToServer(client_id);
                                     got_agent_list = true;
                                     IsInMain = true;
                                     break;
@@ -481,6 +489,26 @@ internal class Program
                         break;
                 }
             }
+        }
+    }
+    public static string DisconnectAgentFromUser(string computerId, string clientId)
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        try
+        {
+            postgres.ExecuteWithOutOutput($"DELETE FROM agent_data WHERE computer_id = '{computerId}'");
+            postgres.ExecuteWithOutOutput($"DELETE FROM connected_computer WHERE computer_id = '{computerId}'");
+            Console.WriteLine($"DisconnectAgentFromUser OK — agent {computerId} removed from client {clientId}");
+            return "DISCONNECT_AGENT_OK";
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DisconnectAgentFromUser exception:\n" + ex);
+            return "ERROR_" + ex.Message;
+        }
+        finally
+        {
+            postgres.CloseAll();
         }
     }
     public static string SetAgentSupport(string computerId, string problemDescription)
