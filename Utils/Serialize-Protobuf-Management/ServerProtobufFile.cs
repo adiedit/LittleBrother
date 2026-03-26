@@ -50,29 +50,30 @@ public static partial class ServerProtobufFileReflection {
           "EhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29n",
           "bGUucHJvdG9idWYuVGltZXN0YW1wEhQKDGtleV9pbnRlcnZhbBgEIAEoCSJS",
           "ChtBZ2VudE11bHRpcGxlS2V5bG9nSW50ZXJ2YWwSMwoPbGlzdF9vZl9rZXls",
-          "b2dzGAEgAygLMhouQWdlbnRTaW5nbGVLZXlsb2dJbnRlcnZhbCKWAQoWQWdl",
+          "b2dzGAEgAygLMhouQWdlbnRTaW5nbGVLZXlsb2dJbnRlcnZhbCKlAQoWQWdl",
           "bnRTaW5nbGVIaXN0b3J5RHVtcBIKCgJJRBgBIAEoCRIRCgljb25kaXRpb24Y",
-          "AiABKAkSDAoEc2l0ZRgDIAEoCRIPCgdicm93c2VyGAQgASgJEg8KB3Byb2Zp",
-          "bGUYBSABKAkSLQoJdGltZXN0YW1wGAYgASgLMhouZ29vZ2xlLnByb3RvYnVm",
-          "LlRpbWVzdGFtcCJSChhBZ2VudE11bHRpcGxlSGlzdG9yeUR1bXASNgoVbGlz",
-          "dF9vZl9oaXN0b3J5X2R1bXBzGAEgAygLMhcuQWdlbnRTaW5nbGVIaXN0b3J5",
-          "RHVtcCJzChJBZ2VudFNpbmdsZU1lc3NhZ2USCgoCSUQYASABKAkSEQoJY29u",
-          "ZGl0aW9uGAIgASgJEi0KCXRpbWVzdGFtcBgDIAEoCzIaLmdvb2dsZS5wcm90",
-          "b2J1Zi5UaW1lc3RhbXASDwoHbWVzc2FnZRgEIAEoCSJGChVBZ2VudE11bHRp",
-          "cGxlTWVzc2FnZXMSLQoQbGlzdF9vZl9tZXNzYWdlcxgBIAMoCzITLkFnZW50",
-          "U2luZ2xlTWVzc2FnZSJdChZBZ2VudFNpbmdsZVByb2Nlc3NJbmZvEgoKAklE",
-          "GAEgASgJEhQKDHByb2Nlc3NfbmFtZRgCIAEoCRIUCgx3b3JraW5nX3RpbWUY",
-          "AyABKAMSCwoDUElEGAQgASgFIlEKGEFnZW50TXVsdGlwbGVQcm9jZXNzSW5m",
-          "bxI1ChRsaXN0X29mX3Byb2Nlc3NfaW5mbxgBIAMoCzIXLkFnZW50U2luZ2xl",
-          "UHJvY2Vzc0luZm8iVwoXQWdlbnRTaW5nbGVQYXNzd29yZER1bXASCgoCSUQY",
-          "ASABKAkSDAoEc2l0ZRgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIQCghwYXNz",
-          "d29yZBgEIAEoCSJVChlBZ2VudE11bHRpcGxlUGFzc3dvcmREdW1wEjgKFmxp",
-          "c3Rfb2ZfcGFzc3dvcmRfZHVtcHMYASADKAsyGC5BZ2VudFNpbmdsZVBhc3N3",
-          "b3JkRHVtcCJ6ChZBZ2VudFNpbmdsZVNjcmVlblNob3RzEgoKAklEGAEgASgJ",
-          "EhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3RhbXAYAyABKAsyGi5nb29n",
-          "bGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnNjcmVlbnNob3QYBCABKAwiUAoY",
-          "QWdlbnRNdWx0aXBsZVNjcmVlblNob3RzEjQKE2xpc3Rfb2Zfc2NyZWVuc2hv",
-          "dHMYASADKAsyFy5BZ2VudFNpbmdsZVNjcmVlblNob3RzYgZwcm90bzM="));
+          "AiABKAkSDQoFdGl0bGUYAyABKAkSDAoEc2l0ZRgEIAEoCRIPCgdicm93c2Vy",
+          "GAUgASgJEg8KB3Byb2ZpbGUYBiABKAkSLQoJdGltZXN0YW1wGAcgASgLMhou",
+          "Z29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJSChhBZ2VudE11bHRpcGxlSGlz",
+          "dG9yeUR1bXASNgoVbGlzdF9vZl9oaXN0b3J5X2R1bXBzGAEgAygLMhcuQWdl",
+          "bnRTaW5nbGVIaXN0b3J5RHVtcCJzChJBZ2VudFNpbmdsZU1lc3NhZ2USCgoC",
+          "SUQYASABKAkSEQoJY29uZGl0aW9uGAIgASgJEi0KCXRpbWVzdGFtcBgDIAEo",
+          "CzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHbWVzc2FnZRgEIAEo",
+          "CSJGChVBZ2VudE11bHRpcGxlTWVzc2FnZXMSLQoQbGlzdF9vZl9tZXNzYWdl",
+          "cxgBIAMoCzITLkFnZW50U2luZ2xlTWVzc2FnZSJdChZBZ2VudFNpbmdsZVBy",
+          "b2Nlc3NJbmZvEgoKAklEGAEgASgJEhQKDHByb2Nlc3NfbmFtZRgCIAEoCRIU",
+          "Cgx3b3JraW5nX3RpbWUYAyABKAMSCwoDUElEGAQgASgFIlEKGEFnZW50TXVs",
+          "dGlwbGVQcm9jZXNzSW5mbxI1ChRsaXN0X29mX3Byb2Nlc3NfaW5mbxgBIAMo",
+          "CzIXLkFnZW50U2luZ2xlUHJvY2Vzc0luZm8iVwoXQWdlbnRTaW5nbGVQYXNz",
+          "d29yZER1bXASCgoCSUQYASABKAkSDAoEc2l0ZRgCIAEoCRIQCgh1c2VybmFt",
+          "ZRgDIAEoCRIQCghwYXNzd29yZBgEIAEoCSJVChlBZ2VudE11bHRpcGxlUGFz",
+          "c3dvcmREdW1wEjgKFmxpc3Rfb2ZfcGFzc3dvcmRfZHVtcHMYASADKAsyGC5B",
+          "Z2VudFNpbmdsZVBhc3N3b3JkRHVtcCJ6ChZBZ2VudFNpbmdsZVNjcmVlblNo",
+          "b3RzEgoKAklEGAEgASgJEhEKCWNvbmRpdGlvbhgCIAEoCRItCgl0aW1lc3Rh",
+          "bXAYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnNjcmVl",
+          "bnNob3QYBCABKAwiUAoYQWdlbnRNdWx0aXBsZVNjcmVlblNob3RzEjQKE2xp",
+          "c3Rfb2Zfc2NyZWVuc2hvdHMYASADKAsyFy5BZ2VudFNpbmdsZVNjcmVlblNo",
+          "b3RzYgZwcm90bzM="));
     descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
         new pbr::FileDescriptor[] { global::Google.Protobuf.WellKnownTypes.TimestampReflection.Descriptor, },
         new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -87,7 +88,7 @@ public static partial class ServerProtobufFileReflection {
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleRules), global::AgentMultipleRules.Parser, new[]{ "ListOfRules" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleKeylogInterval), global::AgentSingleKeylogInterval.Parser, new[]{ "ID", "Condition", "Timestamp", "KeyInterval" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleKeylogInterval), global::AgentMultipleKeylogInterval.Parser, new[]{ "ListOfKeylogs" }, null, null, null, null),
-          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleHistoryDump), global::AgentSingleHistoryDump.Parser, new[]{ "ID", "Condition", "Site", "Browser", "Profile", "Timestamp" }, null, null, null, null),
+          new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleHistoryDump), global::AgentSingleHistoryDump.Parser, new[]{ "ID", "Condition", "Title", "Site", "Browser", "Profile", "Timestamp" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleHistoryDump), global::AgentMultipleHistoryDump.Parser, new[]{ "ListOfHistoryDumps" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentSingleMessage), global::AgentSingleMessage.Parser, new[]{ "ID", "Condition", "Timestamp", "Message" }, null, null, null, null),
           new pbr::GeneratedClrTypeInfo(typeof(global::AgentMultipleMessages), global::AgentMultipleMessages.Parser, new[]{ "ListOfMessages" }, null, null, null, null),
@@ -3326,6 +3327,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   public AgentSingleHistoryDump(AgentSingleHistoryDump other) : this() {
     iD_ = other.iD_;
     condition_ = other.condition_;
+    title_ = other.title_;
     site_ = other.site_;
     browser_ = other.browser_;
     profile_ = other.profile_;
@@ -3363,8 +3365,20 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     }
   }
 
+  /// <summary>Field number for the "title" field.</summary>
+  public const int TitleFieldNumber = 3;
+  private string title_ = "";
+  [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+  [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+  public string Title {
+    get { return title_; }
+    set {
+      title_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+    }
+  }
+
   /// <summary>Field number for the "site" field.</summary>
-  public const int SiteFieldNumber = 3;
+  public const int SiteFieldNumber = 4;
   private string site_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3376,7 +3390,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "browser" field.</summary>
-  public const int BrowserFieldNumber = 4;
+  public const int BrowserFieldNumber = 5;
   private string browser_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3388,7 +3402,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "profile" field.</summary>
-  public const int ProfileFieldNumber = 5;
+  public const int ProfileFieldNumber = 6;
   private string profile_ = "";
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3400,7 +3414,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
   }
 
   /// <summary>Field number for the "timestamp" field.</summary>
-  public const int TimestampFieldNumber = 6;
+  public const int TimestampFieldNumber = 7;
   private global::Google.Protobuf.WellKnownTypes.Timestamp timestamp_;
   [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
   [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3428,6 +3442,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     }
     if (ID != other.ID) return false;
     if (Condition != other.Condition) return false;
+    if (Title != other.Title) return false;
     if (Site != other.Site) return false;
     if (Browser != other.Browser) return false;
     if (Profile != other.Profile) return false;
@@ -3441,6 +3456,7 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     int hash = 1;
     if (ID.Length != 0) hash ^= ID.GetHashCode();
     if (Condition.Length != 0) hash ^= Condition.GetHashCode();
+    if (Title.Length != 0) hash ^= Title.GetHashCode();
     if (Site.Length != 0) hash ^= Site.GetHashCode();
     if (Browser.Length != 0) hash ^= Browser.GetHashCode();
     if (Profile.Length != 0) hash ^= Profile.GetHashCode();
@@ -3471,20 +3487,24 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
       output.WriteRawTag(18);
       output.WriteString(Condition);
     }
-    if (Site.Length != 0) {
+    if (Title.Length != 0) {
       output.WriteRawTag(26);
+      output.WriteString(Title);
+    }
+    if (Site.Length != 0) {
+      output.WriteRawTag(34);
       output.WriteString(Site);
     }
     if (Browser.Length != 0) {
-      output.WriteRawTag(34);
+      output.WriteRawTag(42);
       output.WriteString(Browser);
     }
     if (Profile.Length != 0) {
-      output.WriteRawTag(42);
+      output.WriteRawTag(50);
       output.WriteString(Profile);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(50);
+      output.WriteRawTag(58);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -3505,20 +3525,24 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
       output.WriteRawTag(18);
       output.WriteString(Condition);
     }
-    if (Site.Length != 0) {
+    if (Title.Length != 0) {
       output.WriteRawTag(26);
+      output.WriteString(Title);
+    }
+    if (Site.Length != 0) {
+      output.WriteRawTag(34);
       output.WriteString(Site);
     }
     if (Browser.Length != 0) {
-      output.WriteRawTag(34);
+      output.WriteRawTag(42);
       output.WriteString(Browser);
     }
     if (Profile.Length != 0) {
-      output.WriteRawTag(42);
+      output.WriteRawTag(50);
       output.WriteString(Profile);
     }
     if (timestamp_ != null) {
-      output.WriteRawTag(50);
+      output.WriteRawTag(58);
       output.WriteMessage(Timestamp);
     }
     if (_unknownFields != null) {
@@ -3536,6 +3560,9 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     }
     if (Condition.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Condition);
+    }
+    if (Title.Length != 0) {
+      size += 1 + pb::CodedOutputStream.ComputeStringSize(Title);
     }
     if (Site.Length != 0) {
       size += 1 + pb::CodedOutputStream.ComputeStringSize(Site);
@@ -3566,6 +3593,9 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
     }
     if (other.Condition.Length != 0) {
       Condition = other.Condition;
+    }
+    if (other.Title.Length != 0) {
+      Title = other.Title;
     }
     if (other.Site.Length != 0) {
       Site = other.Site;
@@ -3610,18 +3640,22 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
           break;
         }
         case 26: {
-          Site = input.ReadString();
+          Title = input.ReadString();
           break;
         }
         case 34: {
-          Browser = input.ReadString();
+          Site = input.ReadString();
           break;
         }
         case 42: {
-          Profile = input.ReadString();
+          Browser = input.ReadString();
           break;
         }
         case 50: {
+          Profile = input.ReadString();
+          break;
+        }
+        case 58: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }
@@ -3656,18 +3690,22 @@ public sealed partial class AgentSingleHistoryDump : pb::IMessage<AgentSingleHis
           break;
         }
         case 26: {
-          Site = input.ReadString();
+          Title = input.ReadString();
           break;
         }
         case 34: {
-          Browser = input.ReadString();
+          Site = input.ReadString();
           break;
         }
         case 42: {
-          Profile = input.ReadString();
+          Browser = input.ReadString();
           break;
         }
         case 50: {
+          Profile = input.ReadString();
+          break;
+        }
+        case 58: {
           if (timestamp_ == null) {
             Timestamp = new global::Google.Protobuf.WellKnownTypes.Timestamp();
           }

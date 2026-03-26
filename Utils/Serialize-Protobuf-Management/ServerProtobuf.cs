@@ -557,12 +557,13 @@ namespace Serialize_Protobuf_Management
     {
         private AgentSingleHistoryDump singleHistory;
 
-        public AgentSingleHistoryDumpo(string id, string condition, string site, string browser, string profile, DateTime timestamp)
+        public AgentSingleHistoryDumpo(string id, string condition, string title, string site, string browser, string profile, DateTime timestamp)
         {
             singleHistory = new AgentSingleHistoryDump()
             {
                 ID = id,
                 Condition = condition,
+                Title = title,
                 Site = site,
                 Browser = browser,
                 Profile = profile,
@@ -587,6 +588,9 @@ namespace Serialize_Protobuf_Management
 
         public string GetCondition() { return singleHistory.Condition; }
         public void SetCondition(string condition) { singleHistory.Condition = condition; }
+
+        public string GetTitle() { return singleHistory.Title; }
+        public void SetTitle(string title) { singleHistory.Title = title; }
 
         public string GetSite() { return singleHistory.Site; }
         public void SetSite(string site) { singleHistory.Site = site; }

@@ -77,10 +77,11 @@ message AgentMultipleKeylogInterval {
 message AgentSingleHistoryDump {
     string ID = 1;
     string condition = 2;
-    string site = 3;
-    string browser = 4;
-    string profile = 5;
-    google.protobuf.Timestamp timestamp = 6;
+    string title = 3;
+    string site = 4;
+    string browser = 5;
+    string profile = 6;
+    google.protobuf.Timestamp timestamp = 7;
 }
 
 message AgentMultipleHistoryDump {

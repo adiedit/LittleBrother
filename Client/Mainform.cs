@@ -418,16 +418,15 @@ namespace Client
         // ─────────────────────────────────────────────────────────────────────
         private void OpenAgentDetail(AgentSingleListInfoo agent)
         {
-            string displayName = string.IsNullOrWhiteSpace(agent.GetName())
-                ? agent.GetComputerID()
-                : agent.GetName();
-            string info =
-                $"Computer:  {agent.GetComputerID()}\n" +
-                $"Name:      {agent.GetName()}\n" +
-                $"Version:   {agent.GetVersion()}\n" +
-                $"Status:    {(agent.IsOnline() ? "Online" : "Offline")}";
-            MessageBox.Show(info, $"Agent — {displayName}",
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            AgentDetailForm detail = new AgentDetailForm(
+                net,
+                username,
+                agent.GetComputerID(),
+                string.IsNullOrWhiteSpace(agent.GetName()) ? agent.GetComputerID() : agent.GetName(),
+                agent.GetVersion(),
+                agentStatus: agent.IsOnline() ? "Online" : "Offline"
+            );
+            detail.Show();
         }
 
         private void OpenInstallDialog(AgentSingleListInfoo agent)

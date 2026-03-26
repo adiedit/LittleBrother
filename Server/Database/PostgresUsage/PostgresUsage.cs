@@ -143,6 +143,8 @@ namespace PostgresUsageClass
         }
         public static void AddRule(string Computer_ID, string rule)
         {
+            Console.WriteLine("Trying to add rule to " + Computer_ID);
+            Console.WriteLine("Rule: " + rule);
             PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(Computer_ID);
 
             using (var cmd = new NpgsqlCommand(@"
@@ -226,17 +228,18 @@ namespace PostgresUsageClass
             List<AgentSingleHistoryDumpo> historyList = new List<AgentSingleHistoryDumpo>();
 
             using (var cmd = new NpgsqlCommand(@"
-        SELECT 
-            id,
-            condition,
-            site,
-            browser,
-            profile,
-            visit_time
-        FROM 
-            history_dump
-        ORDER BY 
-            visit_time DESC",
+SELECT 
+    id,
+    condition,
+    title,
+    site,
+    browser,
+    profile,
+    visit_time
+FROM 
+    history_dump
+ORDER BY 
+    visit_time DESC",
                 postgres.GetConnection()))
             {
                 using (var reader = cmd.ExecuteReader())
@@ -245,16 +248,19 @@ namespace PostgresUsageClass
                     {
                         string id = reader.GetInt64(0).ToString();
                         string condition = reader.IsDBNull(1) ? "" : reader.GetString(1);
-                        string site = reader.GetString(2);
-                        string browser = reader.GetString(3);
-                        string profile = reader.IsDBNull(4) ? "" : reader.GetString(4);
-                        DateTime timestamp = reader.GetDateTime(5);
+                        string title = reader.IsDBNull(2) ? "" : reader.GetString(2);
+                        string site = reader.GetString(3);
+                        string browser = reader.GetString(4);
+                        string profile = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                        DateTime timestamp = reader.GetDateTime(6);
 
-                        historyList.Add(new AgentSingleHistoryDumpo(id, condition, site, browser, profile, timestamp));
+                        historyList.Add(new AgentSingleHistoryDumpo(
+                            id, condition, title, site, browser, profile, timestamp));
                     }
                 }
             }
 
+            postgres.CloseAll();
             return new AgentMultipleHistoryDumpo(historyList);
         }
         public static AgentMultipleProcessInfoo GetAllProcessInfo(string Computer_ID)
@@ -581,8 +587,9 @@ ORDER BY
 
             return (0, 0);
         }
-        public static void ChangeTheUserInfo(PostgresUsage postgres, ChangeUserInfoo change, string clientID)
+        public static void ChangeTheUserInfo(ChangeUserInfoo change, string clientID)
         {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
             using (var transaction = postgres.GetConnection().BeginTransaction())
             {
                 try
@@ -955,14 +962,13 @@ VALUES (
                 Console.WriteLine("Theres a problem in Password Inserting");
             }
         }
-        public static void InsertHistoryBatch(PostgresUsage postgres, string condition, string browser, string profile, List<(string url, DateTime visitTime)> entries)
+        public static void InsertHistoryBatch(PostgresUsage postgres, string condition, string browser, string profile, List<(string url, string title, DateTime visitTime)> entries)
         {
             if (entries == null || entries.Count == 0)
             {
                 Console.WriteLine("No history entries to insert");
                 return;
             }
-
             try
             {
                 using (var transaction = postgres.GetConnection().BeginTransaction())
@@ -970,27 +976,30 @@ VALUES (
                     using (var cmd = postgres.CreateCommand())
                     {
                         cmd.Transaction = transaction;
+                        cmd.CommandText = @"INSERT INTO history_dump(condition, title, site, browser, profile, visit_time) 
+                                      VALUES(@condition, @title, @site, @browser, @profile, @visit_time)";
 
-                        cmd.CommandText = @"INSERT INTO history_dump(condition, site, browser, profile, visit_time) 
-                               VALUES(@condition, @site, @browser, @profile, @visit_time)";
-
-                        // Prepare parameters once
                         cmd.Parameters.Add("condition", NpgsqlTypes.NpgsqlDbType.Varchar);
+                        cmd.Parameters.Add("title", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("site", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("browser", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("profile", NpgsqlTypes.NpgsqlDbType.Varchar);
                         cmd.Parameters.Add("visit_time", NpgsqlTypes.NpgsqlDbType.Timestamp);
+
                         int inserted = 0;
                         int errors = 0;
-                        
-                        foreach (var (url, visitTime) in entries)
+
+                        foreach (var (url, title, visitTime) in entries)
                         {
                             try
                             {
-                                // Condition can be NULL
                                 cmd.Parameters["condition"].Value = string.IsNullOrWhiteSpace(condition)
                                     ? (object)DBNull.Value
                                     : condition;
+
+                                cmd.Parameters["title"].Value = string.IsNullOrWhiteSpace(title)
+                                    ? (object)DBNull.Value
+                                    : (title.Length > 100 ? title.Substring(0, 100) : title);
 
                                 cmd.Parameters["site"].Value = string.IsNullOrWhiteSpace(url)
                                     ? "unknown"
@@ -1010,9 +1019,7 @@ VALUES (
                                 inserted++;
 
                                 if (inserted % 1000 == 0)
-                                {
                                     Console.WriteLine($"Progress: {inserted}/{entries.Count} entries inserted...");
-                                }
                             }
                             catch (Exception ex1)
                             {
@@ -1020,7 +1027,8 @@ VALUES (
                                 if (errors <= 5)
                                 {
                                     Console.WriteLine($" Error inserting entry #{inserted + errors}: {ex1.Message}");
-                                    Console.WriteLine($"   URL: {url ?? "NULL"}");
+                                    Console.WriteLine($"   URL:     {url ?? "NULL"}");
+                                    Console.WriteLine($"   Title:   {title ?? "NULL"}");
                                     Console.WriteLine($"   Browser: {browser ?? "NULL"}");
                                     Console.WriteLine($"   Profile: {profile ?? "NULL"}");
                                 }
@@ -1029,7 +1037,7 @@ VALUES (
 
                         transaction.Commit();
                         Console.WriteLine($"Inserted {inserted}/{entries.Count} history entries" +
-                                        (errors > 0 ? $" ({errors} errors)" : ""));
+                            (errors > 0 ? $" ({errors} errors)" : ""));
                     }
                 }
             }
@@ -1228,6 +1236,7 @@ VALUES (
             postgres.ExecuteWithOutOutput("CREATE TABLE history_dump (" +
                                           "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
                                           "condition VARCHAR(50)," +
+                                          "title VARCHAR(100)," + 
                                           "site VARCHAR(32779) NOT NULL," +
                                           "browser VARCHAR(20) NOT NULL," +
                                           "profile VARCHAR(30) NOT NULL," +

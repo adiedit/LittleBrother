@@ -228,20 +228,17 @@ namespace HandleCommandProtoBufMSG
             {
                 string generatedRandomFileName = GenerateRandomString();
                 string path = "HistoryDumpTempFiles\\" + generatedRandomFileName;
-                List<(string, DateTime)> historyEntries = new List<(string, DateTime)>();
-
+                List<(string url, string title, DateTime visitTime)> historyEntries = new List<(string, string, DateTime)>();
                 try
                 {
                     if (!Directory.Exists("HistoryDumpTempFiles"))
-                    {
                         Directory.CreateDirectory("HistoryDumpTempFiles");
-                    }
+
                     FileStream stream = File.Create(path);
                     stream.Write(file, 0, file.Length);
                     stream.Close();
 
                     string connectionString = $"Data Source={path};Version=3;Read Only=True;";
-
                     using (var sqliteConnection = new System.Data.SQLite.SQLiteConnection(connectionString))
                     {
                         sqliteConnection.Open();
@@ -256,11 +253,12 @@ namespace HandleCommandProtoBufMSG
                                     {
                                         string url = reader.GetString(0);
                                         long visitTimestamp = reader.GetInt64(1);
-
-                                        // Convert timestamp to DateTime
+                                        // Title is column 2 — may be NULL or missing depending on browser
+                                        string title = reader.FieldCount > 2 && !reader.IsDBNull(2)
+                                            ? reader.GetString(2)
+                                            : "";
                                         DateTime visitTime = ConvertToDateTime(visitTimestamp, browser);
-
-                                        historyEntries.Add((url, visitTime));
+                                        historyEntries.Add((url, title, visitTime));
                                     }
                                     catch (Exception ex)
                                     {
@@ -293,6 +291,7 @@ namespace HandleCommandProtoBufMSG
                 }
                 AgentDatabaseUsage.InsertHistoryBatch(postgres, condition, browser, profile, historyEntries);
             }
+
             private static DateTime ConvertToDateTime(long timestamp, string browserName)
             {
                 browserName = browserName.ToLower();
@@ -306,24 +305,33 @@ namespace HandleCommandProtoBufMSG
                 DateTime defaultEpoch = new DateTime(1601, 1, 1, 0, 0, 0, DateTimeKind.Utc);
                 return defaultEpoch.AddTicks(timestamp * 10);
             }
-            private static string GetQueryForBrowser(string browserName)
+            // Replace your existing GetQueryForBrowser function with this one.
+            // All queries now return 3 columns: url (0), visit_timestamp (1), title (2)
+
+            private static string GetQueryForBrowser(string browser)
             {
-                browserName = browserName.ToLower();
-                if (browserName.Contains("firefox") || browserName.Contains("tor"))
+                string b = browser?.ToLowerInvariant() ?? "";
+
+                if (b.Contains("firefox"))
                 {
-                    // Firefox schema
-                    return @"SELECT url, last_visit_date 
-                        FROM moz_places 
-                        WHERE last_visit_date IS NOT NULL 
-                        ORDER BY last_visit_date DESC 
-                        LIMIT 10000";
+                    // Firefox: moz_places stores title directly
+                    return @"
+SELECT 
+    p.url,
+    p.last_visit_date,
+    COALESCE(p.title, '') AS title
+FROM moz_places p
+WHERE p.last_visit_date IS NOT NULL
+ORDER BY p.last_visit_date DESC";
                 }
 
-                // Default to Chrome schema
-                return @"SELECT url, last_visit_time 
-                    FROM urls 
-                    ORDER BY last_visit_time DESC 
-                    LIMIT 10000";
+                return @"
+SELECT 
+    u.url,
+    u.last_visit_time,
+    COALESCE(u.title, '') AS title
+FROM urls u
+ORDER BY u.last_visit_time DESC";
             }
         }
         public class HandleCommand

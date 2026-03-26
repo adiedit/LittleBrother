@@ -184,7 +184,7 @@ internal class Program
                                     switch (RequestSplited[1])
                                     {
                                         case "CHANGE_USER_INFO":
-                                            PostgresAdminManagementUsage.ChangeTheUserInfo(postgres, new ChangeUserInfoo(data), RequestSplited[2]);
+                                            PostgresAdminManagementUsage.ChangeTheUserInfo(new ChangeUserInfoo(data), RequestSplited[2]);
                                             break;
                                         case "ADD_LAST_RULE":
                                             PostgresAdminManagementUsage.AddRule(RequestSplited[2], new AgentSingleRuleo(data).GetRule());
@@ -388,6 +388,51 @@ internal class Program
             {
                 switch (spliter[0])
                 {
+                    case "INCOMING_MESSAGE":
+                        byte[] data = net.ReceiveHeavyDecryptedMessageToBytes();
+                        Console.WriteLine(data.Length);
+                        switch (spliter[1])
+                        {
+                            case "CHANGE_USER_INFO":
+                                PostgresAdminManagementUsage.ChangeTheUserInfo(new ChangeUserInfoo(data), spliter[2]);
+                                break;
+                            case "ADD_LAST_RULE":
+                                Console.WriteLine("I am Here");
+                                PostgresAdminManagementUsage.AddRule(spliter[2], new AgentSingleRuleo(data).GetRule());
+                                net.SendEncryptedStringToServer("ADD_RULE_OK");
+                                break;
+                        }
+                        break;
+                    case "GIVE_AGENT_CURRENT_RULE":
+                        net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetLastRule(spliter[1]).ToByteArray());
+                        break;
+                    case "GIVE_ALL":
+                        switch (spliter[2])
+                        {
+                            case "MESSAGES":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllMessages(spliter[1]).ToByteArray());
+                                break;
+                            case "KEYLOG":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllKeylogIntervals(spliter[1]).ToByteArray());
+                                break;
+                            case "PROCESS":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllProcessInfo(spliter[1]).ToByteArray());
+                                break;
+                            case "HISTORYDUMP":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllHistoryDumps(spliter[1]).ToByteArray());
+                                break;
+                            case "PASSWORDDUMP":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllPasswordDumps(spliter[1]).ToByteArray());
+                                break;
+                            case "SCREENSHOTS":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllScreenshots(spliter[1]).ToByteArray());
+                                break;
+                            case "COMMANDS":
+                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetCommandOutputs(spliter[1]).ToByteArray());
+                                break;
+
+                        }
+                        break;
                     case "DISCONNECT":
                         Console.WriteLine("The Client has disconnected from the server");
                         break;
