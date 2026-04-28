@@ -678,20 +678,17 @@ namespace SystemControl
         public static string GetFocusedWindowTitle()
         {
             const int nChars = 256;
-            IntPtr handle;
             StringBuilder Buff = new StringBuilder(nChars);
-            handle = GetForegroundWindow();
+            IntPtr handle = GetForegroundWindow();
             if (GetWindowText(handle, Buff, nChars) > 0)
-            {
                 return Buff.ToString();
-            }
-            return null;
+            return "";   
         }
         public static bool ProgramIsFocused(string programName)
         {
-            if (GetFocusedWindowTitle().Contains(programName))
-                return true;
-            return false;
+            string title = GetFocusedWindowTitle();
+            if (string.IsNullOrEmpty(title)) return false;
+            return title.Contains(programName);
         }
         public static bool ProgramIsFocused(string[] programNames)
         {

@@ -1,4 +1,5 @@
 ﻿using System;
+using Crypto;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -54,7 +55,10 @@ namespace Client
         }
 
         private const int SnapDistance = 28;
-        private const int BlockGap = 4;   // gap between right-snapped blocks
+        private const int BlockGap = 4;
+        private const int CIndent = 28;
+        private const int CChildGap = 4;
+        private const int CBottomH = 22;
 
         // ── Option lists ──────────────────────────────────────────────────────
         private static readonly string[] ConditionOptions =
@@ -73,36 +77,30 @@ namespace Client
         private static readonly string[] ActionOptions =
         {
             "Special.SendMessage(message)",
-            "Browser.HistoryDump",
-            "System.StartKeyLog",
-            "System.StopKeyLog",
-            "System.ScreenShotActiveWindow",
-            "System.ScreenShotDesktop",
+            "Browser.HistoryDump()",
+            "System.StartKeyLog()",
+            "System.StopKeyLog()",
+            "System.ScreenShotActiveWindow()",
+            "System.ScreenShotDesktop()",
             "System.KillProcess(Browser)",
             "System.KillProcess(ProcessName)",
             "System.ShowMessage(message)",
-            "System.GetCurrentWorkingProcesses",
-            "Games.KillAll",
+            "System.GetCurrentWorkingProcesses()",
+            "Games.KillAll()",
         };
 
         // ── Palette ───────────────────────────────────────────────────────────
         private static readonly BlockDef[] Palette =
         {
-            // Control — IF snaps below other blocks
             new BlockDef { Id="if", Label="IF", Category=BlockCategory.Control, BlockColor=Color.FromArgb(220,120,0), SnapSide=ConnectSide.Bottom,
                 SlotDefs=new[]{ new SlotDef { Label="condition", Type=SlotType.ConditionDropdown, Options=ConditionOptions } } },
 
-            // Logic — AND/OR snap to the RIGHT of IF or each other
             new BlockDef { Id="and", Label="AND", Category=BlockCategory.Logic, BlockColor=Color.FromArgb(180,80,0), SnapSide=ConnectSide.Right,
                 SlotDefs=new[]{ new SlotDef { Label="condition", Type=SlotType.ConditionDropdown, Options=ConditionOptions } } },
-            new BlockDef { Id="or",  Label="OR",  Category=BlockCategory.Logic, BlockColor=Color.FromArgb(110,40,160), SnapSide=ConnectSide.Right,
-                SlotDefs=new[]{ new SlotDef { Label="condition", Type=SlotType.ConditionDropdown, Options=ConditionOptions } } },
 
-            // Actions — snap below
             new BlockDef { Id="action", Label="ACTION", Category=BlockCategory.Action, BlockColor=Color.FromArgb(30,160,75), SnapSide=ConnectSide.Bottom,
                 SlotDefs=new[]{ new SlotDef { Label="action", Type=SlotType.ActionDropdown, Options=ActionOptions } } },
 
-            // Comment
             new BlockDef { Id="comment", Label="# comment", Category=BlockCategory.Logic, BlockColor=Color.FromArgb(75,75,75), SnapSide=ConnectSide.Bottom,
                 SlotDefs=new[]{ new SlotDef { Label="text", Type=SlotType.Text, Options=Array.Empty<string>() } } },
         };
@@ -123,8 +121,8 @@ namespace Client
         private Panel _canvasPanel = null!;
         private RichTextBox _previewBox = null!;
         private Label _canvasHint = null!;
-        private Panel _splitterL = null!;   // palette | canvas
-        private Panel _splitterR = null!;   // canvas  | preview
+        private Panel _splitterL = null!;
+        private Panel _splitterR = null!;
 
         // ── Splitter state ────────────────────────────────────────────────────
         private int _palW = 200;
@@ -145,11 +143,11 @@ namespace Client
         private TextBox _zoomBox = null!;
 
         // ── Pan ───────────────────────────────────────────────────────────────
-        private PointF _panOffset = PointF.Empty;   // logical offset applied to all drawing
-        private bool _panning = false;           // true while pan-drag is active
-        private Point _panStart;                     // screen point where pan drag began
-        private PointF _panOffsetStart;               // _panOffset value at pan drag start
-        private bool _dragMoved = false;           // true once mouse actually moves during a drag
+        private PointF _panOffset = PointF.Empty;
+        private bool _panning = false;
+        private Point _panStart;
+        private PointF _panOffsetStart;
+        private bool _dragMoved = false;
 
         private static readonly Color BgDark = Color.FromArgb(18, 18, 30);
         private static readonly Color Surface = Color.FromArgb(28, 28, 45);
@@ -213,7 +211,6 @@ namespace Client
             _canvasHint = new Label { Text = "← Drag blocks from the palette", Font = new Font("Segoe UI", 11F), ForeColor = Color.FromArgb(45, 45, 65), AutoSize = true, Location = new Point(60, 120) };
             _canvasPanel.Controls.Add(_canvasHint);
 
-            // ── Zoom controls (sit in top-right corner of canvas) ─────────────
             var zoomBar = new Panel { BackColor = Surface, Height = 28, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             var btnZoomOut = new Button { Text = "−", BackColor = Elevated, ForeColor = TextBright, FlatStyle = FlatStyle.Flat, Size = new Size(26, 24), Font = new Font("Segoe UI", 10F, FontStyle.Bold), Cursor = Cursors.Hand, UseVisualStyleBackColor = false, Location = new Point(2, 2) };
             btnZoomOut.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
@@ -226,24 +223,20 @@ namespace Client
             {
                 if (e.KeyCode != Keys.Return) return;
                 string t = _zoomBox.Text.Replace("%", "").Trim();
-                if (float.TryParse(t, out float pct))
-                    SetZoom(pct / 100f);
+                if (float.TryParse(t, out float pct)) SetZoom(pct / 100f);
                 e.Handled = e.SuppressKeyPress = true;
             };
             _zoomBox.Leave += (s, e) =>
             {
                 string t = _zoomBox.Text.Replace("%", "").Trim();
-                if (float.TryParse(t, out float pct))
-                    SetZoom(pct / 100f);
-                else
-                    _zoomBox.Text = $"{(int)Math.Round(_zoom * 100)}%";
+                if (float.TryParse(t, out float pct)) SetZoom(pct / 100f);
+                else _zoomBox.Text = $"{(int)Math.Round(_zoom * 100)}%";
             };
             zoomBar.Controls.Add(btnZoomOut);
             zoomBar.Controls.Add(_zoomBox);
             zoomBar.Controls.Add(btnZoomIn);
             zoomBar.Width = 110;
             _canvasPanel.Controls.Add(zoomBar);
-            // Position is handled in DoLayout so it stays top-right on resize
             _canvasPanel.Resize += (s, e) => PositionZoomBar(zoomBar);
             _canvasPanel.MouseWheel += Canvas_MouseWheel;
             PositionZoomBar(zoomBar);
@@ -278,32 +271,25 @@ namespace Client
         {
             int w = ClientSize.Width, h = ClientSize.Height;
             const int barH = 52, topY = 68;
-            // Clamp panel widths so canvas never disappears
             _palW = Math.Max(PanelMinW, Math.Min(_palW, w - PanelMinW * 2 - SplitterW * 2));
             _preW = Math.Max(PanelMinW, Math.Min(_preW, w - _palW - PanelMinW - SplitterW * 2));
             int midW = w - _palW - SplitterW - _preW - SplitterW;
 
-            // Palette scroll
             var palScroll = Controls.OfType<Panel>().FirstOrDefault(p => p.Controls.Contains(_palettePanel));
             if (palScroll != null) { palScroll.Location = new Point(0, topY); palScroll.Size = new Size(_palW, h - topY - barH); }
 
-            // Left splitter
             if (_splitterL != null) { _splitterL.Location = new Point(_palW, topY); _splitterL.Size = new Size(SplitterW, h - topY - barH); }
 
-            // Canvas
             _canvasPanel.Location = new Point(_palW + SplitterW, topY);
             _canvasPanel.Size = new Size(midW, h - topY - barH);
 
-            // Right splitter
             if (_splitterR != null) { _splitterR.Location = new Point(_palW + SplitterW + midW, topY); _splitterR.Size = new Size(SplitterW, h - topY - barH); }
 
-            // Preview label + box
             var lbl = Controls.OfType<Label>().FirstOrDefault(l => l.Text == "RULE OUTPUT");
             if (lbl != null) lbl.Location = new Point(_palW + SplitterW + midW + SplitterW + 8, topY);
             _previewBox.Location = new Point(_palW + SplitterW + midW + SplitterW, topY + 20);
             _previewBox.Size = new Size(_preW, h - topY - 20 - barH);
 
-            // Bottom bar buttons
             var bar = Controls.OfType<Panel>().FirstOrDefault(p => p.Dock == DockStyle.Bottom);
             if (bar != null) { int bx = w - 16; foreach (var b in bar.Controls.OfType<Button>()) { bx -= b.Width + 8; b.Location = new Point(bx, 9); } }
         }
@@ -325,27 +311,17 @@ namespace Client
             if (!_draggingL && !_draggingR) return;
             int dx = Control.MousePosition.X - _dragStartX;
             int w = ClientSize.Width;
-
             if (_draggingL)
-            {
-                // Moving left splitter: adjust palette width
-                _palW = Math.Max(PanelMinW, Math.Min(_dragStartPalW + dx,
-                    w - PanelMinW * 2 - SplitterW * 2));
-            }
+                _palW = Math.Max(PanelMinW, Math.Min(_dragStartPalW + dx, w - PanelMinW * 2 - SplitterW * 2));
             else
-            {
-                // Moving right splitter: adjust preview width (splitter moves left = bigger preview)
-                _preW = Math.Max(PanelMinW, Math.Min(_dragStartPreW - dx,
-                    w - _palW - PanelMinW - SplitterW * 2));
-            }
+                _preW = Math.Max(PanelMinW, Math.Min(_dragStartPreW - dx, w - _palW - PanelMinW - SplitterW * 2));
             DoLayout();
             Invalidate(true);
         }
 
         private void Splitter_MouseUp(object? s, MouseEventArgs e)
         {
-            _draggingL = false;
-            _draggingR = false;
+            _draggingL = false; _draggingR = false;
             if (s is Panel p2) p2.Capture = false;
         }
 
@@ -354,10 +330,8 @@ namespace Client
         {
             if (ModifierKeys.HasFlag(Keys.Control))
             {
-                // Ctrl + scroll → zoom centred on mouse position
                 float before = _zoom;
                 SetZoom(_zoom + (e.Delta > 0 ? ZoomStep : -ZoomStep));
-                // Adjust pan so the point under the cursor stays fixed
                 float ratio = _zoom / before;
                 _panOffset = new PointF(
                     (e.X / before) - (e.X / _zoom) + _panOffset.X * ratio,
@@ -366,7 +340,6 @@ namespace Client
             }
             else
             {
-                // Plain scroll → pan vertically; shift+scroll → pan horizontally
                 float delta = (e.Delta / 120f) * 40f / _zoom;
                 if (ModifierKeys.HasFlag(Keys.Shift))
                     _panOffset = new PointF(_panOffset.X + delta, _panOffset.Y);
@@ -385,7 +358,6 @@ namespace Client
 
         private static void PositionZoomBar(Panel bar)
         {
-            // Keep it pinned to the top-right corner of the canvas panel
             var canvas = bar.Parent;
             if (canvas == null) return;
             bar.Location = new Point(canvas.Width - bar.Width - 8, 6);
@@ -457,28 +429,21 @@ namespace Client
         // ══════════════════════════════════════════════════════════════════════
         // CANVAS MOUSE
         // ══════════════════════════════════════════════════════════════════════
-        // Convert a mouse point from screen (panel) coordinates to logical (zoom-adjusted) coords
-        // Convert screen pixel coords → logical canvas coords (accounts for pan + zoom)
         private Point ToLogical(Point p) => new Point(
             (int)((p.X / _zoom) - _panOffset.X),
             (int)((p.Y / _zoom) - _panOffset.Y));
 
-        // Convert a logical rectangle → screen pixel rectangle (accounts for pan + zoom)
         private Rectangle LogicalToScreen(Rectangle r) => new Rectangle(
             (int)((r.X + _panOffset.X) * _zoom) - 2,
             (int)((r.Y + _panOffset.Y) * _zoom) - 2,
             (int)(r.Width * _zoom) + 6,
             (int)(r.Height * _zoom) + 6);
 
-        // Convert screen (panel pixel) coords to logical (zoom-adjusted) canvas coords
         private void Canvas_MouseDown(object? s, MouseEventArgs e)
         {
-            // Middle mouse button OR right click on empty canvas → start pan
             if (e.Button == MouseButtons.Middle)
             {
-                _panning = true;
-                _panStart = e.Location;
-                _panOffsetStart = _panOffset;
+                _panning = true; _panStart = e.Location; _panOffsetStart = _panOffset;
                 _canvasPanel.Cursor = Cursors.SizeAll;
                 return;
             }
@@ -490,23 +455,18 @@ namespace Client
                 var inst = _canvas[i];
                 if (!new Rectangle(inst.Location, new Size(inst.Width, inst.Height)).Contains(lp)) continue;
                 if (e.Clicks == 2) { EditBlock(inst); return; }
-                // Begin drag — do NOT disconnect yet; wait until mouse actually moves
                 _dragging = inst;
                 _dragMoved = false;
                 _dragOffset = new Point(lp.X - inst.Location.X, lp.Y - inst.Location.Y);
                 _canvas.RemoveAt(i); _canvas.Add(_dragging);
                 return;
             }
-            // Clicked on empty canvas → start panning
-            _panning = true;
-            _panStart = e.Location;
-            _panOffsetStart = _panOffset;
+            _panning = true; _panStart = e.Location; _panOffsetStart = _panOffset;
             _canvasPanel.Cursor = Cursors.SizeAll;
         }
 
         private void Canvas_MouseMove(object? s, MouseEventArgs e)
         {
-            // Handle pan drag
             if (_panning)
             {
                 float dx = (e.Location.X - _panStart.X) / _zoom;
@@ -515,93 +475,59 @@ namespace Client
                 _canvasPanel.Invalidate();
                 return;
             }
-
             if (_dragging == null) return;
             var lp = ToLogical(e.Location);
-            // Only disconnect from parent on first real movement (prevents disconnect on double-click)
-            if (!_dragMoved)
-            {
-                _dragMoved = true;
-                _dragging.ConnectedTo = null;
-            }
-            var oldRectLogical = GetChainBounds(_dragging);
-            var oldRect = LogicalToScreen(oldRectLogical);
+            if (!_dragMoved) { _dragMoved = true; _dragging.ConnectedTo = null; }
             var prev = _dragging.Location;
             _dragging.Location = new Point(lp.X - _dragOffset.X, lp.Y - _dragOffset.Y);
             MoveChainOf(_dragging, _dragging.Location.X - prev.X, _dragging.Location.Y - prev.Y);
 
             _snapTarget = null;
             bool isRightSnapper = _dragging.Def.SnapSide == ConnectSide.Right;
-
             foreach (var other in _canvas)
             {
                 if (other == _dragging || IsDescendantOf(other, _dragging)) continue;
-
                 if (isRightSnapper)
                 {
-                    // AND/OR: snap to RIGHT edge of IF/AND/OR blocks that accept right-children
-                    bool otherAcceptsRight = other.Def.Id == "if" || other.Def.Id == "and" || other.Def.Id == "or";
+                    bool otherAcceptsRight = other.Def.Id == "if" || other.Def.Id == "and";
                     if (!otherAcceptsRight) continue;
-                    // Already has a right child? skip
                     if (_canvas.Any(b => b.ConnectedTo == other && b.Side == ConnectSide.Right)) continue;
-
                     var snapPoint = new Point(other.Location.X + other.Width, other.Location.Y + other.Height / 2);
                     var dragPoint = new Point(_dragging.Location.X, _dragging.Location.Y + _dragging.Height / 2);
-                    if (Math.Abs(dragPoint.X - snapPoint.X) < SnapDistance &&
-                        Math.Abs(dragPoint.Y - snapPoint.Y) < SnapDistance)
-                    {
-                        _snapTarget = other;
-                        _snapSide = ConnectSide.Right;
-                        break;
-                    }
+                    if (Math.Abs(dragPoint.X - snapPoint.X) < SnapDistance && Math.Abs(dragPoint.Y - snapPoint.Y) < SnapDistance)
+                    { _snapTarget = other; _snapSide = ConnectSide.Right; break; }
                 }
                 else
                 {
-                    // Normal bottom snap
+                    if (_dragging.Def.Category == BlockCategory.Control && other.Def.Category == BlockCategory.Control) continue;
                     var snapPoint = new Point(other.Location.X + 14, other.Location.Y + other.Height);
                     var dragPoint = new Point(_dragging.Location.X + 14, _dragging.Location.Y);
-                    if (Math.Abs(dragPoint.X - snapPoint.X) < SnapDistance &&
-                        Math.Abs(dragPoint.Y - snapPoint.Y) < SnapDistance)
-                    {
-                        _snapTarget = other;
-                        _snapSide = ConnectSide.Bottom;
-                        break;
-                    }
+                    if (Math.Abs(dragPoint.X - snapPoint.X) < SnapDistance && Math.Abs(dragPoint.Y - snapPoint.Y) < SnapDistance)
+                    { _snapTarget = other; _snapSide = ConnectSide.Bottom; break; }
                 }
             }
-
-            var newRectLogical = GetChainBounds(_dragging);
-            var newRect = LogicalToScreen(newRectLogical);
-            var dirty = Rectangle.Union(oldRect, newRect); dirty.Inflate(10, 10);
-            _canvasPanel.Invalidate(dirty);
+            _canvasPanel.Invalidate();
         }
 
         private void Canvas_MouseUp(object? s, MouseEventArgs e)
         {
-            // Stop pan (middle or left)
             if (_panning && (e.Button == MouseButtons.Middle || e.Button == MouseButtons.Left))
-            {
-                _panning = false;
-                _canvasPanel.Cursor = Cursors.Default;
-                return;
-            }
+            { _panning = false; _canvasPanel.Cursor = Cursors.Default; return; }
             if (_dragging == null) return;
-            // If mouse never moved, this was just a click — no drag, no disconnect
             if (!_dragMoved) { _dragging = null; return; }
             if (_snapTarget != null)
             {
                 _dragging.ConnectedTo = _snapTarget;
                 _dragging.Side = _snapSide;
-
                 if (_snapSide == ConnectSide.Right)
-                    _dragging.Location = new Point(
-                        _snapTarget.Location.X + _snapTarget.Width + BlockGap,
-                        _snapTarget.Location.Y);
+                    _dragging.Location = new Point(_snapTarget.Location.X + _snapTarget.Width + BlockGap, _snapTarget.Location.Y);
                 else
+                {
+                    bool intoIf = _snapTarget.Def.Id == "if";
                     _dragging.Location = new Point(
-                        _snapTarget.Location.X,
-                        _snapTarget.Location.Y + _snapTarget.Height + 2);
-
+                        intoIf ? _snapTarget.Location.X + CIndent : _snapTarget.Location.X,
+                        _snapTarget.Location.Y + _snapTarget.Height + CChildGap);
+                }
                 _snapTarget = null;
             }
             RechainOf(_dragging);
@@ -629,8 +555,6 @@ namespace Client
         }
 
         // ── Chain helpers ─────────────────────────────────────────────────────
-
-        // Move all blocks directly or indirectly connected to root
         private void MoveChainOf(BlockInstance root, int dx, int dy)
         {
             foreach (var b in _canvas)
@@ -641,18 +565,35 @@ namespace Client
             }
         }
 
-        // Re-position all children of root to their correct snapped locations
         private void RechainOf(BlockInstance root)
         {
-            foreach (var b in _canvas)
+            var bottomChildren = _canvas
+                .Where(b => b.ConnectedTo == root && b.Side == ConnectSide.Bottom)
+                .OrderBy(b => b.Location.Y)
+                .ToList();
+            bool isIfRoot = root.Def.Id == "if";
+            int childX = isIfRoot ? root.Location.X + CIndent : root.Location.X;
+            int childY = root.Location.Y + root.Height + CChildGap;
+            foreach (var b in bottomChildren)
             {
-                if (b.ConnectedTo != root) continue;
-                if (b.Side == ConnectSide.Right)
-                    b.Location = new Point(root.Location.X + root.Width + BlockGap, root.Location.Y);
-                else
-                    b.Location = new Point(root.Location.X, root.Location.Y + root.Height + 2);
+                b.Location = new Point(childX, childY);
+                RechainOf(b);
+                childY = GetChainBottomY(b) + CChildGap;
+            }
+            foreach (var b in _canvas.Where(b => b.ConnectedTo == root && b.Side == ConnectSide.Right))
+            {
+                b.Location = new Point(root.Location.X + root.Width + BlockGap, root.Location.Y);
                 RechainOf(b);
             }
+        }
+
+        private int GetChainBottomY(BlockInstance root)
+        {
+            int bottom = root.Location.Y + root.Height;
+            foreach (var b in _canvas)
+                if (b.ConnectedTo == root)
+                    bottom = Math.Max(bottom, GetChainBottomY(b));
+            return bottom;
         }
 
         private Rectangle GetChainBounds(BlockInstance root)
@@ -677,31 +618,24 @@ namespace Client
         {
             var g = e.Graphics;
             g.SmoothingMode = SmoothingMode.None;
-
-            // Apply pan + zoom — all drawing below is in logical (unscaled) coordinates
             g.ScaleTransform(_zoom, _zoom);
             g.TranslateTransform(_panOffset.X, _panOffset.Y);
 
             using var dot = new SolidBrush(Color.FromArgb(25, 255, 255, 255));
-            // Grid dots — draw in logical space (ScaleTransform handles the rest)
             int gridW = (int)(_canvasPanel.Width / _zoom) + 24;
             int gridH = (int)(_canvasPanel.Height / _zoom) + 24;
             for (int x = 0; x < gridW; x += 24)
                 for (int y = 0; y < gridH; y += 24)
                     g.FillRectangle(dot, x, y, 2, 2);
 
-            // Snap highlight
             if (_snapTarget != null)
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 using var sp = new Pen(Color.FromArgb(180, 255, 220, 0), 2) { DashStyle = DashStyle.Dash };
                 g.DrawRectangle(sp, _snapTarget.Location.X - 2, _snapTarget.Location.Y - 2, _snapTarget.Width + 4, _snapTarget.Height + 4);
-
                 if (_snapSide == ConnectSide.Right)
                 {
-                    // Arrow pointing right
-                    int ax = _snapTarget.Location.X + _snapTarget.Width + 2;
-                    int ay = _snapTarget.Location.Y + _snapTarget.Height / 2 - 6;
+                    int ax = _snapTarget.Location.X + _snapTarget.Width + 2, ay = _snapTarget.Location.Y + _snapTarget.Height / 2 - 6;
                     using var sb2 = new SolidBrush(Color.FromArgb(200, 255, 220, 0));
                     g.FillPolygon(sb2, new[] { new Point(ax, ay), new Point(ax, ay + 12), new Point(ax + 10, ay + 6) });
                 }
@@ -714,33 +648,18 @@ namespace Client
                 g.SmoothingMode = SmoothingMode.None;
             }
 
-            // Connector lines
             foreach (var b in _canvas)
             {
                 if (b.ConnectedTo == null) continue;
+                if (b.Side == ConnectSide.Right) continue;
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 using var cp = new Pen(Color.FromArgb(100, 255, 255, 255), 1) { DashStyle = DashStyle.Dot };
-                if (b.Side == ConnectSide.Right)
-                {
-                    // Horizontal connector from right edge of parent to left edge of child
-                    int x1 = b.ConnectedTo.Location.X + b.ConnectedTo.Width;
-                    int y1 = b.ConnectedTo.Location.Y + b.ConnectedTo.Height / 2;
-                    int x2 = b.Location.X;
-                    int y2 = b.Location.Y + b.Height / 2;
-                    g.DrawLine(cp, x1, y1, x2, y2);
-                }
-                else
-                {
-                    g.DrawLine(cp,
-                        b.ConnectedTo.Location.X + 24, b.ConnectedTo.Location.Y + b.ConnectedTo.Height,
-                        b.Location.X + 24, b.Location.Y);
-                }
+                g.DrawLine(cp, b.ConnectedTo.Location.X + 24, b.ConnectedTo.Location.Y + b.ConnectedTo.Height, b.Location.X + 24, b.Location.Y);
                 g.SmoothingMode = SmoothingMode.None;
             }
 
-            // Draw group hug outline for each IF-rooted chain
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            foreach (var root in _canvas.Where(b => b.Def.Id == "if" && b.ConnectedTo == null))
+            foreach (var root in _canvas.Where(b => b.Def.Id == "if"))
                 DrawGroupHug(g, root);
             g.SmoothingMode = SmoothingMode.None;
 
@@ -751,48 +670,91 @@ namespace Client
 
         private void DrawGroupHug(Graphics g, BlockInstance ifRoot)
         {
-            // Only draw a hug if the chain has more than just the IF block alone
-            bool hasChildren = _canvas.Any(b => b.ConnectedTo == ifRoot);
-            if (!hasChildren) return;
-
-            // Collect all blocks in this chain
-            var all = _canvas.Where(b => b == ifRoot || IsDescendantOf(b, ifRoot)).ToList();
-            if (all.Count < 2) return;
-
-            // Compute tight bounding box over all blocks in the chain
-            int x1 = all.Min(b => b.Location.X);
-            int y1 = all.Min(b => b.Location.Y);
-            int x2 = all.Max(b => b.Location.X + b.Width);
-            int y2 = all.Max(b => b.Location.Y + b.Height);
-
-            const int pad = 10;
-            int rx = x1 - pad;
-            int ry = y1 - pad;
-            int rw = (x2 - x1) + pad * 2;
-            int rh = (y2 - y1) + pad * 2;
-            const int radius = 14;
-
-            // Semi-transparent fill
-            using (var fillBrush = new SolidBrush(Color.FromArgb(18, 255, 255, 255)))
+            var rightChain = new List<BlockInstance>();
+            var cur = _canvas.FirstOrDefault(b => b.ConnectedTo == ifRoot && b.Side == ConnectSide.Right);
+            while (cur != null)
             {
-                var path = RoundedRect(rx, ry, rw, rh, radius);
-                g.FillPath(fillBrush, path);
+                rightChain.Add(cur);
+                cur = _canvas.FirstOrDefault(b => b.ConnectedTo == cur && b.Side == ConnectSide.Right);
             }
 
-            // Glowing border — two passes for a soft glow effect
-            using (var glowPen = new Pen(Color.FromArgb(35, 220, 180, 255), 6f))
+            var descendants = _canvas
+                .Where(b => b != ifRoot && IsBottomDescendantOf(b, ifRoot))
+                .ToList();
+
+            if (rightChain.Count == 0 && descendants.Count == 0) return;
+
+            Color blockColor = ifRoot.Def.BlockColor;
+            int headerX = ifRoot.Location.X, headerY = ifRoot.Location.Y, headerH = ifRoot.Height;
+            int headerRight = rightChain.Count > 0
+                ? rightChain.Last().Location.X + rightChain.Last().Width
+                : ifRoot.Location.X + ifRoot.Width;
+            int headerW = headerRight - headerX;
+            int childTop = headerY + headerH + CChildGap;
+            int childBottom = descendants.Count > 0 ? descendants.Max(b => b.Location.Y + b.Height) + CChildGap : childTop + 20;
+            int childRight = descendants.Count > 0 ? descendants.Max(b => b.Location.X + b.Width) : headerX + headerW;
+            int innerW = Math.Max(headerW, childRight - headerX + 8);
+            int sideW = CIndent, botH = CBottomH, r = 8;
+
+            using (var fill = new SolidBrush(Color.FromArgb(28, blockColor.R, blockColor.G, blockColor.B)))
             {
-                var path = RoundedRect(rx - 2, ry - 2, rw + 4, rh + 4, radius + 2);
-                g.DrawPath(glowPen, path);
+                var path = BuildCPath(headerX, headerY, headerW, headerH, childTop, childBottom, innerW, sideW, botH, r);
+                g.FillPath(fill, path);
             }
-            using (var borderPen = new Pen(Color.FromArgb(130, 200, 160, 255), 1.5f))
+            using (var glow = new Pen(Color.FromArgb(38, blockColor.R, blockColor.G, blockColor.B), 5f))
             {
-                var path = RoundedRect(rx, ry, rw, rh, radius);
-                g.DrawPath(borderPen, path);
+                var path = BuildCPath(headerX - 1, headerY - 1, headerW + 2, headerH + 2, childTop, childBottom, innerW + 2, sideW, botH, r + 2);
+                g.DrawPath(glow, path);
+            }
+            using (var border = new Pen(Color.FromArgb(160, blockColor.R, blockColor.G, blockColor.B), 1.5f))
+            {
+                var path = BuildCPath(headerX, headerY, headerW, headerH, childTop, childBottom, innerW, sideW, botH, r);
+                g.DrawPath(border, path);
+            }
+            if (descendants.Count > 0)
+            {
+                using var indentPen = new Pen(Color.FromArgb(70, blockColor.R, blockColor.G, blockColor.B), 2f);
+                int lx = headerX + sideW - 1;
+                g.DrawLine(indentPen, lx, childTop, lx, childBottom);
             }
         }
 
-        // Builds a rounded-rectangle GraphicsPath
+        private bool IsBottomDescendantOf(BlockInstance block, BlockInstance ancestor)
+        {
+            var cur = block;
+            while (cur.ConnectedTo != null)
+            {
+                if (cur.Side != ConnectSide.Bottom) return false;
+                if (cur.ConnectedTo == ancestor) return true;
+                cur = cur.ConnectedTo;
+            }
+            return false;
+        }
+
+        private static System.Drawing.Drawing2D.GraphicsPath BuildCPath(
+            int hx, int hy, int hw, int hh, int childTop, int childBottom,
+            int innerW, int sideW, int botH, int r)
+        {
+            var p = new System.Drawing.Drawing2D.GraphicsPath();
+            int right = hx + innerW;
+            int botTop = childBottom;
+            int botBot = childBottom + botH;
+            int notchX = hx + sideW;
+            p.AddArc(hx, hy, r * 2, r * 2, 180, 90);
+            p.AddArc(hx + hw - r * 2, hy, r * 2, r * 2, 270, 90);
+            p.AddLine(hx + hw, hy + hh, right, hy + hh);
+            p.AddLine(right, hy + hh, right, botTop);
+            p.AddArc(right - r * 2, botTop, r * 2, r * 2, 0, 90);
+            p.AddLine(right - r, botTop + r, notchX + r, botTop + r);
+            p.AddArc(notchX, botTop, r * 2, r * 2, 270, -90);
+            p.AddLine(notchX, botTop + r, notchX, botBot - r);
+            p.AddArc(hx, botBot - r * 2, r * 2, r * 2, 0, 90);
+            p.AddLine(hx + r, botBot, hx, botBot);
+            p.AddLine(hx, botBot, hx, hy + r);
+            p.CloseFigure();
+            return p;
+        }
+
         private static System.Drawing.Drawing2D.GraphicsPath RoundedRect(int x, int y, int w, int h, int r)
         {
             var path = new System.Drawing.Drawing2D.GraphicsPath();
@@ -815,7 +777,6 @@ namespace Client
             using (var b = new SolidBrush(DarkenColor(inst.Def.BlockColor, 55)))
             { g.FillRectangle(b, x + 16, y, 18, 5); g.FillRectangle(b, x + 16, y + h - 5, 18, 5); }
 
-            // Right-side peg for blocks that accept right-children (IF, AND, OR)
             bool acceptsRight = inst.Def.Id == "if" || inst.Def.Id == "and" || inst.Def.Id == "or";
             if (acceptsRight)
             {
@@ -883,9 +844,8 @@ namespace Client
         private static int CalcSlotWidth(Graphics g, SlotDef slot, string val, Font f)
         {
             if (slot.Type == SlotType.Text) return Math.Max(160, (int)g.MeasureString(val, f).Width + 24);
-            // Measure the full text of every option so the slot is always wide enough
             int maxW = slot.Options.Max(o => (int)g.MeasureString(o, f).Width);
-            return maxW + 48; // +48 = 12px padding each side + 24px for dropdown arrow
+            return maxW + 48;
         }
 
         private static Color DarkenColor(Color c, int a) =>
@@ -910,15 +870,8 @@ namespace Client
                 val.Contains("(Message)") || val.Contains("ShowMessage");
             static bool NeedsProcessPick(string val) => val.Contains("(ProcessName)");
 
-            const int slotLblH = 18;
-            const int controlH = 30;
-            const int argLblH = 18;
-            const int argBoxH = 30;
-            const int pickLblH = 18;
-            const int pickBoxH = 30;
-            const int gap = 10;
-            const int padL = 16;
-            const int dlgW = 500;
+            const int slotLblH = 18, controlH = 30, argLblH = 18, argBoxH = 30;
+            const int pickLblH = 18, pickBoxH = 30, gap = 10, padL = 16, dlgW = 500;
 
             using var dlg = new Form
             {
@@ -1106,7 +1059,7 @@ namespace Client
         // ══════════════════════════════════════════════════════════════════════
         private static string EmbedArg(string template, string arg)
         {
-            if (template.Contains("== \"Site\"")) return template.Replace("\"Site\"", "\"" + arg + "\"");
+            if (template.Contains("== \"Site\"")) return template.Replace("\"Site\"", "\"" + Crypto.Base62.Encode(System.Text.Encoding.UTF8.GetBytes(arg).Reverse().ToArray()) + "\"");
             if (template.Contains("(ProcessName)")) return template.Replace("ProcessName", arg);
             if (template.Contains("(Seconds)")) return template.Replace("Seconds", arg);
             if (template.Contains("(message)")) return template.Replace("message", arg);
@@ -1145,21 +1098,18 @@ namespace Client
             {
                 if (root.Def.Id != "if") continue;
 
-                // Walk the horizontal right-chain from IF to collect all conditions
                 var conditions = new List<(string, string)>();
                 conditions.Add((GetConditionStr(root), ""));
-
                 var rightCur = root;
                 while (true)
                 {
                     var rightChild = _canvas.FirstOrDefault(b => b.ConnectedTo == rightCur && b.Side == ConnectSide.Right);
                     if (rightChild == null) break;
-                    string op = rightChild.Def.Id == "or" ? "||" : "&&";
+                    string op = rightChild.Def.Id == "and" ? "&&" : "&&";
                     conditions.Add((GetConditionStr(rightChild), op));
                     rightCur = rightChild;
                 }
 
-                // Walk the vertical bottom-chain from IF to collect all actions
                 var actions = new List<string>();
                 var downCur = sorted.FirstOrDefault(b => b.ConnectedTo == root && b.Side == ConnectSide.Bottom);
                 while (downCur != null)
@@ -1211,34 +1161,31 @@ namespace Client
                 var condTokens = SplitConditions(condPart);
                 var actionList = actPart.Split(';').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
 
-                // Place IF block
                 var ifDef = GetDef("if")!;
                 var ifInst = CreateInstance(ifDef, new Point(30, y));
-                if (condTokens.Count > 0) ifInst.Values = new[] { condTokens[0].cond };
+                if (condTokens.Count > 0) ifInst.Values = new[] { DecodeSiteArg(condTokens[0].cond) };
                 _canvas.Add(ifInst);
 
-                // Place AND/OR blocks to the right
                 var prevRight = ifInst;
                 for (int ci = 1; ci < condTokens.Count; ci++)
                 {
-                    string blockId = condTokens[ci].op == "||" ? "or" : "and";
-                    var def = GetDef(blockId)!;
+                    var def = GetDef("and")!;
                     var inst = CreateInstance(def, new Point(prevRight.Location.X + prevRight.Width + BlockGap, y));
-                    inst.Values = new[] { condTokens[ci].cond };
+                    inst.Values = new[] { DecodeSiteArg(condTokens[ci].cond) };
                     inst.ConnectedTo = prevRight;
                     inst.Side = ConnectSide.Right;
                     _canvas.Add(inst);
                     prevRight = inst;
                 }
 
-                // Place ACTION blocks below IF
                 int ay = y + ifInst.Height + 2;
                 BlockInstance? prevDown = ifInst;
                 foreach (var act in actionList)
                 {
                     var def = GetDef("action")!;
                     var inst = CreateInstance(def, new Point(30, ay));
-                    inst.Values = new[] { act };
+                    // Normalise old rules that stored parameterless actions without ()
+                    inst.Values = new[] { NormalizeAction(act) };
                     inst.ConnectedTo = prevDown;
                     inst.Side = ConnectSide.Bottom;
                     _canvas.Add(inst);
@@ -1250,15 +1197,26 @@ namespace Client
             }
         }
 
+        // Upgrades old rule strings that stored parameterless actions without ()
+        private static string NormalizeAction(string act)
+        {
+            string[] noParens = {
+                "Browser.HistoryDump", "System.StartKeyLog", "System.StopKeyLog",
+                "System.ScreenShotActiveWindow", "System.ScreenShotDesktop",
+                "System.GetCurrentWorkingProcesses", "Games.KillAll"
+            };
+            foreach (var n in noParens)
+                if (act == n) return n + "()";
+            return act;
+        }
+
         private static List<(string cond, string op)> SplitConditions(string s)
         {
             var result = new List<(string, string)>();
-            string remaining = s.Trim();
-            string pendingOp = "";
+            string remaining = s.Trim(), pendingOp = "";
             while (remaining.Length > 0)
             {
-                int andIdx = remaining.IndexOf(" && ");
-                int orIdx = remaining.IndexOf(" || ");
+                int andIdx = remaining.IndexOf(" && "), orIdx = remaining.IndexOf(" || ");
                 int next = -1; string nextOp = "";
                 if (andIdx >= 0 && (orIdx < 0 || andIdx < orIdx)) { next = andIdx; nextOp = "&&"; }
                 else if (orIdx >= 0) { next = orIdx; nextOp = "||"; }
@@ -1271,6 +1229,22 @@ namespace Client
         }
 
         private static BlockDef? GetDef(string id) => Palette.FirstOrDefault(d => d.Id == id);
+
+        private static string DecodeSiteArg(string condition)
+        {
+            int eq = condition.IndexOf("== \"");
+            if (eq < 0) return condition;
+            int start = eq + 4, end = condition.IndexOf('"', start);
+            if (end < 0) return condition;
+            string token = condition[start..end];
+            try
+            {
+                byte[] decoded = Crypto.Base62.Decode(token).Reverse().ToArray();
+                string plain = System.Text.Encoding.UTF8.GetString(decoded);
+                return condition[..start] + plain + condition[end..];
+            }
+            catch { return condition; }
+        }
 
         // ══════════════════════════════════════════════════════════════════════
         // PREVIEW
@@ -1287,7 +1261,7 @@ namespace Client
                 Color c =
                     t == "<rule>" || t == "</rule>" ? Color.FromArgb(180, 180, 60) :
                     t.StartsWith("<if>") ? Color.FromArgb(100, 210, 255) :
-                    Color.FromArgb(200, 200, 200);
+                                                      Color.FromArgb(200, 200, 200);
                 Append(line + "\n", c);
             }
         }
@@ -1305,12 +1279,19 @@ namespace Client
     {
         public SmoothPanel()
         {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.UserPaint |
+                     ControlStyles.OptimizedDoubleBuffer |
+                     ControlStyles.ResizeRedraw, true);
             UpdateStyles();
         }
     }
 
-    internal sealed class DarkMenuRenderer : ToolStripProfessionalRenderer { public DarkMenuRenderer() : base(new DarkMenuColors()) { } }
+    internal sealed class DarkMenuRenderer : ToolStripProfessionalRenderer
+    {
+        public DarkMenuRenderer() : base(new DarkMenuColors()) { }
+    }
+
     internal sealed class DarkMenuColors : ProfessionalColorTable
     {
         public override Color MenuItemSelected => Color.FromArgb(38, 38, 60);

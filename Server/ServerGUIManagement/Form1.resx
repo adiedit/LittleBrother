@@ -125,7 +125,7 @@ cmd:(Command) sends the command to the Agent and the output is received
 Power:SHUTDOWN - shuts down the computer of the agent
 
 Agent:Restart - restart the agent program
-Agent:HistoryDump - Sends the history dump of all the detected browsers to server
+Agent:GetBrowserHistory - Sends the history dump of all the detected browsers to server
 Agent:ScreenShotActiveWindow - Sends a screenshot of an active window to server
 Agent:ScreenShotDesktop - Sends a desktop screenshot to server
 Agent:KillProcess:ProcessName - kills a process with the name

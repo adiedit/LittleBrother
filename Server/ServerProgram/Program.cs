@@ -366,14 +366,147 @@ internal class Program
             Console.WriteLine("Something went wrong with the client connection socket\n" + ex.ToString());
         }
     }
+    // Add this method to AgentDatabaseUsage
 
+    // Replace the existing GetAgentOutputCounts in Program.cs with this:
+    // Add to AgentDatabaseUsage — runs inside the per-agent database (d{computerId})
+
+    // Replace GetRuleHits in Program.cs with this corrected version
+
+    public static AgentMultipleRuleHitso GetRuleHits(string computerId)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(computerId);
+        var hits = new List<AgentSingleRuleHito>();
+
+        try
+        {
+            // First: check what's actually in each table
+            string[] tables = { "messages", "keylog", "history_dump", "screenshots" };
+            foreach (var table in tables)
+            {
+                try
+                {
+                    using var countCmd = new NpgsqlCommand($"SELECT COUNT(*), COUNT(condition) FROM {table}", postgres.GetConnection());
+                    using var r = countCmd.ExecuteReader();
+                    if (r.Read())
+                        Console.WriteLine($"GetRuleHits [{computerId}] {table}: total={r.GetInt64(0)}, non-null condition={r.GetInt64(1)}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"GetRuleHits [{computerId}] {table} error: {ex.Message}");
+                }
+            }
+
+            using var cmd = new NpgsqlCommand(@"
+SELECT condition, COUNT(*) AS hits
+FROM (
+    SELECT condition FROM messages     WHERE condition IS NOT NULL AND condition <> ''
+    UNION ALL
+    SELECT condition FROM keylog       WHERE condition IS NOT NULL AND condition <> ''
+    UNION ALL
+    SELECT condition FROM history_dump WHERE condition IS NOT NULL AND condition <> ''
+    UNION ALL
+    SELECT condition FROM screenshots  WHERE condition IS NOT NULL AND condition <> ''
+) AS all_conditions
+GROUP BY condition
+ORDER BY hits DESC",
+                postgres.GetConnection());
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                string condition = reader.GetString(0);
+                int count = (int)reader.GetInt64(1);
+                Console.WriteLine($"GetRuleHits [{computerId}] hit: condition='{condition}' count={count}");
+                hits.Add(new AgentSingleRuleHito(condition, count));
+            }
+
+            Console.WriteLine($"GetRuleHits [{computerId}] total rule hits returned: {hits.Count}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"GetRuleHits error for {computerId}: {ex.Message}\n{ex.StackTrace}");
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
+
+        return new AgentMultipleRuleHitso(hits);
+    }
+    public static AgentSingleOutputCountero GetAgentOutputCounts(string computerId)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(computerId);
+        try
+        {
+            using var cmd = new NpgsqlCommand(@"
+SELECT
+    (SELECT COUNT(*) FROM messages)     AS message_count,
+    (SELECT COUNT(*) FROM keylog)       AS keylog_count,
+    (SELECT COUNT(*) FROM history_dump) AS history_dump_count,
+    (SELECT COUNT(*) FROM system_info)  AS process_info_count,
+    (SELECT COUNT(*) FROM screenshots)  AS screenshot_count",
+                postgres.GetConnection());
+
+            using var reader = cmd.ExecuteReader();
+            if (reader.Read())
+            {
+                var result = new AgentSingleOutputCountero(
+                    (int)reader.GetInt64(0),
+                    (int)reader.GetInt64(1),
+                    (int)reader.GetInt64(2),
+                    (int)reader.GetInt64(3),
+                    (int)reader.GetInt64(4));
+                Console.WriteLine($"GetAgentOutputCounts [{computerId}]: messages={result.GetMessageCount()} keylogs={result.GetKeylogCount()} history={result.GetHistoryDumpCount()} processes={result.GetProcessInfoCount()} screenshots={result.GetScreenshotCount()}");
+                return result;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"GetAgentOutputCounts error for {computerId}: {ex.Message}");
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
+
+        return new AgentSingleOutputCountero(1, 1, 1, 1, 1); // non-zero so proto serializes
+    }
     public static string GenerateConnectionCode(string client_id, string agentName) {
         string code = GenerateRandomString();
         Console.WriteLine("Generated Connection Code: " + code);
         OpenedAuthenticatedSessions.Add(code, (client_id, agentName));
         return code;
     }
-
+    public static void DismissRuleHit(string computerId, string condition)
+    {
+        PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(computerId);
+        try
+        {
+            string[] tables = { "messages", "keylog", "history_dump", "screenshots" };
+            foreach (var table in tables)
+            {
+                try
+                {
+                    using var cmd = new NpgsqlCommand(
+                        $"UPDATE {table} SET condition = '' WHERE condition = @condition",
+                        postgres.GetConnection());
+                    cmd.Parameters.AddWithValue("@condition", condition);
+                    int rows = cmd.ExecuteNonQuery();
+                    if (rows > 0)
+                        Console.WriteLine($"DismissRuleHit [{computerId}] cleared {rows} rows in {table} for condition: {condition}");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"DismissRuleHit [{computerId}] {table} error: {ex.Message}");
+                }
+            }
+        }
+        finally
+        {
+            postgres.CloseAll();
+        }
+    }
     public static void ClientConnectionFunction(Socket sock)
     {
         string client_id = "";
@@ -397,15 +530,28 @@ internal class Program
                                 PostgresAdminManagementUsage.ChangeTheUserInfo(new ChangeUserInfoo(data), spliter[2]);
                                 break;
                             case "ADD_LAST_RULE":
-                                Console.WriteLine("I am Here");
                                 PostgresAdminManagementUsage.AddRule(spliter[2], new AgentSingleRuleo(data).GetRule());
+                                PostgresAdminManagementUsage.SendCommandToAgent(spliter[2], "Agent:Restart", AgentIDAndItsSocket);
                                 net.SendEncryptedStringToServer("ADD_RULE_OK");
                                 break;
+
                         }
                         break;
-                    case "GIVE_AGENT_CURRENT_RULE":
-                        net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetLastRule(spliter[1]).ToByteArray());
+                    case "DISMISS_RULE_HIT":
+                        DismissRuleHit(spliter[1], spliter[2]);
                         break;
+                    case "GIVE_ALL_MESSAGE_COUNTER":
+                        net.SendHeavyEncryptedMessageFromBytes(GetAgentOutputCounts(spliter[1]).ToByteArray());
+                        net.SendHeavyEncryptedMessageFromBytes(GetRuleHits(spliter[1]).ToByteArray());
+                        break;
+                    case "GIVE_AGENT_CURRENT_RULE":
+                        var lastRule = PostgresAdminManagementUsage.GetLastRule(spliter[1]);
+                        byte[] ruleBytes = lastRule != null
+                            ? lastRule.ToByteArray()
+                            : new AgentSingleRuleo("0", "", DateTime.UtcNow).ToByteArray();
+                        net.SendHeavyEncryptedMessageFromBytes(ruleBytes);
+                        break;
+
                     case "GIVE_ALL":
                         switch (spliter[2])
                         {
@@ -738,8 +884,24 @@ WHERE
             postgres.CloseAll();
         }
     }
+    public static void SetAllAgentsOffline()
+    {
+        PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+        using (var cmd = new NpgsqlCommand(
+            "UPDATE agent_data SET is_online = false",
+            postgres.GetConnection()))
+        {
+            cmd.ExecuteNonQuery();
+        }
+        postgres.CloseAll();
+    }
+    public static void SetupServer()
+    {
+        SetAllAgentsOffline();
+    }
     private static void Main(string[] args)
     {
+        SetupServer();
         Thread t = new Thread(() => AdminManagmentThread());
         t.IsBackground = true;
         t.Start();

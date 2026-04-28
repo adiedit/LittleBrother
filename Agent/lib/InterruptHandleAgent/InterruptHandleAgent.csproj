@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
+    <ProjectReference Include="..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
     <ProjectReference Include="..\..\..\Utils\System\SystemLibrary.csproj" />
     <ProjectReference Include="..\NodeManager\lib\Browser\Browser.csproj" />
     <ProjectReference Include="..\NodeManager\lib\Games\Games.csproj" />

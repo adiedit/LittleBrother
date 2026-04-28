@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Utils\Crypto\Crypto.csproj" />
     <ProjectReference Include="..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\Utils\Serialize-Protobuf-Management\Serialize-Protobuf-Management.csproj" />
   </ItemGroup>

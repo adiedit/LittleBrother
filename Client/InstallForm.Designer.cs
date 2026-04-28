@@ -35,10 +35,9 @@ namespace Client
             Install_TextBox_AgentName = new TextBox();
             Install_Button_Close = new Button();
             SuspendLayout();
-            //
+            // 
             // Install_Label_Title
-            //
-            Install_Label_Title.AutoSize = false;
+            // 
             Install_Label_Title.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             Install_Label_Title.ForeColor = Color.FromArgb(226, 232, 240);
             Install_Label_Title.Location = new Point(24, 24);
@@ -46,10 +45,9 @@ namespace Client
             Install_Label_Title.Size = new Size(552, 24);
             Install_Label_Title.TabIndex = 0;
             Install_Label_Title.Text = "Install Agent";
-            //
+            // 
             // Install_Label_Subtitle
-            //
-            Install_Label_Subtitle.AutoSize = false;
+            // 
             Install_Label_Subtitle.Font = new Font("Segoe UI", 8.5F);
             Install_Label_Subtitle.ForeColor = Color.FromArgb(100, 116, 139);
             Install_Label_Subtitle.Location = new Point(24, 50);
@@ -57,27 +55,28 @@ namespace Client
             Install_Label_Subtitle.Size = new Size(552, 16);
             Install_Label_Subtitle.TabIndex = 1;
             Install_Label_Subtitle.Text = "Follow the steps below, then generate a connection code for authentication";
-            //
+            // 
             // Install_Panel_Divider1
-            //
+            // 
             Install_Panel_Divider1.BackColor = Color.FromArgb(38, 38, 60);
             Install_Panel_Divider1.Location = new Point(24, 76);
             Install_Panel_Divider1.Name = "Install_Panel_Divider1";
             Install_Panel_Divider1.Size = new Size(552, 1);
             Install_Panel_Divider1.TabIndex = 2;
-            //
+            // 
             // Install_Label_Instructions_Header
-            //
+            // 
             Install_Label_Instructions_Header.AutoSize = true;
             Install_Label_Instructions_Header.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             Install_Label_Instructions_Header.ForeColor = Color.FromArgb(99, 102, 241);
             Install_Label_Instructions_Header.Location = new Point(24, 90);
             Install_Label_Instructions_Header.Name = "Install_Label_Instructions_Header";
+            Install_Label_Instructions_Header.Size = new Size(152, 12);
             Install_Label_Instructions_Header.TabIndex = 3;
             Install_Label_Instructions_Header.Text = "INSTALLATION INSTRUCTIONS";
-            //
+            // 
             // Install_RichText_Instructions
-            //
+            // 
             Install_RichText_Instructions.BackColor = Color.FromArgb(38, 38, 60);
             Install_RichText_Instructions.BorderStyle = BorderStyle.FixedSingle;
             Install_RichText_Instructions.Font = new Font("Segoe UI", 9.5F);
@@ -89,51 +88,28 @@ namespace Client
             Install_RichText_Instructions.Size = new Size(552, 260);
             Install_RichText_Instructions.TabIndex = 4;
             Install_RichText_Instructions.Text = "";
-            //
-            // Install_Label_AgentName
-            //
-            Install_Label_AgentName.AutoSize = true;
-            Install_Label_AgentName.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
-            Install_Label_AgentName.ForeColor = Color.FromArgb(99, 102, 241);
-            Install_Label_AgentName.Location = new Point(24, 400);
-            Install_Label_AgentName.Name = "Install_Label_AgentName";
-            Install_Label_AgentName.TabIndex = 6;
-            Install_Label_AgentName.Text = "AGENT NAME";
-            //
-            // Install_TextBox_AgentName
-            //
-            Install_TextBox_AgentName.BackColor = Color.FromArgb(38, 38, 60);
-            Install_TextBox_AgentName.BorderStyle = BorderStyle.FixedSingle;
-            Install_TextBox_AgentName.Font = new Font("Segoe UI", 9.5F);
-            Install_TextBox_AgentName.ForeColor = Color.FromArgb(226, 232, 240);
-            Install_TextBox_AgentName.Location = new Point(24, 420);
-            Install_TextBox_AgentName.MaxLength = 30;
-            Install_TextBox_AgentName.Name = "Install_TextBox_AgentName";
-            Install_TextBox_AgentName.PlaceholderText = "Enter a name for this agent...";
-            Install_TextBox_AgentName.Size = new Size(552, 24);
-            Install_TextBox_AgentName.TabIndex = 7;
-            //
+            // 
             // Install_Panel_Divider2
-            //
+            // 
             Install_Panel_Divider2.BackColor = Color.FromArgb(38, 38, 60);
             Install_Panel_Divider2.Location = new Point(24, 456);
             Install_Panel_Divider2.Name = "Install_Panel_Divider2";
             Install_Panel_Divider2.Size = new Size(552, 1);
             Install_Panel_Divider2.TabIndex = 5;
-            //
+            // 
             // Install_Label_Code_Header
-            //
+            // 
             Install_Label_Code_Header.AutoSize = true;
             Install_Label_Code_Header.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             Install_Label_Code_Header.ForeColor = Color.FromArgb(99, 102, 241);
             Install_Label_Code_Header.Location = new Point(24, 470);
             Install_Label_Code_Header.Name = "Install_Label_Code_Header";
+            Install_Label_Code_Header.Size = new Size(100, 12);
             Install_Label_Code_Header.TabIndex = 8;
             Install_Label_Code_Header.Text = "CONNECTION CODE";
-            //
+            // 
             // Install_Label_Code_Subtitle
-            //
-            Install_Label_Code_Subtitle.AutoSize = false;
+            // 
             Install_Label_Code_Subtitle.Font = new Font("Segoe UI", 8.5F);
             Install_Label_Code_Subtitle.ForeColor = Color.FromArgb(100, 116, 139);
             Install_Label_Code_Subtitle.Location = new Point(24, 490);
@@ -141,9 +117,9 @@ namespace Client
             Install_Label_Code_Subtitle.Size = new Size(552, 16);
             Install_Label_Code_Subtitle.TabIndex = 9;
             Install_Label_Code_Subtitle.Text = "Generate a one-time code and enter it into the installer on the target machine";
-            //
+            // 
             // Install_Button_GenerateCode
-            //
+            // 
             Install_Button_GenerateCode.BackColor = Color.FromArgb(99, 102, 241);
             Install_Button_GenerateCode.Cursor = Cursors.Hand;
             Install_Button_GenerateCode.FlatAppearance.BorderColor = Color.FromArgb(99, 102, 241);
@@ -157,9 +133,9 @@ namespace Client
             Install_Button_GenerateCode.Text = "Generate Code";
             Install_Button_GenerateCode.UseVisualStyleBackColor = false;
             Install_Button_GenerateCode.Click += Install_Button_GenerateCode_Click;
-            //
+            // 
             // Install_TextBox_Code
-            //
+            // 
             Install_TextBox_Code.BackColor = Color.FromArgb(38, 38, 60);
             Install_TextBox_Code.BorderStyle = BorderStyle.FixedSingle;
             Install_TextBox_Code.Font = new Font("Consolas", 12F, FontStyle.Bold);
@@ -171,9 +147,9 @@ namespace Client
             Install_TextBox_Code.TabIndex = 11;
             Install_TextBox_Code.TextAlign = HorizontalAlignment.Center;
             Install_TextBox_Code.Visible = false;
-            //
+            // 
             // Install_Button_CopyCode
-            //
+            // 
             Install_Button_CopyCode.BackColor = Color.FromArgb(38, 38, 60);
             Install_Button_CopyCode.Cursor = Cursors.Hand;
             Install_Button_CopyCode.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
@@ -188,10 +164,9 @@ namespace Client
             Install_Button_CopyCode.UseVisualStyleBackColor = false;
             Install_Button_CopyCode.Visible = false;
             Install_Button_CopyCode.Click += Install_Button_CopyCode_Click;
-            //
+            // 
             // Install_Label_CodeStatus
-            //
-            Install_Label_CodeStatus.AutoSize = false;
+            // 
             Install_Label_CodeStatus.Font = new Font("Segoe UI", 8.5F);
             Install_Label_CodeStatus.ForeColor = Color.FromArgb(100, 116, 139);
             Install_Label_CodeStatus.Location = new Point(24, 598);
@@ -199,9 +174,33 @@ namespace Client
             Install_Label_CodeStatus.Size = new Size(552, 18);
             Install_Label_CodeStatus.TabIndex = 13;
             Install_Label_CodeStatus.TextAlign = ContentAlignment.MiddleCenter;
-            //
+            // 
+            // Install_Label_AgentName
+            // 
+            Install_Label_AgentName.AutoSize = true;
+            Install_Label_AgentName.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
+            Install_Label_AgentName.ForeColor = Color.FromArgb(99, 102, 241);
+            Install_Label_AgentName.Location = new Point(24, 400);
+            Install_Label_AgentName.Name = "Install_Label_AgentName";
+            Install_Label_AgentName.Size = new Size(71, 12);
+            Install_Label_AgentName.TabIndex = 6;
+            Install_Label_AgentName.Text = "AGENT NAME";
+            // 
+            // Install_TextBox_AgentName
+            // 
+            Install_TextBox_AgentName.BackColor = Color.FromArgb(38, 38, 60);
+            Install_TextBox_AgentName.BorderStyle = BorderStyle.FixedSingle;
+            Install_TextBox_AgentName.Font = new Font("Segoe UI", 9.5F);
+            Install_TextBox_AgentName.ForeColor = Color.FromArgb(226, 232, 240);
+            Install_TextBox_AgentName.Location = new Point(24, 420);
+            Install_TextBox_AgentName.MaxLength = 30;
+            Install_TextBox_AgentName.Name = "Install_TextBox_AgentName";
+            Install_TextBox_AgentName.PlaceholderText = "Enter a name for this agent...";
+            Install_TextBox_AgentName.Size = new Size(552, 24);
+            Install_TextBox_AgentName.TabIndex = 7;
+            // 
             // Install_Button_Close
-            //
+            // 
             Install_Button_Close.BackColor = Color.FromArgb(38, 38, 60);
             Install_Button_Close.Cursor = Cursors.Hand;
             Install_Button_Close.FlatAppearance.BorderColor = Color.FromArgb(55, 55, 85);
@@ -215,9 +214,9 @@ namespace Client
             Install_Button_Close.Text = "Close";
             Install_Button_Close.UseVisualStyleBackColor = false;
             Install_Button_Close.Click += Install_Button_Close_Click;
-            //
+            // 
             // InstallForm
-            //
+            // 
             AutoScaleDimensions = new SizeF(7F, 17F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(18, 18, 30);

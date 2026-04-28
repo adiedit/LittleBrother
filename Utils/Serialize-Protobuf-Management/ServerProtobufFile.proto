@@ -130,3 +130,23 @@ message AgentSingleScreenShots {
 message AgentMultipleScreenShots {
     repeated AgentSingleScreenShots list_of_screenshots = 1;
 }
+message AgentSingleOutputCounter {
+    int32 message_count = 1;
+    int32 keylog_count = 2;
+    int32 history_dump_count = 3;
+    int32 process_info_count = 4;
+    int32 screenshot_count = 5;
+}
+
+message AgentMultipleOutputCounter {
+    repeated AgentSingleOutputCounter list_of_output_counters = 1;
+}
+
+message AgentSingleRuleHit {
+    string condition = 1;
+    int32 hits = 2;
+}
+
+message AgentMultipleRuleHits {
+    repeated AgentSingleRuleHit list_of_rule_hits = 1;
+}

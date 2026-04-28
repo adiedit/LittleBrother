@@ -25,12 +25,12 @@ namespace SystemLibrary
             try
             {
                 RegistryKey key = Registry.LocalMachine.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-                key.SetValue(fileName, filePath);
+                key.SetValue(fileName, filePath + "\\" + fileName);
             }
             catch
             {
                 RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true);
-                key.SetValue(fileName, filePath);
+                key.SetValue(fileName, filePath + "\\" + fileName);
             }
         }
 

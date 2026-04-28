@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\..\..\Utils\Serialize-Protobuf\Serialize-Protobuf.csproj" />
-    <ProjectReference Include="..\..\..\Serialize-Protobuf\Serialize-Protobuf.csproj" />
   </ItemGroup>
 
 </Project>

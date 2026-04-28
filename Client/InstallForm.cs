@@ -14,7 +14,7 @@ namespace Client
         // ── Edit this string to set your install instructions ─────────────────
         private const string InstallInstructions =
             "1. Download the LittleBrother installer (LittleBrother_Setup.exe) from the " +
-            "shared location provided by your administrator.\n\n" +
+            "Little Brother Corp.\n\n" +
             "2. Run the installer as Administrator on the target machine.\n\n" +
             "3. When prompted, enter the Connection Code generated on this screen.\n\n" +
             "4. The installer will register the machine with the server automatically.\n\n" +

@@ -170,7 +170,7 @@ namespace Functions
             //sock.ReceiveTimeout = 10000; // 10 seconds
             try
             {
-                sock.Connect("localhost", Protocol.Settings.NetworkSettings.DefaultServerPort);
+                sock.Connect("192.168.50.45", Protocol.Settings.NetworkSettings.DefaultServerPort);
             }
             catch (SocketException ex)
             {
