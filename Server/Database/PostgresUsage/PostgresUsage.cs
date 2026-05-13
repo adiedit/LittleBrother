@@ -673,6 +673,40 @@ GROUP BY
 
     public static class ManagementDatabaseUsage
     {
+        public static string RegisterUser(
+        string username,
+        string password,
+        string firstName = "",
+        string lastName = "",
+        string description = "")
+        {
+            PostgresUsage postgres = SetupConnection();
+            try
+            {
+                using (var cmd = new NpgsqlCommand(
+                    "SELECT register_user(@username, @password, @firstname, @lastname, @description)",
+                    postgres.GetConnection()))
+                {
+                    cmd.Parameters.AddWithValue("@username", username);
+                    cmd.Parameters.AddWithValue("@password", password);
+                    cmd.Parameters.AddWithValue("@firstname", firstName ?? "");
+                    cmd.Parameters.AddWithValue("@lastname", lastName ?? "");
+                    cmd.Parameters.AddWithValue("@description", description ?? "");
+
+                    object result = cmd.ExecuteScalar();
+                    return result?.ToString() ?? "REGISTER_ERROR_NULL";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("RegisterUser error:\n" + ex);
+                return "REGISTER_ERROR_" + ex.Message;
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
         public static bool ComputerIdExists(string computerId)
         {
             PostgresUsage postgres = SetupConnection();
@@ -739,7 +773,7 @@ VALUES (
         {
             try
             {
-                return new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
+                return new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -752,7 +786,7 @@ VALUES (
         {
             try
             {
-                postgres = new PostgresUsage("Host=192.168.50.45;Username=postgres;Password=postgres;Database=management");
+                postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
             }
             catch (Exception ex)
             {
@@ -846,6 +880,186 @@ VALUES (
 
     public static class AgentDatabaseUsage
     {
+        public static string DisconnectAgentFromUser(string computerId, string clientId)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            try
+            {
+                postgres.ExecuteWithOutOutput($"DELETE FROM agent_data WHERE computer_id = '{computerId}'");
+                postgres.ExecuteWithOutOutput($"DELETE FROM connected_computer WHERE computer_id = '{computerId}'");
+                postgres.ExecuteWithOutOutput($"DROP DATABASE d{computerId}");
+                Console.WriteLine($"DisconnectAgentFromUser OK — agent {computerId} removed from client {clientId}");
+                return "DISCONNECT_AGENT_OK";
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("DisconnectAgentFromUser exception:\n" + ex);
+                return "ERROR_" + ex.Message;
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
+        public static string SetAgentSupport(string computerId, string problemDescription)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            try
+            {
+                using var cmd = new NpgsqlCommand(
+                    "SELECT set_agent_support(@computer_id, @problem)",
+                    postgres.GetConnection());
+
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+                cmd.Parameters.AddWithValue("@problem", problemDescription ?? "");
+
+                string result = cmd.ExecuteScalar()?.ToString() ?? "SUPPORT_ERROR_null response";
+
+                if (result.StartsWith("SUPPORT_ERROR_"))
+                    Console.WriteLine("SetAgentSupport failed: " + result["SUPPORT_ERROR_".Length..]);
+                else
+                    Console.WriteLine($"SetAgentSupport OK — agent {computerId}");
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("SetAgentSupport exception:\n" + ex);
+                return "SUPPORT_ERROR_" + ex.Message;
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
+
+        public static AgentListInfoo GetAgentsByClientId(string clientId)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            List<AgentSingleListInfoo> agentList = new List<AgentSingleListInfoo>();
+
+            using (var cmd = new NpgsqlCommand(@"
+SELECT 
+    ad.computer_id,
+    ad.client_id,
+    ad.is_online,
+    ad.is_require_support,
+    ad.version,
+    ad.name,
+    ad.problem_description
+FROM 
+    agent_data ad
+INNER JOIN 
+    connected_computer cc ON ad.computer_id = cc.computer_id
+WHERE 
+    cc.client_id = @client_id
+ORDER BY 
+    ad.computer_id",
+                postgres.GetConnection()))
+            {
+                cmd.Parameters.AddWithValue("@client_id", clientId);
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        string computerId = reader.GetString(0);
+                        string agentClientId = reader.IsDBNull(1) ? "" : reader.GetString(1);
+                        bool isOnline = reader.GetBoolean(2);
+                        bool isRequireSupport = reader.GetBoolean(3);
+                        string version = reader.GetString(4);
+                        string name = reader.IsDBNull(5) ? "" : reader.GetString(5);
+                        string problemDescription = reader.IsDBNull(6) ? "" : reader.GetString(6);
+
+                        agentList.Add(new AgentSingleListInfoo(
+                            computerId,
+                            agentClientId,
+                            isOnline,
+                            isRequireSupport,
+                            version,
+                            name,
+                            problemDescription
+                        ));
+                    }
+                }
+            }
+
+            postgres.CloseAll();
+            return new AgentListInfoo(agentList);
+        }
+        public static string ClearAgentSupport(string computerId)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            try
+            {
+                using var cmd = new NpgsqlCommand(
+                    "SELECT clear_agent_support(@computer_id)",
+                    postgres.GetConnection());
+
+                cmd.Parameters.AddWithValue("@computer_id", computerId);
+
+                string result = cmd.ExecuteScalar()?.ToString() ?? "SUPPORT_ERROR_null response";
+
+                if (result.StartsWith("SUPPORT_ERROR_"))
+                    Console.WriteLine("ClearAgentSupport failed: " + result["SUPPORT_ERROR_".Length..]);
+                else
+                    Console.WriteLine($"ClearAgentSupport OK — agent {computerId}");
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("ClearAgentSupport exception:\n" + ex);
+                return "SUPPORT_ERROR_" + ex.Message;
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
+        public static string GetClientIdIfValidLogin(string username, string password)
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            try
+            {
+                using (var cmd = new NpgsqlCommand(@"
+SELECT 
+    client_id 
+FROM 
+    login 
+WHERE 
+    username = @username 
+    AND verify_password(@username, @password) = TRUE",
+                    postgres.GetConnection()))
+                {
+                    cmd.Parameters.AddWithValue("@username", username);
+                    cmd.Parameters.AddWithValue("@password", password);
+
+                    object result = cmd.ExecuteScalar();
+                    return result == null ? null : result.ToString();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error during login:\n" + ex.ToString());
+                return null;
+            }
+            finally
+            {
+                postgres.CloseAll();
+            }
+        }
+        public static void SetAllAgentsOffline()
+        {
+            PostgresUsage postgres = ManagementDatabaseUsage.SetupConnection();
+            using (var cmd = new NpgsqlCommand(
+                "UPDATE agent_data SET is_online = false",
+                postgres.GetConnection()))
+            {
+                cmd.ExecuteNonQuery();
+            }
+            postgres.CloseAll();
+        }
         public static void InsertCurrentWorkingProcesses(PostgresUsage postgres, List<string> ProcessNames, List<long> ProcessWorkingTime, List<int> Pids)
         {
             try
@@ -1156,18 +1370,48 @@ VALUES (
                 Console.WriteLine("There's a problem in message reading :\n" + ex.ToString());
             }
         }
+        private static void MigrateConditionColumnsToText(PostgresUsage postgres)
+        {
+            string[] tables = { "messages", "keylog", "history_dump", "screenshots" };
+            foreach (string table in tables)
+            {
+                try
+                {
+                    // Check current data type
+                    using var checkCmd = new NpgsqlCommand(@"
+                        SELECT data_type FROM information_schema.columns
+                        WHERE table_name = @tbl AND column_name = 'condition'",
+                        postgres.GetConnection());
+                    checkCmd.Parameters.AddWithValue("tbl", table);
+                    var result = checkCmd.ExecuteScalar();
+
+                    if (result != null && result.ToString() != "text")
+                    {
+                        using var alterCmd = new NpgsqlCommand(
+                            $"ALTER TABLE {table} ALTER COLUMN condition TYPE TEXT",
+                            postgres.GetConnection());
+                        alterCmd.ExecuteNonQuery();
+                        Console.WriteLine($"[Migration] {table}.condition widened to TEXT.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Migration] Could not migrate {table}.condition: {ex.Message}");
+                }
+            }
+        }
 
         public static void CreateAgentDatabase(PostgresUsage postgres)
         {
             Console.WriteLine("Creating tables for new Agent Database...");
             postgres.ExecuteWithOutOutput("CREATE TABLE messages (" +
                 "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
-                "condition VARCHAR(50)," +
+                "condition TEXT," +
                 "received_time timestamp default current_timestamp," +
                 "message TEXT NOT NULL);");
             postgres.ExecuteWithOutOutput("CREATE TABLE history_dump (" +
                 "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
-                "condition VARCHAR(50)," +
+                "condition TEXT," +
                 "title VARCHAR(100)," +
                 "site VARCHAR(32779) NOT NULL," +
                 "browser VARCHAR(20) NOT NULL," +
@@ -1175,7 +1419,7 @@ VALUES (
                 "visit_time timestamp);");
             postgres.ExecuteWithOutOutput("CREATE TABLE screenshots (" +
                 "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
-                "condition VARCHAR(50)," +
+                "condition TEXT," +
                 "received_time timestamp default current_timestamp," +
                 "file BYTEA NOT NULL);");
             postgres.ExecuteWithOutOutput("CREATE TABLE rules (" +
@@ -1184,7 +1428,7 @@ VALUES (
                 "received_time timestamp default current_timestamp);");
             postgres.ExecuteWithOutOutput("CREATE TABLE keylog (" +
                 "id BIGSERIAL UNIQUE NOT NULL PRIMARY KEY," +
-                "condition VARCHAR(50)," +
+                "condition TEXT," +
                 "received_time timestamp default current_timestamp," +
                 "key_interval TEXT NOT NULL);");
             postgres.ExecuteWithOutOutput("CREATE TABLE password_dump (" +
@@ -1209,7 +1453,17 @@ VALUES (
             try
             {
                 PostgresUsage postgres = new PostgresUsage(
-                    $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
+                    $"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+
+                // ── Schema migration: widen condition columns if still VARCHAR(50) ──────
+                // Databases created before this fix have condition VARCHAR(50) on all data
+                // tables.  Rule conditions like "Browser.IsPrivateMode && Browser.CurrentSite
+                // == \"BpvTv9A46Pl6Ent\"" exceed 50 chars and cause Npgsql error 22001
+                // (value too long for type character varying(50)).  ALTER TYPE TEXT is a
+                // metadata-only change in Postgres — no table rewrite, instant, safe to
+                // run on every connect (the IF branch is skipped once already TEXT).
+                MigrateConditionColumnsToText(postgres);
+
                 return postgres;
             }
             catch (Exception ex)
@@ -1226,7 +1480,7 @@ VALUES (
                         {
                             Thread.Sleep(200);
                             postgres = new PostgresUsage(
-                                $"Host=192.168.50.45;Username=postgres;Password=postgres;Database=d{database}");
+                                $"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
                             break;
                         }
                         catch

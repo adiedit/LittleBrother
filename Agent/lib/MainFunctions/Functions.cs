@@ -170,7 +170,7 @@ namespace Functions
             //sock.ReceiveTimeout = 10000; // 10 seconds
             try
             {
-                sock.Connect("192.168.50.45", Protocol.Settings.NetworkSettings.DefaultServerPort);
+                sock.Connect("localhost", Protocol.Settings.NetworkSettings.DefaultServerPort);
             }
             catch (SocketException ex)
             {
@@ -178,17 +178,17 @@ namespace Functions
             }
         }
 
-        public static void ReplaceOldAndStartMainFunction(Net net, SymmetricKey Skey, string[] args, string passwords = "null")
+        public static void ReplaceOldAndStartMainFunction(Net net, SymmetricKey Skey, string[] args)
         {
             InterruptHandle interruptHandle = new InterruptHandle(net, Skey, CommandOutputs, ProtobufMessages);
             bool CanHandleInterrupts = interruptHandle.StartUpCheckForInterrupts();
             Functions.Update.ReplaceOldVersion(args, net, Skey, CanHandleInterrupts);
             if (CanHandleInterrupts)
             {
-                LunchAllThread(net, Skey, interruptHandle, passwords);
+                LunchAllThread(net, Skey, interruptHandle);
             }
         }
-        public static void LunchAllThread(Net net, SymmetricKey Skey, InterruptHandle interruptHandle, string passwords)
+        public static void LunchAllThread(Net net, SymmetricKey Skey, InterruptHandle interruptHandle)
         {
             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.StartUpCheck.ReadyForCommand);
             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.RuleProcess.AskRules);
@@ -196,7 +196,7 @@ namespace Functions
             if (answer == Protocol.FunctionalMessages.RuleProcess.YesAnswer)
             {
                 string output = net.ReceiveDecryptedMessageToString();
-                ReadingRules.readAndExecuteRules(output, ProtobufMessages, passwords);
+                ReadingRules.readAndExecuteRules(output, ProtobufMessages);
 
                 DataLocker.DataLocker dataLocker = new DataLocker.DataLocker(Skey, net, CommandOutputs, ProtobufMessages);
 

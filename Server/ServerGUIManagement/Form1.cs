@@ -347,7 +347,7 @@ namespace ServerGUIManagement
             AdminMainPage_Label_NewestVersion.Text = spliter[1];
             AdminMainPage_Label_OverallUsers.Text = spliter[2];
             AdminMainPage_Label_OverallAgents.Text = spliter[3];
-            string startupInfo = Encoding.UTF8.GetString(net.ReceiveHeavyDecryptedMessageToBytes());
+            string startupInfo = net.ReceiveDecryptedMessageToString(Protocol.Settings.NetworkSettings.MaxChunkSize);
             spliter = startupInfo.Split("\n");
             AdminMainPage_AllUsers_ListBox.Items.Clear();
             foreach (string line in spliter)

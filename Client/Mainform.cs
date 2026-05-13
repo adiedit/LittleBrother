@@ -351,12 +351,12 @@ namespace Client
             string key, string value, int y, Color bg, Color hover)
         {
             Label lk = MakeLabel(key, new Font("Segoe UI", 8F, FontStyle.Bold),
-                Color.FromArgb(100, 116, 139), new Point(14, y), new Size(56, 16));
+                Color.FromArgb(100, 116, 139), new Point(14, y), new Size(68, 16));
             MakePassthrough(lk, card, agent, bg, hover);
             card.Controls.Add(lk);
 
             Label lv = MakeLabel(value, new Font("Segoe UI", 8.5F),
-                Color.FromArgb(226, 232, 240), new Point(74, y), new Size(CardW - 88, 16));
+                Color.FromArgb(226, 232, 240), new Point(86, y), new Size(CardW - 100, 16));
             MakePassthrough(lv, card, agent, bg, hover);
             card.Controls.Add(lv);
         }

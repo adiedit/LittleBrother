@@ -588,7 +588,7 @@ namespace Client
             Detail_Hi_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Hi_ListView.Location = new Point(24, 116);
             Detail_Hi_ListView.Name = "Detail_Hi_ListView";
-            Detail_Hi_ListView.Size = new Size(2460, 400);
+            Detail_Hi_ListView.Size = new Size(1012, 400);
             Detail_Hi_ListView.TabIndex = 3;
             Detail_Hi_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Hi_ListView.View = View.Details;
@@ -632,7 +632,7 @@ namespace Client
             Detail_Hi_Panel_ChartScroll.Controls.Add(Detail_Hi_Chart);
             Detail_Hi_Panel_ChartScroll.Location = new Point(24, 548);
             Detail_Hi_Panel_ChartScroll.Name = "Detail_Hi_Panel_ChartScroll";
-            Detail_Hi_Panel_ChartScroll.Size = new Size(2460, 420);
+            Detail_Hi_Panel_ChartScroll.Size = new Size(1012, 420);
             Detail_Hi_Panel_ChartScroll.TabIndex = 5;
             // 
             // Detail_Hi_Chart
@@ -693,7 +693,7 @@ namespace Client
             Detail_Kl_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Kl_ListView.Location = new Point(24, 74);
             Detail_Kl_ListView.Name = "Detail_Kl_ListView";
-            Detail_Kl_ListView.Size = new Size(2460, 340);
+            Detail_Kl_ListView.Size = new Size(1012, 340);
             Detail_Kl_ListView.TabIndex = 2;
             Detail_Kl_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Kl_ListView.View = View.Details;
@@ -725,7 +725,7 @@ namespace Client
             Detail_Kl_RichText.Name = "Detail_Kl_RichText";
             Detail_Kl_RichText.ReadOnly = true;
             Detail_Kl_RichText.ScrollBars = RichTextBoxScrollBars.Vertical;
-            Detail_Kl_RichText.Size = new Size(2460, 1100);
+            Detail_Kl_RichText.Size = new Size(1012, 360);
             Detail_Kl_RichText.TabIndex = 3;
             Detail_Kl_RichText.Text = "Select a session above to view full keystrokes...";
             // 
@@ -779,7 +779,7 @@ namespace Client
             Detail_Sc_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Sc_ListView.Location = new Point(24, 74);
             Detail_Sc_ListView.Name = "Detail_Sc_ListView";
-            Detail_Sc_ListView.Size = new Size(420, 1520);
+            Detail_Sc_ListView.Size = new Size(260, 686);
             Detail_Sc_ListView.TabIndex = 2;
             Detail_Sc_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Sc_ListView.View = View.Details;
@@ -788,21 +788,21 @@ namespace Client
             // Detail_Sc_Col_Time
             // 
             Detail_Sc_Col_Time.Text = "Captured At";
-            Detail_Sc_Col_Time.Width = 260;
+            Detail_Sc_Col_Time.Width = 180;
             // 
             // Detail_Sc_Col_Size
             // 
             Detail_Sc_Col_Size.Text = "Size";
-            Detail_Sc_Col_Size.Width = 120;
+            Detail_Sc_Col_Size.Width = 70;
             // 
             // Detail_Sc_PictureBox
             // 
             Detail_Sc_PictureBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             Detail_Sc_PictureBox.BackColor = Color.FromArgb(28, 28, 45);
             Detail_Sc_PictureBox.BorderStyle = BorderStyle.FixedSingle;
-            Detail_Sc_PictureBox.Location = new Point(456, 74);
+            Detail_Sc_PictureBox.Location = new Point(300, 74);
             Detail_Sc_PictureBox.Name = "Detail_Sc_PictureBox";
-            Detail_Sc_PictureBox.Size = new Size(2028, 1470);
+            Detail_Sc_PictureBox.Size = new Size(736, 646);
             Detail_Sc_PictureBox.SizeMode = PictureBoxSizeMode.Zoom;
             Detail_Sc_PictureBox.TabIndex = 3;
             Detail_Sc_PictureBox.TabStop = false;
@@ -812,9 +812,9 @@ namespace Client
             Detail_Sc_Label_Hint.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
             Detail_Sc_Label_Hint.Font = new Font("Segoe UI", 9F);
             Detail_Sc_Label_Hint.ForeColor = Color.FromArgb(100, 116, 139);
-            Detail_Sc_Label_Hint.Location = new Point(456, 1552);
+            Detail_Sc_Label_Hint.Location = new Point(300, 728);
             Detail_Sc_Label_Hint.Name = "Detail_Sc_Label_Hint";
-            Detail_Sc_Label_Hint.Size = new Size(700, 18);
+            Detail_Sc_Label_Hint.Size = new Size(500, 18);
             Detail_Sc_Label_Hint.TabIndex = 4;
             Detail_Sc_Label_Hint.Text = "Select a screenshot from the list to preview";
             // 
@@ -828,7 +828,7 @@ namespace Client
             Detail_Sc_Button_Save.FlatStyle = FlatStyle.Flat;
             Detail_Sc_Button_Save.Font = new Font("Segoe UI", 9.5F);
             Detail_Sc_Button_Save.ForeColor = Color.FromArgb(226, 232, 240);
-            Detail_Sc_Button_Save.Location = new Point(2348, 1548);
+            Detail_Sc_Button_Save.Location = new Point(900, 756);
             Detail_Sc_Button_Save.Name = "Detail_Sc_Button_Save";
             Detail_Sc_Button_Save.Size = new Size(136, 32);
             Detail_Sc_Button_Save.TabIndex = 5;
@@ -885,7 +885,7 @@ namespace Client
             Detail_Pr_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Pr_ListView.Location = new Point(24, 74);
             Detail_Pr_ListView.Name = "Detail_Pr_ListView";
-            Detail_Pr_ListView.Size = new Size(2460, 300);
+            Detail_Pr_ListView.Size = new Size(1012, 300);
             Detail_Pr_ListView.TabIndex = 2;
             Detail_Pr_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Pr_ListView.View = View.Details;
@@ -934,7 +934,7 @@ namespace Client
             Detail_Panel_ChartScroll.Controls.Add(Detail_Pr_Chart);
             Detail_Panel_ChartScroll.Location = new Point(24, 406);
             Detail_Panel_ChartScroll.Name = "Detail_Panel_ChartScroll";
-            Detail_Panel_ChartScroll.Size = new Size(2460, 420);
+            Detail_Panel_ChartScroll.Size = new Size(1012, 420);
             Detail_Panel_ChartScroll.TabIndex = 3;
             // 
             // Detail_Pr_Chart
@@ -1012,7 +1012,7 @@ namespace Client
             Detail_Ru_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Ru_ListView.Location = new Point(24, 90);
             Detail_Ru_ListView.Name = "Detail_Ru_ListView";
-            Detail_Ru_ListView.Size = new Size(2460, 280);
+            Detail_Ru_ListView.Size = new Size(1012, 280);
             Detail_Ru_ListView.TabIndex = 2;
             Detail_Ru_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Ru_ListView.View = View.Details;
@@ -1044,7 +1044,7 @@ namespace Client
             Detail_Ru_RichText.Name = "Detail_Ru_RichText";
             Detail_Ru_RichText.ReadOnly = true;
             Detail_Ru_RichText.ScrollBars = RichTextBoxScrollBars.Vertical;
-            Detail_Ru_RichText.Size = new Size(2460, 1220);
+            Detail_Ru_RichText.Size = new Size(1012, 404);
             Detail_Ru_RichText.TabIndex = 3;
             Detail_Ru_RichText.Text = "Select a rule above to view its content...";
             // 
@@ -1097,11 +1097,12 @@ namespace Client
             Detail_Ms_ListView.HeaderStyle = ColumnHeaderStyle.Nonclickable;
             Detail_Ms_ListView.Location = new Point(24, 74);
             Detail_Ms_ListView.Name = "Detail_Ms_ListView";
-            Detail_Ms_ListView.Size = new Size(2460, 320);
+            Detail_Ms_ListView.Size = new Size(1012, 310);
             Detail_Ms_ListView.TabIndex = 2;
             Detail_Ms_ListView.UseCompatibleStateImageBehavior = false;
             Detail_Ms_ListView.View = View.Details;
             Detail_Ms_ListView.SelectedIndexChanged += Detail_Ms_ListView_SelectedIndexChanged;
+            Detail_Ms_ListView.DoubleClick += Detail_Ms_ListView_DoubleClick;
             // 
             // Detail_Ms_Col_ID
             // 
@@ -1125,31 +1126,18 @@ namespace Client
             Detail_Ms_RichText.BorderStyle = BorderStyle.FixedSingle;
             Detail_Ms_RichText.Font = new Font("Consolas", 9.5F);
             Detail_Ms_RichText.ForeColor = Color.FromArgb(226, 232, 240);
-            Detail_Ms_RichText.Location = new Point(24, 404);
+            Detail_Ms_RichText.Location = new Point(24, 394);
             Detail_Ms_RichText.Name = "Detail_Ms_RichText";
             Detail_Ms_RichText.ReadOnly = true;
             Detail_Ms_RichText.ScrollBars = RichTextBoxScrollBars.Vertical;
-            Detail_Ms_RichText.Size = new Size(2460, 1120);
+            Detail_Ms_RichText.Size = new Size(1012, 350);
             Detail_Ms_RichText.TabIndex = 3;
             Detail_Ms_RichText.Text = "Select a message above to view its content...";
             // 
-            // Detail_Ms_Button_Delete
+            // Detail_Ms_Button_Delete  (hidden — delete via right-click context menu)
             // 
-            Detail_Ms_Button_Delete.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            Detail_Ms_Button_Delete.BackColor = Color.FromArgb(239, 68, 68);
-            Detail_Ms_Button_Delete.Cursor = Cursors.Hand;
+            Detail_Ms_Button_Delete.Visible = false;
             Detail_Ms_Button_Delete.Enabled = false;
-            Detail_Ms_Button_Delete.FlatAppearance.BorderColor = Color.FromArgb(239, 68, 68);
-            Detail_Ms_Button_Delete.FlatStyle = FlatStyle.Flat;
-            Detail_Ms_Button_Delete.Font = new Font("Segoe UI", 9.5F);
-            Detail_Ms_Button_Delete.ForeColor = Color.White;
-            Detail_Ms_Button_Delete.Location = new Point(2348, 1536);
-            Detail_Ms_Button_Delete.Name = "Detail_Ms_Button_Delete";
-            Detail_Ms_Button_Delete.Size = new Size(136, 32);
-            Detail_Ms_Button_Delete.TabIndex = 4;
-            Detail_Ms_Button_Delete.Text = "Delete";
-            Detail_Ms_Button_Delete.UseVisualStyleBackColor = false;
-            Detail_Ms_Button_Delete.Click += Detail_Ms_Button_Delete_Click;
             // 
             // AgentDetailForm
             // 

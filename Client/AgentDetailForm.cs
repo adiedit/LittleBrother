@@ -71,7 +71,7 @@ namespace Client
             "SettingSyncHost","PresentationFontCache","TabTip","TabTip32",
             "ctfmon","prevhost","smartscreen",
 
-            // ── Task scheduler & background activation ──────────────────────── 
+            // ── Task scheduler & background activation ────────────────────────
             "taskhost","taskhostw","taskeng","MusNotification","MusNotifyIcon",
             "CompPkgSrv","wbengine","SystemSettingsBroker",
 
@@ -87,7 +87,7 @@ namespace Client
             // ── Print & spooler ───────────────────────────────────────────────
             "spoolsv","PrintIsolationHost","PrintWorkflowService","fxssvc",
 
-            // ── Audio ──────────────────────────────────────────────────────────
+            // ── Audio ─────────────────────────────────────────────────────────
             "audiodg","AudioSrv",
 
             // ── Search & indexing ─────────────────────────────────────────────
@@ -183,6 +183,18 @@ namespace Client
             WindowState = FormWindowState.Maximized;
             ShowPanel(Detail_GB_Overview, Detail_Button_Nav_Overview);
 
+            // ── Start overview auto-refresh (5 s) — must be assigned BEFORE the
+            // background task fires so the task's SafeInvoke callback can never
+            // see a null reference even if FetchOutputCounts completes very fast.
+            _overviewTimer = new System.Windows.Forms.Timer { Interval = 5_000 };
+            _overviewTimer.Tick += (s, e) =>
+            {
+                if (_activeGB != Detail_GB_Overview) return;
+                if (_isLoading) return;
+                RefreshOverviewFromServer();
+            };
+            FormClosed += (s, e) => { _overviewTimer.Stop(); _overviewTimer.Dispose(); };
+
             // ── Pre-populate nav badges from server counts ────────────────────
             _isLoading = true;
             Task.Run(() =>
@@ -190,7 +202,7 @@ namespace Client
                 try
                 {
                     var (counts, hits) = FetchOutputCounts();
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         SetNavBadge(Detail_Button_Nav_Messages, "Messages", counts.GetMessageCount());
                         SetNavBadge(Detail_Button_Nav_Keylogs, "Keylogs", counts.GetKeylogCount());
@@ -201,19 +213,9 @@ namespace Client
                         _overviewTimer.Start();
                     });
                 }
-                catch { Invoke(() => _overviewTimer.Start()); }
+                catch { SafeInvoke(() => _overviewTimer?.Start()); }
                 finally { _isLoading = false; }
             });
-
-            // ── Start overview auto-refresh (5 s) ────────────────────────────
-            _overviewTimer = new System.Windows.Forms.Timer { Interval = 5_000 };
-            _overviewTimer.Tick += (s, e) =>
-            {
-                if (_activeGB != Detail_GB_Overview) return;
-                if (_isLoading) return;
-                RefreshOverviewFromServer();
-            };
-            FormClosed += (s, e) => { _overviewTimer.Stop(); _overviewTimer.Dispose(); };
         }
 
         // ══════════════════════════════════════════════════════════════════════
@@ -355,7 +357,7 @@ namespace Client
                     bool online = data.IsOnline();
                     string status = online ? "Online" : "Offline";
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         Detail_Ov_Label_Status_Val.Text = status;
                         Detail_Ov_Label_Status_Val.ForeColor = online
@@ -662,8 +664,14 @@ namespace Client
 
         private static string[] Fields(string entry) => entry.Split(Protocol.Delimiters.Field);
 
-        // Decodes a Base62-encoded site value in a condition string back to readable text.
-        // e.g. Browser.CurrentSite == "2vpklZMd2e6dNM17XY"  →  Browser.CurrentSite == "minecraft.net"
+        private void SafeInvoke(Action action)
+        {
+            if (IsDisposed || !IsHandleCreated) return;
+            try { Invoke(action); }
+            catch (ObjectDisposedException) { }
+            catch (InvalidOperationException) { }
+        }
+
         private static string DecodeCondition(string condition)
         {
             if (string.IsNullOrWhiteSpace(condition)) return condition;
@@ -682,15 +690,10 @@ namespace Client
             catch { return condition; }
         }
 
-        // Pulls the window name from a keylog interval string.
-        // Agent writes: [Switched To: WindowName] (new format)
-        //           or: [Switched To a new Window Called WindowName] (legacy)
-        // Returns "—" if neither marker is found.
         private static string ExtractWindowName(string keyInterval)
         {
             if (string.IsNullOrEmpty(keyInterval)) return "—";
 
-            // New format: [Switched To: WindowName]
             int start = keyInterval.IndexOf("[Switched To: ");
             if (start >= 0)
             {
@@ -702,7 +705,6 @@ namespace Client
                 }
             }
 
-            // Legacy format: [Switched To a new Window Called WindowName]
             start = keyInterval.IndexOf("[Switched To a new Window Called ");
             if (start >= 0)
             {
@@ -739,7 +741,7 @@ namespace Client
                     var data = new AgentMultipleHistoryDumpo(FetchHeavy("HISTORYDUMP"));
                     var list = data.GetList();
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (list.Count == 0)
                         {
@@ -776,7 +778,7 @@ namespace Client
                         SetupHistoryChartContextMenu();
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Hi_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Hi_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1005,7 +1007,7 @@ namespace Client
                     var data = new AgentMultipleKeylogIntervalo(FetchHeavy("KEYLOG"));
                     var list = data.GetList();
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (list.Count == 0)
                         {
@@ -1019,9 +1021,9 @@ namespace Client
                             string windowName = ExtractWindowName(full);
                             string preview = full.Length > 80 ? full[..80] + "…" : full;
 
-                            var item = new ListViewItem(windowName);              // col 0: Window / Application
-                            item.SubItems.Add(k.GetTimestampDateTime().ToString()); // col 1: Recorded At
-                            item.SubItems.Add(preview);                            // col 2: Keystrokes (preview)
+                            var item = new ListViewItem(windowName);
+                            item.SubItems.Add(k.GetTimestampDateTime().ToString());
+                            item.SubItems.Add(preview);
                             item.Tag = full;
                             Detail_Kl_ListView.Items.Add(item);
                         }
@@ -1029,7 +1031,7 @@ namespace Client
                         SetNavBadge(Detail_Button_Nav_Keylogs, "Keylogs", Detail_Kl_ListView.Items.Count);
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Kl_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Kl_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1059,7 +1061,7 @@ namespace Client
                     var data = new AgentMultipleScreenShoto(FetchHeavy("SCREENSHOTS"));
                     var entries = data.GetList();
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (entries.Count == 0)
                         {
@@ -1080,7 +1082,7 @@ namespace Client
                         SetNavBadge(Detail_Button_Nav_Screenshots, "Screenshots", Detail_Sc_ListView.Items.Count);
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Sc_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Sc_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1106,9 +1108,9 @@ namespace Client
                             Protocol.Delimiters.Program + idx);
                         bytes = _net.ReceiveHeavyDecryptedMessageToBytes();
                     }
-                    Invoke(() => { _screenshotCache[idx] = bytes; ShowScreenshot(bytes, time); });
+                    SafeInvoke(() => { _screenshotCache[idx] = bytes; ShowScreenshot(bytes, time); });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Sc_Label_Hint.Text = $"Failed to load image: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Sc_Label_Hint.Text = $"Failed to load image: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1146,7 +1148,7 @@ namespace Client
                     var data = new AgentMultipleProcessInfoo(FetchHeavy("PROCESS"));
                     var list = data.GetList();
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (list.Count == 0)
                         {
@@ -1185,7 +1187,7 @@ namespace Client
                         SetupProcessContextMenu();
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Pr_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Pr_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1213,7 +1215,7 @@ namespace Client
                         rule = new AgentSingleRuleo(_net.ReceiveHeavyDecryptedMessageToBytes());
                     }
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (string.IsNullOrWhiteSpace(rule.GetRule()))
                         {
@@ -1239,7 +1241,7 @@ namespace Client
                         RenderRuleBlocks(_currentRuleString);
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Ru_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Ru_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
@@ -1335,7 +1337,6 @@ namespace Client
         {
             Detail_Ms_ListView.Items.Clear();
             Detail_Ms_RichText.Text = "Select a message above to view its content...";
-            Detail_Ms_Button_Delete.Enabled = false;
             Detail_Ms_Label_Subtitle.Text = "Loading...";
             _isLoading = true;
             Task.Run(() =>
@@ -1345,7 +1346,7 @@ namespace Client
                     var data = new AgentMultipleMessagess(FetchHeavy("MESSAGES"));
                     var list = data.GetList();
 
-                    Invoke(() =>
+                    SafeInvoke(() =>
                     {
                         if (list.Count == 0)
                         {
@@ -1361,35 +1362,97 @@ namespace Client
                             item.Tag = m.GetMessage();
                             Detail_Ms_ListView.Items.Add(item);
                         }
-                        Detail_Ms_Label_Subtitle.Text = $"{Detail_Ms_ListView.Items.Count} messages";
+                        Detail_Ms_Label_Subtitle.Text = $"{Detail_Ms_ListView.Items.Count} messages — right-click to delete";
                         SetNavBadge(Detail_Button_Nav_Messages, "Messages", Detail_Ms_ListView.Items.Count);
+                        SetupMessagesContextMenu();
                     });
                 }
-                catch (Exception ex) { Invoke(() => Detail_Ms_Label_Subtitle.Text = $"Error: {ex.Message}"); }
+                catch (Exception ex) { SafeInvoke(() => Detail_Ms_Label_Subtitle.Text = $"Error: {ex.Message}"); }
                 finally { _isLoading = false; }
             });
         }
 
+        // ── Right-click context menu for delete (button is hidden in designer) ─
+        private void SetupMessagesContextMenu()
+        {
+            var menu = new ContextMenuStrip();
+            menu.BackColor = Color.FromArgb(28, 28, 45);
+            menu.ForeColor = Color.FromArgb(226, 232, 240);
+            menu.Font = new Font("Segoe UI", 9F);
+            menu.Renderer = new DarkMenuRenderer();
+
+            var deleteItem = new ToolStripMenuItem("🗑  Delete message");
+            deleteItem.ForeColor = Color.FromArgb(251, 113, 133);
+            deleteItem.Click += (s, e) => Detail_Ms_Button_Delete_Click(s, e);
+
+            menu.Items.Add(deleteItem);
+            menu.Opening += (s, e) =>
+                deleteItem.Enabled = Detail_Ms_ListView.SelectedItems.Count > 0;
+
+            Detail_Ms_ListView.ContextMenuStrip = menu;
+        }
+
         private void Detail_Ms_ListView_SelectedIndexChanged(object s, EventArgs e)
         {
-            if (Detail_Ms_ListView.SelectedItems.Count == 0) { Detail_Ms_Button_Delete.Enabled = false; return; }
+            if (Detail_Ms_ListView.SelectedItems.Count == 0) return;
             Detail_Ms_RichText.Text = Detail_Ms_ListView.SelectedItems[0].Tag as string ?? "";
-            Detail_Ms_Button_Delete.Enabled = true;
+        }
+
+        // Double-click → popup with full message content
+        private void Detail_Ms_ListView_DoubleClick(object s, EventArgs e)
+        {
+            if (Detail_Ms_ListView.SelectedItems.Count == 0) return;
+            string content = Detail_Ms_ListView.SelectedItems[0].Tag as string ?? "";
+            string condition = Detail_Ms_ListView.SelectedItems[0].SubItems.Count > 1
+                ? Detail_Ms_ListView.SelectedItems[0].SubItems[1].Text : "";
+
+            using var dlg = new Form
+            {
+                Text = $"Message — {condition}",
+                Size = new Size(700, 440),
+                BackColor = Color.FromArgb(22, 22, 36),
+                ForeColor = Color.FromArgb(226, 232, 240),
+                Font = new Font("Segoe UI", 9.5F),
+                StartPosition = FormStartPosition.CenterParent,
+                MinimumSize = new Size(400, 300),
+            };
+            var rtb = new RichTextBox
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.FromArgb(38, 38, 60),
+                ForeColor = Color.FromArgb(226, 232, 240),
+                Font = new Font("Consolas", 10F),
+                BorderStyle = BorderStyle.None,
+                ReadOnly = true,
+                Text = content,
+                Padding = new Padding(8),
+            };
+            dlg.Controls.Add(rtb);
+            dlg.ShowDialog(this);
         }
 
         private void Detail_Ms_Button_Delete_Click(object s, EventArgs e)
         {
             if (Detail_Ms_ListView.SelectedItems.Count == 0) return;
             string id = Detail_Ms_ListView.SelectedItems[0].Text;
+            if (MessageBox.Show($"Delete message {id}?", "Confirm",
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             try
             {
-                _net.SendEncryptedStringToServer(
-                    "DELETE_MESSAGE" + Protocol.Delimiters.Program + _agentId +
-                    Protocol.Delimiters.Program + id);
-                _net.ReceiveDecryptedMessageToString();
+                lock (_netLock)
+                {
+                    _net.SendEncryptedStringToServer(
+                        "DELETE_MESSAGE" + Protocol.Delimiters.Program + _agentId +
+                        Protocol.Delimiters.Program + id);
+                    _net.ReceiveDecryptedMessageToString();
+                }
                 LoadMessages();
             }
-            catch (Exception ex) { MessageBox.Show($"Failed to delete message: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to delete message: {ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

@@ -73,7 +73,7 @@ namespace InterruptAgent
                 switch (InterruptAndArgs[0])
                 {
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.ObeyToServer:
-                        string command = InterruptAndArgs[2]; 
+                        string command = InterruptAndArgs[2];
                         int id = int.Parse(InterruptAndArgs[1]);
                         Console.WriteLine(command);
                         string output = SystemFunctions.RunCommandOnCMD(command);
@@ -93,11 +93,19 @@ namespace InterruptAgent
                         break;
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.Agent:
                         string AgentAction = InterruptAndArgs[1].ToUpper();
-                        switch (AgentAction) {
+                        switch (AgentAction)
+                        {
                             case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.PowerCommands.Restart:
                                 net.SendEncryptedStringToServer("CLOSE_CONNECTION");
-                                Console.WriteLine(Assembly.GetEntryAssembly().Location[..^4] + ".exe");
-                                Process.Start(Assembly.GetEntryAssembly().Location[..^4] + ".exe", "");
+                                // Assembly.GetEntryAssembly().Location points to the temp
+                                // extraction directory when published as a single-file exe,
+                                // NOT to the actual exe on disk.  Environment.ProcessPath
+                                // always returns the real running exe path regardless of
+                                // how the app was published.
+                                string exePath = Environment.ProcessPath
+                                    ?? Process.GetCurrentProcess().MainModule!.FileName;
+                                Console.WriteLine("Restarting: " + exePath);
+                                Process.Start(exePath, "");
                                 Environment.Exit(0);
                                 break;
                             case "SCREENSHOTACTIVEWINDOW":
@@ -119,7 +127,8 @@ namespace InterruptAgent
                                 protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
                                 break;
                         }
-                        if (AgentAction == "GetBrowserHistory".ToUpper()) {
+                        if (AgentAction == "GetBrowserHistory".ToUpper())
+                        {
                             Console.WriteLine("Here");
                             protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
                         }
@@ -132,7 +141,7 @@ namespace InterruptAgent
                         else
                             net.SendEncryptedStringToServer(Protocol.FunctionalMessages.HandleInterrupt.Interrupts.CommandIdNotExist);
                         break;
-                    
+
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageInvalid:
                         Console.WriteLine("INVALID INTERRUPT");
                         id = int.Parse(InterruptAndArgs[1]);

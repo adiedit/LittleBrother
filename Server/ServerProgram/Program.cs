@@ -115,7 +115,8 @@ internal class Program
                     //net.SendEncryptedStringToServer("OVERALL_STATUS" + Protocol.Delimiters.Program + NewstVersion + Protocol.Delimiters.Program + users + Protocol.Delimiters.Program + agents);
                     while (true)
                     {
-                        if (net.IsOnline()) {
+                        if (net.IsOnline())
+                        {
                             string Request = net.ReceiveDecryptedMessageToString();
                             string[] RequestSplited = Request.Split(Protocol.Delimiters.Program);
                             switch (RequestSplited[0])
@@ -203,7 +204,8 @@ internal class Program
                     }
                 }
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 Console.WriteLine("Something went wrong with AdminManagement\n" + ex.ToString());
             }
         }
@@ -229,7 +231,7 @@ internal class Program
             }
         }
     }
-    public static void InstallerAndConnectorToAgent(Socket sock, Dictionary<string,(string,string)> OpenedAuthenticatedSessions)
+    public static void InstallerAndConnectorToAgent(Socket sock, Dictionary<string, (string, string)> OpenedAuthenticatedSessions)
     {
 
         Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
@@ -378,6 +380,17 @@ internal class Program
         PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(computerId);
         var hits = new List<AgentSingleRuleHito>();
 
+        // If SetupConnection returned null (Postgres unreachable or DB missing) we must
+        // return a safe empty result immediately.  We must NOT call postgres.CloseAll()
+        // on a null reference — that throws a second NullReferenceException inside the
+        // finally block which is unhandled, kills the server's client-handling task,
+        // and leaves the client waiting forever for a heavy message that was never sent.
+        if (postgres == null)
+        {
+            Console.WriteLine($"GetRuleHits [{computerId}]: database connection unavailable — returning empty result.");
+            return new AgentMultipleRuleHitso(hits);
+        }
+
         try
         {
             // First: check what's actually in each table
@@ -429,7 +442,7 @@ ORDER BY hits DESC",
         }
         finally
         {
-            postgres.CloseAll();
+            postgres?.CloseAll();   // null-conditional: safe even if postgres is null
         }
 
         return new AgentMultipleRuleHitso(hits);
@@ -437,6 +450,16 @@ ORDER BY hits DESC",
     public static AgentSingleOutputCountero GetAgentOutputCounts(string computerId)
     {
         PostgresUsage postgres = AgentDatabaseUsage.SetupConnection(computerId);
+
+        // Same null-guard as GetRuleHits: a null postgres means Postgres is unreachable.
+        // Return fallback counts immediately rather than letting the finally throw an
+        // unhandled NullReferenceException that would kill the server's client task.
+        if (postgres == null)
+        {
+            Console.WriteLine($"GetAgentOutputCounts [{computerId}]: database connection unavailable — returning fallback counts.");
+            return new AgentSingleOutputCountero(0, 0, 0, 0, 0);
+        }
+
         try
         {
             using var cmd = new NpgsqlCommand(@"
@@ -467,12 +490,13 @@ SELECT
         }
         finally
         {
-            postgres.CloseAll();
+            postgres?.CloseAll();   // null-conditional: safe even if postgres is null
         }
 
-        return new AgentSingleOutputCountero(1, 1, 1, 1, 1); // non-zero so proto serializes
+        return new AgentSingleOutputCountero(0, 0, 0, 0, 0);
     }
-    public static string GenerateConnectionCode(string client_id, string agentName) {
+    public static string GenerateConnectionCode(string client_id, string agentName)
+    {
         string code = GenerateRandomString();
         Console.WriteLine("Generated Connection Code: " + code);
         OpenedAuthenticatedSessions.Add(code, (client_id, agentName));
@@ -541,8 +565,51 @@ SELECT
                         DismissRuleHit(spliter[1], spliter[2]);
                         break;
                     case "GIVE_ALL_MESSAGE_COUNTER":
-                        net.SendHeavyEncryptedMessageFromBytes(GetAgentOutputCounts(spliter[1]).ToByteArray());
-                        net.SendHeavyEncryptedMessageFromBytes(GetRuleHits(spliter[1]).ToByteArray());
+                        // Each send is individually guarded.  If one throws the other is
+                        // still sent, so the client never hangs waiting for a message that
+                        // was silently dropped by a server-side exception.
+                        try { net.SendHeavyEncryptedMessageFromBytes(GetAgentOutputCounts(spliter[1]).ToByteArray()); }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER counts send error: {ex.Message}");
+                            net.SendHeavyEncryptedMessageFromBytes(new AgentSingleOutputCountero(0, 0, 0, 0, 0).ToByteArray());
+                        }
+                        try { net.SendHeavyEncryptedMessageFromBytes(GetRuleHits(spliter[1]).ToByteArray()); }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER rule-hits send error: {ex.Message}");
+                            net.SendHeavyEncryptedMessageFromBytes(new AgentMultipleRuleHitso(new List<AgentSingleRuleHito>()).ToByteArray());
+                        }
+                        break;
+                    case "GIVE_AGENT_INFO":
+                        // Used by AgentDetailForm's overview auto-refresh timer (RefreshOverviewFromServer).
+                        // Without this case the switch falls through silently, the server loops back
+                        // to ReceiveDecryptedMessageToString, and the client hangs forever holding
+                        // _netLock. Every tab click after the first 5-second timer tick would then
+                        // block on _netLock and show "Loading..." permanently.
+                        try
+                        {
+                            var agentInfo = PostgresAdminManagementUsage.GetAgentByComputerId(spliter[1]);
+                            net.SendHeavyEncryptedMessageFromBytes(agentInfo.ToByteArray());
+                        }
+                        catch
+                        {
+                            net.SendHeavyEncryptedMessageFromBytes(Array.Empty<byte>());
+                        }
+                        break;
+                    case "DELETE_MESSAGE":
+                        // Used by the Messages tab delete button. Same issue — client calls
+                        // ReceiveDecryptedMessageToString() after sending and would hang if missing.
+                        try
+                        {
+                            PostgresAdminManagementUsage.DeleteMessageById(spliter[1], long.Parse(spliter[2]));
+                            net.SendEncryptedStringToServer("DELETE_OK");
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"DELETE_MESSAGE error: {ex.Message}");
+                            net.SendEncryptedStringToServer("DELETE_ERROR");
+                        }
                         break;
                     case "GIVE_AGENT_CURRENT_RULE":
                         var lastRule = PostgresAdminManagementUsage.GetLastRule(spliter[1]);
@@ -603,15 +670,17 @@ SELECT
                         break;
                     case "SUPPORT_REQUEST":
                         bool GotBroken = false;
-                        foreach (string computer_id in spliter[3].Split(',')) {
+                        foreach (string computer_id in spliter[3].Split(','))
+                        {
                             string result = SetAgentSupport(computer_id, spliter[2]);
-                            if (result != "OK") {
+                            if (result != "OK")
+                            {
                                 net.SendEncryptedStringToServer(result);
                                 GotBroken = true;
                                 break;
                             }
                         }
-                        if(!GotBroken)
+                        if (!GotBroken)
                             net.SendEncryptedStringToServer("SUPPORT_OK");
                         break;
                 }
@@ -689,6 +758,7 @@ SELECT
         {
             postgres.ExecuteWithOutOutput($"DELETE FROM agent_data WHERE computer_id = '{computerId}'");
             postgres.ExecuteWithOutOutput($"DELETE FROM connected_computer WHERE computer_id = '{computerId}'");
+            postgres.ExecuteWithOutOutput($"DROP DATABASE d{computerId}");
             Console.WriteLine($"DisconnectAgentFromUser OK — agent {computerId} removed from client {clientId}");
             return "DISCONNECT_AGENT_OK";
         }
@@ -924,7 +994,8 @@ WHERE
                     SetAgentOffline(agent.Key);
                     AgentsToRemove.Add(agent.Key);
                 }
-                else {
+                else
+                {
                     SetAgentOnline(agent.Key);
                 }
             }
@@ -1073,7 +1144,8 @@ WHERE
                 Console.WriteLine("Key Exchange Failed.");
             }
         }
-        else { 
+        else
+        {
             Console.WriteLine("Computer ID does not exist on the Management database");
         }
     }

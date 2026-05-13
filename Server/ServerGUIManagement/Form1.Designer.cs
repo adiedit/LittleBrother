@@ -1023,6 +1023,8 @@
             AgentInfo_Button_Processes.Text = "Processes";
             AgentInfo_Button_Processes.UseVisualStyleBackColor = false;
             AgentInfo_Button_Processes.Click += AgentInfo_Button_Processes_Click;
+
+            AgentInfo_Button_Processes.Location = new Point(1086, 268);
             // 
             // AgentInfo_Button_Passwords
             // 
@@ -1039,6 +1041,8 @@
             AgentInfo_Button_Passwords.Text = "Passwords";
             AgentInfo_Button_Passwords.UseVisualStyleBackColor = false;
             AgentInfo_Button_Passwords.Click += AgentInfo_Button_Passwords_Click;
+
+            AgentInfo_Button_Passwords.Visible = false;
             // 
             // AgentInfo_Button_Keylogs
             // 

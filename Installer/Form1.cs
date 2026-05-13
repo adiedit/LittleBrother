@@ -31,7 +31,7 @@ namespace Installer
                 {
                     Thread.Sleep(2000);
                     var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-                    socket.Connect("192.168.50.45", 8989);
+                    socket.Connect("localhost", 8989);
                     var key = ClientRSA.GetSymmetricKeyFromServer(socket);
 
                     UI(() =>

@@ -172,43 +172,51 @@ namespace Network
 
         public byte[] ReceiveHeavyDecryptedMessageToBytes()
         {
-            // 1. Size header — ReceiveDecryptedMessageToString already handles leftover bytes
-            string sizeStr = ReceiveDecryptedMessageToString(8192);
-            Console.WriteLine($"[RX Heavy] Size header: '{sizeStr}'");
-
-            if (!int.TryParse(sizeStr, out int expectedSize) || expectedSize < 0)
-                throw new InvalidDataException($"Invalid or missing size header: '{sizeStr}'");
-            if (expectedSize == 0) return null;
-
             const int StallTimeoutMs = 30_000;
             const int MaxBufferBacklog = 1024 * 1024 * 16;
 
-            byte[] endMarker = HeavyTransferEndMarker;
-            int endMarkerLen = endMarker.Length;
-            int maxChunk = Protocol.Settings.NetworkSettings.MaxChunkSize;
-
-            int previousTimeout = sock.ReceiveTimeout;
-            sock.ReceiveTimeout = StallTimeoutMs;
-
-            // Seed ring buffer with any bytes already over-read by ReceiveMessageToString
+            // Declared at method scope so the finally block can access them for the
+            // leftover-bytes fix (bytes over-read beyond the last chunk marker must be
+            // preserved in _recvLeftover for the next ReceiveMessageToString call).
             byte[] ring = new byte[MaxBufferBacklog];
             int ringStart = 0;
             int ringEnd = 0;
+            int previousTimeout = sock.ReceiveTimeout;
 
-            if (_recvLeftover.Count > 0)
-            {
-                byte[] seed = _recvLeftover.ToArray();
-                _recvLeftover.Clear();
-                Buffer.BlockCopy(seed, 0, ring, 0, seed.Length);
-                ringEnd = seed.Length;
-                Console.WriteLine($"[RX Heavy] Seeded {ringEnd} leftover bytes into ring");
-            }
-
-            using var output = new MemoryStream(expectedSize);
-            int totalDecrypted = 0, lastProgress = 0;
+            // ── Apply timeout BEFORE reading the size header ──────────────────
+            // Previously the timeout was set AFTER ReceiveDecryptedMessageToString,
+            // so a server that crashed mid-response (e.g. due to a null-postgres
+            // exception in GetRuleHits) would leave the client hanging forever in
+            // ReceiveMessageToString waiting for a size header that would never arrive.
+            sock.ReceiveTimeout = StallTimeoutMs;
 
             try
             {
+                // 1. Size header — timeout is now active for this read too
+                string sizeStr = ReceiveDecryptedMessageToString(8192);
+                Console.WriteLine($"[RX Heavy] Size header: '{sizeStr}'");
+
+                if (!int.TryParse(sizeStr, out int expectedSize) || expectedSize < 0)
+                    throw new InvalidDataException($"Invalid or missing size header: '{sizeStr}'");
+                if (expectedSize == 0) return null;
+
+                byte[] endMarker = HeavyTransferEndMarker;
+                int endMarkerLen = endMarker.Length;
+                int maxChunk = Protocol.Settings.NetworkSettings.MaxChunkSize;
+
+                // Seed ring buffer with any bytes already over-read by ReceiveMessageToString
+                if (_recvLeftover.Count > 0)
+                {
+                    byte[] seed = _recvLeftover.ToArray();
+                    _recvLeftover.Clear();
+                    Buffer.BlockCopy(seed, 0, ring, 0, seed.Length);
+                    ringEnd = seed.Length;
+                    Console.WriteLine($"[RX Heavy] Seeded {ringEnd} leftover bytes into ring");
+                }
+
+                using var output = new MemoryStream(expectedSize);
+                int totalDecrypted = 0, lastProgress = 0;
+
                 while (totalDecrypted < expectedSize)
                 {
                     // Process every complete chunk already in the ring
@@ -276,14 +284,27 @@ namespace Network
 
                     ringEnd += received;
                 }
+
+                Console.WriteLine($"[RX] Transfer complete — {totalDecrypted:N0} bytes.");
+                return output.ToArray();
             }
             finally
             {
                 sock.ReceiveTimeout = previousTimeout;
-            }
 
-            Console.WriteLine($"[RX] Transfer complete — {totalDecrypted:N0} bytes.");
-            return output.ToArray();
+                // Preserve any bytes over-read beyond the last chunk marker.
+                // Without this, two consecutive ReceiveHeavyDecryptedMessageToBytes
+                // calls (FetchOutputCounts: counts then rule-hits) silently drop the
+                // size-header bytes of the second message, causing ReceiveMessageToString
+                // to scan chunk data forever for the framing suffix and hold _netLock
+                // indefinitely — every tab then shows "Loading..." permanently.
+                int leftoverByteCount = ringEnd - ringStart;
+                if (leftoverByteCount > 0)
+                {
+                    _recvLeftover.AddRange(new ArraySegment<byte>(ring, ringStart, leftoverByteCount));
+                    Console.WriteLine($"[RX Heavy] Preserved {leftoverByteCount} leftover bytes for next receive.");
+                }
+            }
         }
 
         public void SendStringToServer(string message)
