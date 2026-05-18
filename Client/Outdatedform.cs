@@ -1,5 +1,6 @@
 ﻿using Network;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading;
@@ -8,14 +9,8 @@ using System.Windows.Forms;
 
 namespace Client
 {
-    /// <summary>
-    /// Shown immediately after login when the server reports the client is
-    /// outdated.  The user has exactly two choices: update now or quit.
-    /// All other navigation is intentionally blocked.
-    /// </summary>
-    public class OutdatedForm : Form
+    public partial class Outdatedform : Form
     {
-        // ── Colours (match the rest of the app) ──────────────────────────────
         private static readonly Color BgDeep = Color.FromArgb(12, 12, 22);
         private static readonly Color BgCard = Color.FromArgb(22, 22, 38);
         private static readonly Color BgCardHov = Color.FromArgb(28, 28, 48);
@@ -28,23 +23,20 @@ namespace Client
 
         private readonly Net _net;
 
-        // Controls we reference after construction
         private Button _btnUpdate;
         private Button _btnQuit;
         private Label _lblStatus;
         private Panel _progressBar;
         private Panel _progressTrack;
 
-        public OutdatedForm(Net net)
+        public Outdatedform(Net net)
         {
             _net = net;
             BuildUI();
         }
 
-        // ── UI construction ───────────────────────────────────────────────────
         private void BuildUI()
         {
-            // Form itself
             Text = "LittleBrother — Update Required";
             Size = new Size(480, 400);
             MinimumSize = new Size(480, 400);
@@ -54,18 +46,12 @@ namespace Client
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = BgDeep;
 
-            // ── Card ─────────────────────────────────────────────────────────
-            var card = new Panel
-            {
-                Size = new Size(400, 310),
-                BackColor = BgCard,
-            };
+            var card = new Panel { Size = new Size(400, 310), BackColor = BgCard };
             card.Location = new Point(
                 (ClientSize.Width - card.Width) / 2,
                 (ClientSize.Height - card.Height) / 2 - 10);
             Controls.Add(card);
 
-            // Top accent bar
             card.Controls.Add(new Panel
             {
                 BackColor = Indigo,
@@ -73,8 +59,7 @@ namespace Client
                 Size = new Size(card.Width, 4),
             });
 
-            // Warning icon
-            var lblIcon = new Label
+            card.Controls.Add(new Label
             {
                 Text = "⚠",
                 Font = new Font("Segoe UI", 26F),
@@ -84,10 +69,8 @@ namespace Client
                 Location = new Point(0, 22),
                 Size = new Size(card.Width, 50),
                 BackColor = Color.Transparent,
-            };
-            card.Controls.Add(lblIcon);
+            });
 
-            // Title
             card.Controls.Add(new Label
             {
                 Text = "Update Required",
@@ -100,11 +83,10 @@ namespace Client
                 BackColor = Color.Transparent,
             });
 
-            // Sub-message
             card.Controls.Add(new Label
             {
                 Text = "Your client version is outdated.\n" +
-                             "Update to the latest version to continue.",
+                            "Update to the latest version to continue.",
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = TextMuted,
                 AutoSize = false,
@@ -114,7 +96,6 @@ namespace Client
                 BackColor = Color.Transparent,
             });
 
-            // Divider
             card.Controls.Add(new Panel
             {
                 BackColor = Color.FromArgb(38, 38, 60),
@@ -122,7 +103,6 @@ namespace Client
                 Size = new Size(card.Width - 48, 1),
             });
 
-            // Status label (hidden until action starts)
             _lblStatus = new Label
             {
                 Text = "",
@@ -136,7 +116,6 @@ namespace Client
             };
             card.Controls.Add(_lblStatus);
 
-            // Progress track (background bar — hidden until download starts)
             _progressTrack = new Panel
             {
                 BackColor = Color.FromArgb(38, 38, 60),
@@ -146,7 +125,6 @@ namespace Client
             };
             card.Controls.Add(_progressTrack);
 
-            // Progress fill
             _progressBar = new Panel
             {
                 BackColor = Indigo,
@@ -155,7 +133,6 @@ namespace Client
             };
             _progressTrack.Controls.Add(_progressBar);
 
-            // ── Buttons ───────────────────────────────────────────────────────
             int btnY = card.Height - 60;
             int btnW = (card.Width - 24 * 2 - 12) / 2;
 
@@ -186,7 +163,6 @@ namespace Client
                 UseVisualStyleBackColor = false,
             };
 
-        // ── Event handlers ────────────────────────────────────────────────────
         private void OnQuitClick(object sender, EventArgs e)
         {
             try { _net.SendEncryptedStringToServer("DISCONNECT"); } catch { }
@@ -199,17 +175,9 @@ namespace Client
             _btnQuit.Enabled = false;
             _btnUpdate.Text = "Downloading…";
             SetStatus("Requesting update from server…");
-
             Task.Run(DownloadAndApplyUpdate);
         }
 
-        // ── Core update logic ─────────────────────────────────────────────────
-        // Same protocol as Mainform.CheckForClientUpdate():
-        //   Client → CHECK_CLIENT_UPDATE
-        //   Server → UPDATE_AVAILABLE<|>Client.exe  +  heavy binary
-        //
-        // On success: saves Client_New.exe, launches it with REPLACE_OLD, exits.
-        // ─────────────────────────────────────────────────────────────────────
         private void DownloadAndApplyUpdate()
         {
             try
@@ -222,63 +190,49 @@ namespace Client
 
                 if (parts[0] == Protocol.FunctionalMessages.ClientUpdate.NoUpdate)
                 {
-                    UI(() =>
-                    {
-                        SetStatus("No update file found on server.");
-                        ResetButtons();
-                    });
+                    UI(() => { SetStatus("No update file found on server."); ResetButtons(); });
                     return;
                 }
 
                 if (parts[0] != Protocol.FunctionalMessages.ClientUpdate.UpdateAvailable)
                 {
-                    UI(() =>
-                    {
-                        SetStatus($"Unexpected server response: {parts[0]}");
-                        ResetButtons();
-                    });
+                    UI(() => { SetStatus($"Unexpected server response: {parts[0]}"); ResetButtons(); });
                     return;
                 }
 
-                // Show progress track
-                UI(() =>
-                {
-                    _progressTrack.Visible = true;
-                    SetStatus("Downloading update…");
-                });
+                string newExeName = parts[1]; // e.g. "ClientV1.1.exe"
+
+                UI(() => { _progressTrack.Visible = true; SetStatus("Downloading update…"); });
 
                 byte[] binary = _net.ReceiveHeavyDecryptedMessageToBytes();
 
                 if (binary == null || binary.Length == 0)
                 {
-                    UI(() =>
-                    {
-                        SetStatus("Download failed: server sent an empty file.");
-                        ResetButtons();
-                    });
+                    UI(() => { SetStatus("Download failed: server sent an empty file."); ResetButtons(); });
                     return;
                 }
 
-                // Simulate a full progress bar briefly before writing
                 UI(() => _progressBar.Width = _progressTrack.Width);
                 Thread.Sleep(300);
 
                 string exeDir = AppContext.BaseDirectory;
-                string tempPath = Path.Combine(
-                    exeDir, Protocol.Settings.ClientUpdateSettings.ClientTempBinaryName);
+                string newPath = Path.Combine(exeDir, newExeName);
 
-                File.WriteAllBytes(tempPath, binary);
+                File.WriteAllBytes(newPath, binary);
 
                 UI(() => SetStatus("Applying update — restarting…"));
                 Thread.Sleep(600);
 
-                // Disconnect, launch new binary, exit
+                string myExeName = Path.GetFileName(
+                    Environment.ProcessPath
+                    ?? Process.GetCurrentProcess().MainModule!.FileName);
+
                 try { _net.SendEncryptedStringToServer("DISCONNECT"); } catch { }
 
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                Process.Start(new ProcessStartInfo
                 {
-                    FileName = tempPath,
-                    Arguments = Protocol.FunctionalMessages.ClientUpdate.ReplaceOldArgument,
+                    FileName = newPath,
+                    Arguments = $"{Protocol.FunctionalMessages.ClientUpdate.ReplaceOldArgument} {myExeName}",
                     UseShellExecute = true,
                 });
 
@@ -286,15 +240,10 @@ namespace Client
             }
             catch (Exception ex)
             {
-                UI(() =>
-                {
-                    SetStatus($"Update failed: {ex.Message}");
-                    ResetButtons();
-                });
+                UI(() => { SetStatus($"Update failed: {ex.Message}"); ResetButtons(); });
             }
         }
 
-        // ── Helpers ───────────────────────────────────────────────────────────
         private void SetStatus(string text) => _lblStatus.Text = text;
 
         private void ResetButtons()

@@ -32,6 +32,7 @@ using static System.Runtime.InteropServices.JavaScript.JSType;
 internal class Program
 {
     public static string NewstVersion = "V1.1";
+    public static string NewstClientVersion = "V1.1"; // bump to force client updates
     public static Dictionary<string, (string, string)> OpenedAuthenticatedSessions = new Dictionary<string, (string, string)>();
     private static string GenerateRandomString()
     {
@@ -536,219 +537,266 @@ SELECT
         string client_id = "";
         Net net = new Net(sock, ClientRSA.ManageAndGetSymmetricKeyExchange(sock));
         bool IsInMain = false;
-        while (net.IsOnline())
+
+        // ── Client version gate ───────────────────────────────────────────────
+        // Mirrors the agent version check in ServerFunction().
+        // The client sends:  "Hello Server!\nClient Version is V1.1"
+        // The server compares the version against NewstClientVersion and replies
+        // VERSION_OK or VERSION_OUTDATED before any login is attempted.
+        string clientHello = net.ReceiveDecryptedMessageToString();
+        string clientVersion = clientHello.Split("is ")[1].Trim();
+        Console.WriteLine($"[ClientVersionGate] Client version: {clientVersion}  (current: {NewstClientVersion})");
+
+        if (clientVersion != NewstClientVersion)
         {
-            string MSG = net.ReceiveDecryptedMessageToString();
-            Console.WriteLine("Received Message: " + MSG);
-            string[] spliter = MSG.Split(Protocol.Delimiters.Program);
-            if (IsInMain)
+            Console.WriteLine("[ClientVersionGate] Outdated — entering restricted update loop.");
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.VersionCheck.Outdated);
+
+            // Restricted loop: only update or disconnect allowed
+            while (net.IsOnline())
             {
-                switch (spliter[0])
-                {
-                    case "INCOMING_MESSAGE":
-                        byte[] data = net.ReceiveHeavyDecryptedMessageToBytes();
-                        Console.WriteLine(data.Length);
-                        switch (spliter[1])
-                        {
-                            case "CHANGE_USER_INFO":
-                                PostgresAdminManagementUsage.ChangeTheUserInfo(new ChangeUserInfoo(data), spliter[2]);
-                                break;
-                            case "ADD_LAST_RULE":
-                                PostgresAdminManagementUsage.AddRule(spliter[2], new AgentSingleRuleo(data).GetRule());
-                                PostgresAdminManagementUsage.SendCommandToAgent(spliter[2], "Agent:Restart", AgentIDAndItsSocket);
-                                net.SendEncryptedStringToServer("ADD_RULE_OK");
-                                break;
+                string req = net.ReceiveDecryptedMessageToString();
+                if (string.IsNullOrEmpty(req)) break;
 
-                        }
-                        break;
-                    case "DISMISS_RULE_HIT":
-                        DismissRuleHit(spliter[1], spliter[2]);
-                        break;
-                    case "GIVE_ALL_MESSAGE_COUNTER":
-                        // Each send is individually guarded.  If one throws the other is
-                        // still sent, so the client never hangs waiting for a message that
-                        // was silently dropped by a server-side exception.
-                        try { net.SendHeavyEncryptedMessageFromBytes(GetAgentOutputCounts(spliter[1]).ToByteArray()); }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER counts send error: {ex.Message}");
-                            net.SendHeavyEncryptedMessageFromBytes(new AgentSingleOutputCountero(0, 0, 0, 0, 0).ToByteArray());
-                        }
-                        try { net.SendHeavyEncryptedMessageFromBytes(GetRuleHits(spliter[1]).ToByteArray()); }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER rule-hits send error: {ex.Message}");
-                            net.SendHeavyEncryptedMessageFromBytes(new AgentMultipleRuleHitso(new List<AgentSingleRuleHito>()).ToByteArray());
-                        }
-                        break;
-                    case "GIVE_AGENT_INFO":
-                        // Used by AgentDetailForm's overview auto-refresh timer (RefreshOverviewFromServer).
-                        // Without this case the switch falls through silently, the server loops back
-                        // to ReceiveDecryptedMessageToString, and the client hangs forever holding
-                        // _netLock. Every tab click after the first 5-second timer tick would then
-                        // block on _netLock and show "Loading..." permanently.
-                        try
-                        {
-                            var agentInfo = PostgresAdminManagementUsage.GetAgentByComputerId(spliter[1]);
-                            net.SendHeavyEncryptedMessageFromBytes(agentInfo.ToByteArray());
-                        }
-                        catch
-                        {
-                            net.SendHeavyEncryptedMessageFromBytes(Array.Empty<byte>());
-                        }
-                        break;
-                    case "DELETE_MESSAGE":
-                        // Used by the Messages tab delete button. Same issue — client calls
-                        // ReceiveDecryptedMessageToString() after sending and would hang if missing.
-                        try
-                        {
-                            PostgresAdminManagementUsage.DeleteMessageById(spliter[1], long.Parse(spliter[2]));
-                            net.SendEncryptedStringToServer("DELETE_OK");
-                        }
-                        catch (Exception ex)
-                        {
-                            Console.WriteLine($"DELETE_MESSAGE error: {ex.Message}");
-                            net.SendEncryptedStringToServer("DELETE_ERROR");
-                        }
-                        break;
-                    case "GIVE_AGENT_CURRENT_RULE":
-                        var lastRule = PostgresAdminManagementUsage.GetLastRule(spliter[1]);
-                        byte[] ruleBytes = lastRule != null
-                            ? lastRule.ToByteArray()
-                            : new AgentSingleRuleo("0", "", DateTime.UtcNow).ToByteArray();
-                        net.SendHeavyEncryptedMessageFromBytes(ruleBytes);
-                        break;
-
-                    case "GIVE_ALL":
-                        switch (spliter[2])
-                        {
-                            case "MESSAGES":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllMessages(spliter[1]).ToByteArray());
-                                break;
-                            case "KEYLOG":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllKeylogIntervals(spliter[1]).ToByteArray());
-                                break;
-                            case "PROCESS":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllProcessInfo(spliter[1]).ToByteArray());
-                                break;
-                            case "HISTORYDUMP":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllHistoryDumps(spliter[1]).ToByteArray());
-                                break;
-                            case "PASSWORDDUMP":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllPasswordDumps(spliter[1]).ToByteArray());
-                                break;
-                            case "SCREENSHOTS":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllScreenshots(spliter[1]).ToByteArray());
-                                break;
-                            case "COMMANDS":
-                                net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetCommandOutputs(spliter[1]).ToByteArray());
-                                break;
-
-                        }
-                        break;
-                    case "DISCONNECT":
-                        Console.WriteLine("The Client has disconnected from the server");
-                        break;
-                    case "DISCONNECT_AGENT":
-                        string disconnectResult = DisconnectAgentFromUser(spliter[1], client_id);
-                        net.SendEncryptedStringToServer(disconnectResult);
-                        break;
-                    case "GENERATE_CONNECTION_CODE":
-                        net.SendEncryptedStringToServer(GenerateConnectionCode(client_id, spliter[1]));
-                        break;
-                    case "CLEAR_SUPPORT":
-                        string status = ClearAgentSupport(spliter[1]);
-                        if (status == "OK")
-                            net.SendEncryptedStringToServer("SUPPORT_OK");
-                        else
-                            net.SendEncryptedStringToServer(status);
-                        break;
-                    case "GET_AGENT_LIST":
-                        AgentListInfoo list = GetAgentsByClientId(client_id);
-                        net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
-                        net.ReceiveDecryptedMessageToString();
-                        break;
-                    case "SUPPORT_REQUEST":
-                        bool GotBroken = false;
-                        foreach (string computer_id in spliter[3].Split(','))
-                        {
-                            string result = SetAgentSupport(computer_id, spliter[2]);
-                            if (result != "OK")
-                            {
-                                net.SendEncryptedStringToServer(result);
-                                GotBroken = true;
-                                break;
-                            }
-                        }
-                        if (!GotBroken)
-                            net.SendEncryptedStringToServer("SUPPORT_OK");
-                        break;
-                }
+                string cmd = req.Split(Protocol.Delimiters.Program)[0];
+                if (cmd == Protocol.FunctionalMessages.ClientUpdate.CheckForUpdate)
+                    HandleClientUpdateRequest(net);
+                else if (cmd == "DISCONNECT")
+                    return;
             }
-            else
+
+            sock.Close();
+            return;
+        }
+
+        // Client is current — proceed
+        net.SendEncryptedStringToServer(Protocol.FunctionalMessages.VersionCheck.Ok);
+        try
+        {
+            while (net.IsOnline())
             {
-                switch (spliter[0])
+                string MSG = net.ReceiveDecryptedMessageToString();
+                Console.WriteLine("Received Message: " + MSG);
+                string[] spliter = MSG.Split(Protocol.Delimiters.Program);
+                if (IsInMain)
                 {
-                    case "LOGIN_REQUEST":
-                        client_id = GetClientIdIfValidLogin(spliter[1], spliter[2]);
-                        if (client_id != null)
-                        {
-                            net.SendEncryptedStringToServer("LOGIN_SUCCESS");
-                            bool got_agent_list = false;
-                            for (int i = 0; i < 3; i++)
+                    switch (spliter[0])
+                    {
+                        case "INCOMING_MESSAGE":
+                            byte[] data = net.ReceiveHeavyDecryptedMessageToBytes();
+                            Console.WriteLine(data.Length);
+                            switch (spliter[1])
                             {
-                                AgentListInfoo list = GetAgentsByClientId(client_id);
-                                net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
-                                string ack = net.ReceiveDecryptedMessageToString();
-                                if (ack == "GOT_AGENT_LIST")
+                                case "CHANGE_USER_INFO":
+                                    PostgresAdminManagementUsage.ChangeTheUserInfo(new ChangeUserInfoo(data), spliter[2]);
+                                    break;
+                                case "ADD_LAST_RULE":
+                                    PostgresAdminManagementUsage.AddRule(spliter[2], new AgentSingleRuleo(data).GetRule());
+                                    PostgresAdminManagementUsage.SendCommandToAgent(spliter[2], "Agent:Restart", AgentIDAndItsSocket);
+                                    net.SendEncryptedStringToServer("ADD_RULE_OK");
+                                    break;
+
+                            }
+                            break;
+                        case "DISMISS_RULE_HIT":
+                            DismissRuleHit(spliter[1], spliter[2]);
+                            break;
+                        case "GIVE_ALL_MESSAGE_COUNTER":
+                            // Each send is individually guarded.  If one throws the other is
+                            // still sent, so the client never hangs waiting for a message that
+                            // was silently dropped by a server-side exception.
+                            try { net.SendHeavyEncryptedMessageFromBytes(GetAgentOutputCounts(spliter[1]).ToByteArray()); }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER counts send error: {ex.Message}");
+                                net.SendHeavyEncryptedMessageFromBytes(new AgentSingleOutputCountero(0, 0, 0, 0, 0).ToByteArray());
+                            }
+                            try { net.SendHeavyEncryptedMessageFromBytes(GetRuleHits(spliter[1]).ToByteArray()); }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"GIVE_ALL_MESSAGE_COUNTER rule-hits send error: {ex.Message}");
+                                net.SendHeavyEncryptedMessageFromBytes(new AgentMultipleRuleHitso(new List<AgentSingleRuleHito>()).ToByteArray());
+                            }
+                            break;
+                        case "GIVE_AGENT_INFO":
+                            // Used by AgentDetailForm's overview auto-refresh timer (RefreshOverviewFromServer).
+                            // Without this case the switch falls through silently, the server loops back
+                            // to ReceiveDecryptedMessageToString, and the client hangs forever holding
+                            // _netLock. Every tab click after the first 5-second timer tick would then
+                            // block on _netLock and show "Loading..." permanently.
+                            try
+                            {
+                                var agentInfo = PostgresAdminManagementUsage.GetAgentByComputerId(spliter[1]);
+                                net.SendHeavyEncryptedMessageFromBytes(agentInfo.ToByteArray());
+                            }
+                            catch
+                            {
+                                net.SendHeavyEncryptedMessageFromBytes(Array.Empty<byte>());
+                            }
+                            break;
+                        case "DELETE_MESSAGE":
+                            // Used by the Messages tab delete button. Same issue — client calls
+                            // ReceiveDecryptedMessageToString() after sending and would hang if missing.
+                            try
+                            {
+                                PostgresAdminManagementUsage.DeleteMessageById(spliter[1], long.Parse(spliter[2]));
+                                net.SendEncryptedStringToServer("DELETE_OK");
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"DELETE_MESSAGE error: {ex.Message}");
+                                net.SendEncryptedStringToServer("DELETE_ERROR");
+                            }
+                            break;
+                        case "GIVE_AGENT_CURRENT_RULE":
+                            var lastRule = PostgresAdminManagementUsage.GetLastRule(spliter[1]);
+                            byte[] ruleBytes = lastRule != null
+                                ? lastRule.ToByteArray()
+                                : new AgentSingleRuleo("0", "", DateTime.UtcNow).ToByteArray();
+                            net.SendHeavyEncryptedMessageFromBytes(ruleBytes);
+                            break;
+
+                        case "GIVE_ALL":
+                            switch (spliter[2])
+                            {
+                                case "MESSAGES":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllMessages(spliter[1]).ToByteArray());
+                                    break;
+                                case "KEYLOG":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllKeylogIntervals(spliter[1]).ToByteArray());
+                                    break;
+                                case "PROCESS":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllProcessInfo(spliter[1]).ToByteArray());
+                                    break;
+                                case "HISTORYDUMP":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllHistoryDumps(spliter[1]).ToByteArray());
+                                    break;
+                                case "PASSWORDDUMP":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllPasswordDumps(spliter[1]).ToByteArray());
+                                    break;
+                                case "SCREENSHOTS":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetAllScreenshots(spliter[1]).ToByteArray());
+                                    break;
+                                case "COMMANDS":
+                                    net.SendHeavyEncryptedMessageFromBytes(PostgresAdminManagementUsage.GetCommandOutputs(spliter[1]).ToByteArray());
+                                    break;
+
+                            }
+                            break;
+                        case "DISCONNECT":
+                            Console.WriteLine("The Client has disconnected from the server");
+                            break;
+                        case "DISCONNECT_AGENT":
+                            string disconnectResult = DisconnectAgentFromUser(spliter[1], client_id);
+                            net.SendEncryptedStringToServer(disconnectResult);
+                            break;
+                        case "GENERATE_CONNECTION_CODE":
+                            net.SendEncryptedStringToServer(GenerateConnectionCode(client_id, spliter[1]));
+                            break;
+                        case "CLEAR_SUPPORT":
+                            string status = ClearAgentSupport(spliter[1]);
+                            if (status == "OK")
+                                net.SendEncryptedStringToServer("SUPPORT_OK");
+                            else
+                                net.SendEncryptedStringToServer(status);
+                            break;
+                        case "GET_AGENT_LIST":
+                            AgentListInfoo list = GetAgentsByClientId(client_id);
+                            net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray()); // send it!
+                            net.ReceiveDecryptedMessageToString();
+                            break;
+                        case Protocol.FunctionalMessages.ClientUpdate.CheckForUpdate:
+                            HandleClientUpdateRequest(net);
+                            break;
+                        case "SUPPORT_REQUEST":
+                            bool GotBroken = false;
+                            foreach (string computer_id in spliter[3].Split(','))
+                            {
+                                string result = SetAgentSupport(computer_id, spliter[2]);
+                                if (result != "OK")
                                 {
-                                    net.SendEncryptedStringToServer(client_id);
-                                    got_agent_list = true;
-                                    IsInMain = true;
+                                    net.SendEncryptedStringToServer(result);
+                                    GotBroken = true;
                                     break;
                                 }
-                                Thread.Sleep(1000);
                             }
-                            if (!got_agent_list)
+                            if (!GotBroken)
+                                net.SendEncryptedStringToServer("SUPPORT_OK");
+                            break;
+                    }
+                }
+                else
+                {
+                    switch (spliter[0])
+                    {
+                        case "LOGIN_REQUEST":
+                            client_id = GetClientIdIfValidLogin(spliter[1], spliter[2]);
+                            if (client_id != null)
                             {
-                                Console.WriteLine("The agent cannot get the agent list");
-                                sock.Close();
+                                net.SendEncryptedStringToServer("LOGIN_SUCCESS");
+                                bool got_agent_list = false;
+                                for (int i = 0; i < 3; i++)
+                                {
+                                    AgentListInfoo list = GetAgentsByClientId(client_id);
+                                    net.SendHeavyEncryptedMessageFromBytes(list.ToByteArray());
+                                    string ack = net.ReceiveDecryptedMessageToString();
+                                    if (ack == "GOT_AGENT_LIST")
+                                    {
+                                        net.SendEncryptedStringToServer(client_id);
+                                        got_agent_list = true;
+                                        IsInMain = true;
+                                        break;
+                                    }
+                                    Thread.Sleep(1000);
+                                }
+                                if (!got_agent_list)
+                                {
+                                    Console.WriteLine("The agent cannot get the agent list");
+                                    sock.Close();
+                                }
+                            }
+                            else
+                            {
+                                net.SendEncryptedStringToServer("LOGIN_FAILED");
+                            }
+                            break;
+                        case "REGISTER_REQUEST":
+                            string regUsername = spliter.Length > 1 ? spliter[1] : "";
+                            string regPassword = spliter.Length > 2 ? spliter[2] : "";
+                            string regFirstName = spliter.Length > 3 ? spliter[3] : "";
+                            string regLastName = spliter.Length > 4 ? spliter[4] : "";
+                            string regDescription = spliter.Length > 5 ? spliter[5] : "";
+
+                            Console.WriteLine($"Username: {regUsername} \nPassword: {regPassword} \nFirstName: {regFirstName} \nLastName: {regLastName} \nDescription: {regDescription}");
+
+                            if (string.IsNullOrWhiteSpace(regUsername) || regUsername.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(regUsername, @"^[a-zA-Z0-9_]+$"))
+                            {
+                                net.SendEncryptedStringToServer("INVALID_USERNAME");
+                                continue;
                             }
 
-                        }
-                        else
-                        {
-                            net.SendEncryptedStringToServer("LOGIN_FAILED");
-                        }
-                        break;
-                    case "REGISTER_REQUEST":
-                        string regUsername = spliter.Length > 1 ? spliter[1] : "";
-                        string regPassword = spliter.Length > 2 ? spliter[2] : "";
-                        string regFirstName = spliter.Length > 3 ? spliter[3] : "";
-                        string regLastName = spliter.Length > 4 ? spliter[4] : "";
-                        string regDescription = spliter.Length > 5 ? spliter[5] : "";
+                            string registerResult = /*ManagementDatabaseUsage.*/RegisterUser(
+                                regUsername, regPassword, regFirstName, regLastName, regDescription);
 
-                        Console.WriteLine($"Username: {regUsername} \nPassword: {regPassword} \nFirstName: {regFirstName} \nLastName: {regLastName} \nDescription: {regDescription}");
-
-                        if (string.IsNullOrWhiteSpace(regUsername) || regUsername.Length < 3 || !System.Text.RegularExpressions.Regex.IsMatch(regUsername, @"^[a-zA-Z0-9_]+$"))
-                        {
-                            net.SendEncryptedStringToServer("INVALID_USERNAME");
-                            continue;
-                        }
-
-                        string registerResult = /*ManagementDatabaseUsage.*/RegisterUser(
-                            regUsername, regPassword, regFirstName, regLastName, regDescription);
-
-                        // Forward the stored procedure's return value directly to the client
-                        // ("REGISTER_SUCCESS", "USERNAME_TAKEN", or "REGISTER_ERROR_...")
-                        net.SendEncryptedStringToServer(registerResult);
-                        break;
-                    default:
-                        Console.WriteLine("Received invalid message from client: " + MSG);
-                        net.SendEncryptedStringToServer("INVALID_MESSAGE");
-                        break;
+                            // Forward the stored procedure's return value directly to the client
+                            // ("REGISTER_SUCCESS", "USERNAME_TAKEN", or "REGISTER_ERROR_...")
+                            net.SendEncryptedStringToServer(registerResult);
+                            break;
+                        default:
+                            Console.WriteLine("Received invalid message from client: " + MSG);
+                            net.SendEncryptedStringToServer("INVALID_MESSAGE");
+                            break;
+                    }
                 }
             }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ClientConnection] Client disconnected unexpectedly: {ex.Message}");
+        }
+        finally
+        {
+            sock.Close();
         }
     }
     public static string DisconnectAgentFromUser(string computerId, string clientId)
@@ -1184,6 +1232,47 @@ WHERE
         {
             Console.WriteLine($"Error sending update: {ex.Message}");
             Console.WriteLine($"Stack trace: {ex.StackTrace}");
+        }
+    }
+
+    // ── Client self-update ────────────────────────────────────────────────────
+    // Looks for a newer Client.exe dropped into the "client_updates/" folder.
+    // The operator simply copies the new Client.exe there; the server will
+    // serve it the next time any connected client calls CHECK_CLIENT_UPDATE.
+    static void HandleClientUpdateRequest(Net net)
+    {
+        string updatePath = Path.Combine(
+            Protocol.Settings.ClientUpdateSettings.UpdateFolderName,
+            Protocol.Settings.ClientUpdateSettings.ClientBinaryName);
+
+        if (!File.Exists(updatePath))
+        {
+            Console.WriteLine("[ClientUpdate] No update binary found — sending NO_UPDATE.");
+            net.SendEncryptedStringToServer(Protocol.FunctionalMessages.ClientUpdate.NoUpdate);
+            return;
+        }
+
+        try
+        {
+            byte[] binary = File.ReadAllBytes(updatePath);
+
+            // Build the versioned filename the client should save as,
+            // e.g. "ClientV1.1.exe" from NewstClientVersion = "V1.1"
+            string versionedName = $"Client{NewstClientVersion}.exe";
+
+            Console.WriteLine($"[ClientUpdate] Sending update ({binary.Length / 1024} KB) as '{versionedName}'.");
+
+            net.SendEncryptedStringToServer(
+                Protocol.FunctionalMessages.ClientUpdate.UpdateAvailable +
+                Protocol.Delimiters.Program +
+                versionedName);
+
+            net.SendHeavyEncryptedMessageFromBytes(binary);
+            Console.WriteLine("[ClientUpdate] Update binary sent successfully.");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[ClientUpdate] Failed to send update: {ex.Message}");
         }
     }
 }

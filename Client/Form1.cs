@@ -1,7 +1,5 @@
 using Network;
 using System;
-using System.Net.Sockets;
-using System.Threading;
 using System.Windows.Forms;
 
 namespace Client
@@ -10,35 +8,11 @@ namespace Client
     {
         public Net net;
         public string username;
-        public Form1()
-        {
-            Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-            try
-            {
-                Thread.Sleep(5000);
-                socket.Connect("localhost", 7778);
-                net = new Net(socket, ClientRSA.GetSymmetricKeyFromServer(socket));
-                InitializeComponent();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to connect to server: {ex.Message}");
-                Environment.Exit(1);
-            }
-        }
+
         public Form1(Net net)
         {
-            
-            try
-            {
-                this.net = net;
-                InitializeComponent();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Failed to connect to server: {ex.Message}");
-                Environment.Exit(1);
-            }
+            this.net = net;
+            InitializeComponent();
         }
 
         private void Login_Button_Connect_Click(object sender, EventArgs e)
@@ -69,6 +43,7 @@ namespace Client
                 "LOGIN_REQUEST" + Protocol.Delimiters.Program +
                 username + Protocol.Delimiters.Program +
                 password);
+
             string status = net.ReceiveDecryptedMessageToString();
             if (status == "LOGIN_SUCCESS")
             {
@@ -79,7 +54,6 @@ namespace Client
             }
             else
             {
-                //Login_Label_Error.Text = status;
                 Login_Label_Error.Text = "Username or password is incorrect.";
                 Login_Button_Connect.Enabled = true;
                 Login_Label_Status.Text = "";

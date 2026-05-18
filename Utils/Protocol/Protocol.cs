@@ -4,7 +4,7 @@
     {
         public const string MessagePrefix = "|Little->";
         public const string MessageSuffix = "<-Brother|";
-    }        
+    }
 
     public static class Delimiters
     {
@@ -70,12 +70,35 @@
             public const string AskRules = "rules?";
             public const string YesAnswer = "yes";
         }
+
+        public static class ClientUpdate
+        {
+            public const string CheckForUpdate = "CHECK_CLIENT_UPDATE";
+            public const string UpdateAvailable = "UPDATE_AVAILABLE";
+            public const string NoUpdate = "NO_UPDATE";
+            public const string ReplaceOldArgument = "REPLACE_OLD";
+        }
+
+        public static class VersionCheck
+        {
+            public const string Ok = "VERSION_OK";
+            public const string Outdated = "VERSION_OUTDATED";
+        }
+
+        public static class ClientVersionHello
+        {
+            // Mirrors the agent's UpdateProcess.FirstMessage pattern.
+            // The server parses the version string out of this message.
+            //public const string Message = $"Hello Server!\nClient Version is {Settings.ClientVersion}";
+            public const string Message = $"Hello Server!\nClient Version is V1.0";
+        }
     }
 
 
     public static class Settings
     {
         public const string Version = "V1.1";
+        public const string ClientVersion = "V1.1"; // bump when releasing a new Client.exe
         public const string AppName = "Agent.exe";
         public const string ReplacementAppName = "Agent_Old.exe";
         public static class NetworkSettings
@@ -90,6 +113,13 @@
         public static class CryptoSettings
         {
             public const int RsaKeySizeBits = 2048;
+        }
+
+        public static class ClientUpdateSettings
+        {
+            public const string ClientBinaryName = "Client.exe";
+            public const string ClientTempBinaryName = "Client_New.exe";
+            public const string UpdateFolderName = "client_updates";
         }
 
     }
