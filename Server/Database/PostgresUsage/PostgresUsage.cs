@@ -1,4 +1,5 @@
-﻿using Network;
+﻿using ServerConfig;
+using Network;
 using Npgsql;
 using Serialize_Protobuf_Management;
 using System;
@@ -773,7 +774,7 @@ VALUES (
         {
             try
             {
-                return new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                return new PostgresUsage(AppConfig.ManagementConnectionString);
             }
             catch (Exception ex)
             {
@@ -786,7 +787,7 @@ VALUES (
         {
             try
             {
-                postgres = new PostgresUsage("Host=localhost;Username=postgres;Password=postgres;Database=management");
+                postgres = new PostgresUsage(AppConfig.ManagementConnectionString);
             }
             catch (Exception ex)
             {
@@ -1453,7 +1454,7 @@ WHERE
             try
             {
                 PostgresUsage postgres = new PostgresUsage(
-                    $"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                    AppConfig.AgentConnectionString(database));
 
                 // ── Schema migration: widen condition columns if still VARCHAR(50) ──────
                 // Databases created before this fix have condition VARCHAR(50) on all data
@@ -1480,7 +1481,7 @@ WHERE
                         {
                             Thread.Sleep(200);
                             postgres = new PostgresUsage(
-                                $"Host=localhost;Username=postgres;Password=postgres;Database=d{database}");
+                                AppConfig.AgentConnectionString(database));
                             break;
                         }
                         catch

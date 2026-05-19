@@ -1,3 +1,4 @@
+using ServerConfig;
 using Network;
 using System;
 using System.IO;
@@ -72,7 +73,7 @@ namespace Client
                 {
                     var socket = new Socket(AddressFamily.InterNetwork,
                                             SocketType.Stream, ProtocolType.Tcp);
-                    socket.Connect("localhost", 7778);
+                    socket.Connect(AppConfig.ServerHost, Protocol.Settings.NetworkSettings.ClientPort);
                     byte[] key = ClientRSA.GetSymmetricKeyFromServer(socket);
                     if (key == null)
                     {

@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\Utils\AppConfig\ServerConfig.csproj" />
     <ProjectReference Include="..\..\..\Utils\Network\Network.csproj" />
     <ProjectReference Include="..\..\..\Utils\Protocol\Protocol.csproj" />
     <ProjectReference Include="..\..\..\Utils\Serialize-Protobuf-Management\Serialize-Protobuf-Management.csproj" />

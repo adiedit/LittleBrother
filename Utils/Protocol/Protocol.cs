@@ -89,8 +89,7 @@
         {
             // Mirrors the agent's UpdateProcess.FirstMessage pattern.
             // The server parses the version string out of this message.
-            //public const string Message = $"Hello Server!\nClient Version is {Settings.ClientVersion}";
-            public const string Message = $"Hello Server!\nClient Version is V1.0";
+            public const string Message = $"Hello Server!\nClient Version is {Settings.ClientVersion}";
         }
     }
 
@@ -104,6 +103,8 @@
         public static class NetworkSettings
         {
             public const int DefaultServerPort = 8999;
+            public const int ClientPort = 7778;
+            public const int InstallerPort = 8989;
             public const int AdministrationPort = 9888;
             public const int SocketBufferSize = 1024;
             public const int MaxChunkSize = 1000 * 1024; // 1000 KB

@@ -1,4 +1,5 @@
-﻿using Crypto;
+﻿using ServerConfig;
+using Crypto;
 using Google.Protobuf;
 using Google.Protobuf.WellKnownTypes;
 using HandleCommandProtoBufMSG;
@@ -96,7 +97,7 @@ internal class Program
                             if (login_attempt.Contains("LOGIN"))
                             {
                                 string[] spliter = login_attempt.Split(Protocol.Delimiters.Program);
-                                if (spliter[1] == "admin" && spliter[2] == "password")
+                                if (spliter[1] == AppConfig.AdminUsername && spliter[2] == AppConfig.AdminPassword)
                                 {
                                     Console.WriteLine("Admin logged in successfully.");
                                     net.SendEncryptedStringToServer("LOGIN_SUCCESS");
@@ -217,7 +218,7 @@ internal class Program
 
         Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
         socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-        socket.Bind(new IPEndPoint(0, 8989));
+        socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.InstallerPort));
         while (true)
         {
             try
@@ -349,7 +350,7 @@ internal class Program
         {
             Socket socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
             socket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            socket.Bind(new IPEndPoint(0, 7778));
+            socket.Bind(new IPEndPoint(0, Protocol.Settings.NetworkSettings.ClientPort));
             while (true)
             {
                 try

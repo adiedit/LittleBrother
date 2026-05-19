@@ -1,0 +1,18 @@
+# Little Brother — client configuration file
+#
+# Place this file as "server.cfg" next to:
+#   Agent.exe    (on the child's machine)
+#   Client.exe   (on the parent's machine)
+#   Installer.exe (on the parent's machine, used once)
+#
+# The Installer will automatically write this file next to the Agent it
+# deploys, so the child machine's Agent.exe knows where to connect.
+#
+# Lines starting with # are comments and are ignored.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# The public IP address or domain name of your server.
+# Examples:
+#   host=203.0.113.42
+#   host=monitor.example.com
+host=YOUR_SERVER_IP_OR_DOMAIN
