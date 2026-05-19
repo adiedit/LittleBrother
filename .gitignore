@@ -12,6 +12,8 @@ Utils/Serialize-Protobuf/bin
 Utils/Serialize-Protobuf/obj
 Utils/Serialize-Protobuf-Management/obj
 Utils/Serialize-Protobuf-Management/bin
+Utils/AppConfig/obj
+Utils/AppConfig/bin
 Agent/AgentProject/obj
 Agent/AgentProject/bin
 Agent/AgentProject/Versions/V1.1/
