@@ -75,8 +75,22 @@ namespace ServerGUIManagement
             }
             catch
             {
-                SessionID_GroupBox.Enabled = false;
-                SessionID_errorText.Text = "Failed to send Session ID. Please try again.";
+                // Wrong session ID causes the server to close the socket,
+                // and the bad-key decrypt throws. Reconnect so the user can retry.
+                SessionID_errorText.Text = "Wrong Session ID. Please try again.";
+                try
+                {
+                    socket.Close();
+                    socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                    socket.Connect("localhost", Protocol.Settings.NetworkSettings.AdministrationPort);
+                }
+                catch
+                {
+                    SessionID_errorText.Text = "Could not reconnect to server.";
+                }
+                TextBox_SessionID.Enabled = true;   // was: Enabled = false  ← the original bug
+                Button_SessonID.Enabled = true;
+                SessionID_GroupBox.Enabled = true;
             }
         }
 
