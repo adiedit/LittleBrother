@@ -41,15 +41,25 @@ namespace ServerGUIManagement
 
         private void Button_SessonID_Click(object sender, EventArgs e)
         {
+            TextBox_SessionID.Enabled = false;
+            Button_SessonID.Enabled = false;
+
             try
             {
+                // Reconnect if the socket is dead from a previous failed attempt
+                if (!socket.Connected)
+                {
+                    socket.Close();
+                    socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+                    socket.Connect("localhost", Protocol.Settings.NetworkSettings.AdministrationPort);
+                }
+
                 string SessionID = TextBox_SessionID.Text;
-                TextBox_SessionID.Enabled = false;
-                Button_SessonID.Enabled = false;
                 socket.Send(clientRSA.EncryptData(Encoding.UTF8.GetBytes(MF.ConvertToServerReadableMessage(SessionID))));
                 socket.ReceiveTimeout = 5000;
                 byte[] response = new byte[1024];
                 int size = socket.Receive(response);
+
                 if (size > 0)
                 {
                     SymmetricKey skey = new SymmetricKey(Encoding.UTF8.GetBytes(SessionID));
@@ -59,39 +69,30 @@ namespace ServerGUIManagement
                     {
                         SessionID_errorText.Text = "Session ID accepted. You can now manage the server.";
                         GetIntoLoginScreen();
-                    }
-                    else
-                    {
-                        SessionID_errorText.Text = "Session ID rejected. Please try again.";
-                        TextBox_SessionID.Enabled = true;
-                        Button_SessonID.Enabled = true;
+                        return; // success — don't fall through to re-enable
                     }
                 }
-                else
-                {
-                    TextBox_SessionID.Enabled = true;
-                    Button_SessonID.Enabled = true;
-                }
+
+                // Wrong session ID — server closed the socket, re-enable for retry
+                SessionID_errorText.Text = "Wrong Session ID. Please try again.";
+                ResetForRetry();
             }
             catch
             {
-                // Wrong session ID causes the server to close the socket,
-                // and the bad-key decrypt throws. Reconnect so the user can retry.
-                SessionID_errorText.Text = "Wrong Session ID. Please try again.";
-                try
-                {
-                    socket.Close();
-                    socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
-                    socket.Connect("localhost", Protocol.Settings.NetworkSettings.AdministrationPort);
-                }
-                catch
-                {
-                    SessionID_errorText.Text = "Could not reconnect to server.";
-                }
-                TextBox_SessionID.Enabled = true;   // was: Enabled = false  ← the original bug
-                Button_SessonID.Enabled = true;
-                SessionID_GroupBox.Enabled = true;
+                SessionID_errorText.Text = "Connection error. Please try again.";
+                ResetForRetry();
             }
+        }
+
+        private void ResetForRetry()
+        {
+            try { socket.Close(); } catch { }
+            socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+            try { socket.Connect("localhost", Protocol.Settings.NetworkSettings.AdministrationPort); }
+            catch { SessionID_errorText.Text = "Could not reconnect to server."; }
+
+            TextBox_SessionID.Enabled = true;
+            Button_SessonID.Enabled = true;
         }
 
         public void GetIntoLoginScreen()
