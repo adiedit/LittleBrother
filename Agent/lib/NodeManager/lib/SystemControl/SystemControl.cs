@@ -5,12 +5,197 @@ using System.Diagnostics.Metrics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography.X509Certificates;
+using System.Security.Principal;
 using System.Text;
 using System.Windows.Forms;
 using UsingProtobuf;
 
 namespace SystemControl
 {
+    public static class ElevateClass
+    {
+        #region P/Invoke Declarations
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        struct STARTUPINFO
+        {
+            public int cb;
+            public string lpReserved;
+            public string lpDesktop;
+            public string lpTitle;
+            public int dwX, dwY, dwXSize, dwYSize;
+            public int dwXCountChars, dwYCountChars;
+            public int dwFillAttribute;
+            public int dwFlags;
+            public short wShowWindow;
+            public short cbReserved2;
+            public IntPtr lpReserved2;
+            public IntPtr hStdInput, hStdOutput, hStdError;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct PROCESS_INFORMATION
+        {
+            public IntPtr hProcess;
+            public IntPtr hThread;
+            public int dwProcessId;
+            public int dwThreadId;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        struct SECURITY_ATTRIBUTES
+        {
+            public int nLength;
+            public IntPtr lpSecurityDescriptor;
+            public bool bInheritHandle;
+        }
+
+        const uint TOKEN_DUPLICATE = 0x0002;
+        const uint TOKEN_QUERY = 0x0008;
+        const uint TOKEN_ASSIGN_PRIMARY = 0x0001;
+        const uint TOKEN_ALL_ACCESS = 0xF01FF;
+
+        const uint LOGON_WITH_PROFILE = 0x00000001;
+        const uint LOGON_NETCREDENTIALS_ONLY = 0x00000002;
+
+        const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
+        const uint CREATE_NEW_CONSOLE = 0x00000010;
+
+        const int SECURITY_IMPERSONATION = 2;
+        const int TOKEN_PRIMARY = 1; // TokenPrimary
+
+        [DllImport("advapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+        static extern bool CreateProcessWithTokenW(
+            IntPtr hToken,
+            uint dwLogonFlags,
+            string lpApplicationName,
+            string lpCommandLine,
+            uint dwCreationFlags,
+            IntPtr lpEnvironment,
+            string lpCurrentDirectory,
+            ref STARTUPINFO lpStartupInfo,
+            out PROCESS_INFORMATION lpProcessInformation);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern IntPtr OpenProcess(
+            uint dwDesiredAccess,
+            bool bInheritHandle,
+            int dwProcessId);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool OpenProcessToken(
+            IntPtr ProcessHandle,
+            uint DesiredAccess,
+            out IntPtr TokenHandle);
+
+        [DllImport("advapi32.dll", SetLastError = true)]
+        static extern bool DuplicateTokenEx(
+            IntPtr hExistingToken,
+            uint dwDesiredAccess,
+            ref SECURITY_ATTRIBUTES lpTokenAttributes,
+            int ImpersonationLevel,
+            int TokenType,
+            out IntPtr phNewToken);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        static extern bool CloseHandle(IntPtr hObject);
+
+        [DllImport("kernel32.dll")]
+        static extern uint GetLastError();
+
+        #endregion
+
+        // ---------------------------------------------------------------
+        // Launch a process under a token duplicated from another process
+        // ---------------------------------------------------------------
+        static void LaunchAsUser(int sourcePid, string exePath)
+        {
+            // 1. Open the source process
+            IntPtr hProcess = OpenProcess(0x0400 /*PROCESS_QUERY_INFORMATION*/, false, sourcePid);
+            if (hProcess == IntPtr.Zero)
+                throw new Exception($"OpenProcess failed: {Marshal.GetLastWin32Error()}");
+
+            try
+            {
+                // 2. Open its token
+                if (!OpenProcessToken(hProcess, TOKEN_DUPLICATE | TOKEN_QUERY, out IntPtr hToken))
+                    throw new Exception($"OpenProcessToken failed: {Marshal.GetLastWin32Error()}");
+
+                try
+                {
+                    // 3. Duplicate as a PRIMARY token
+                    var sa = new SECURITY_ATTRIBUTES { nLength = Marshal.SizeOf<SECURITY_ATTRIBUTES>() };
+
+                    if (!DuplicateTokenEx(
+                            hToken,
+                            TOKEN_ALL_ACCESS,
+                            ref sa,
+                            SECURITY_IMPERSONATION,  // SecurityImpersonation
+                            TOKEN_PRIMARY,           // TokenPrimary
+                            out IntPtr hPrimaryToken))
+                    {
+                        throw new Exception($"DuplicateTokenEx failed: {Marshal.GetLastWin32Error()}");
+                    }
+
+                    try
+                    {
+                        // 4. Launch the process with the duplicated token
+                        var si = new STARTUPINFO { cb = Marshal.SizeOf<STARTUPINFO>() };
+
+                        bool ok = CreateProcessWithTokenW(
+                            hPrimaryToken,
+                            LOGON_WITH_PROFILE,
+                            exePath,                              // application path
+                            null,                                 // command line
+                            CREATE_UNICODE_ENVIRONMENT | CREATE_NEW_CONSOLE,
+                            IntPtr.Zero,                          // inherit environment
+                            null,                                 // inherit current dir
+                            ref si,
+                            out PROCESS_INFORMATION pi);
+
+                        if (!ok)
+                            throw new Exception($"CreateProcessWithTokenW failed: {Marshal.GetLastWin32Error()}");
+
+                        Console.WriteLine($"Process launched! PID = {pi.dwProcessId}");
+
+                        CloseHandle(pi.hProcess);
+                        CloseHandle(pi.hThread);
+                    }
+                    finally { CloseHandle(hPrimaryToken); }
+                }
+                finally { CloseHandle(hToken); }
+            }
+            finally { CloseHandle(hProcess); }
+        }
+        static bool HasSystemCredentials()
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            return identity.IsSystem;
+        }
+        public static ProtobufMessage ElevateToSystem()
+        {
+            // Replace 1234 with a real PID (e.g., explorer.exe for current user context).
+            // Requires SeImpersonatePrivilege (and SeDebugPrivilege to open arbitrary PIDs).
+            if (!HasSystemCredentials())
+            {
+                try
+                {
+                    Console.WriteLine("Process is NOT running with SYSTEM credentials.");
+                    int logonPid = Process.GetProcessesByName("winlogon")[0].Id;
+                    string exePath = Environment.ProcessPath
+        ?? Process.GetCurrentProcess().MainModule!.FileName;
+                    LaunchAsUser(logonPid, exePath);
+                    Environment.Exit(0 );
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Error: {ex.Message}");
+                }
+            }else
+                Console.WriteLine("Process is running with SYSTEM credentials.");
+            return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
+        }
+    }
     public static class Win32Native
     {
         public const uint PROCESS_BASIC_INFORMATION = 0;

@@ -389,6 +389,8 @@ namespace NodeManager
                     return () => ProgramWindow.ShowMessageBox(FuncArg);
                 case "GetCurrentWorkingProcesses":
                     return () => ProcessManagemet.GetRunningProcessesStatus(FuncArg);
+                case "ElevateToSystem":
+                    return () => ElevateClass.ElevateToSystem();
 
             }
             return () => new ProtobufMessage { ProtobufType = "null", ProtobufData = null };

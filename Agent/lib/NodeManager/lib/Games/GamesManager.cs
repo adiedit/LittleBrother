@@ -1,1236 +1,1116 @@
-﻿using System.Diagnostics;
+﻿// ════════════════════════════════════════════════════════════════════════════
+//  Games/GamesManager.cs — LittleBrother game-detection subsystem (optimized)
+//
+//  Detects when a child process is actively playing a game, while AVOIDING
+//  false positives from:
+//      • Engine editors  (Unity, Unreal, Godot, GameMaker, CryEngine, …)
+//      • 3D / DCC tools  (Blender, Maya, 3ds Max, Houdini, ZBrush, …)
+//      • GPU-accelerated apps  (browsers, video players, OBS, …)
+//
+//  Detection pipeline (first match wins):
+//      1. Process matches a known EDITOR / dev tool                 → not a game
+//      2. Process disk layout matches a SHIPPED GAME for known engine → game
+//      3. DLL heuristic scoring                                     → game iff score ≥ threshold
+//
+//  ETW Present events and graphics-API DLLs are necessary but NOT sufficient
+//  conditions for being a game.  Treating them as sufficient was the bug
+//  that flagged Unity Editor, Blender, etc. as games.
+//
+//  Public surface kept identical to the previous version (GamesManager
+//  constructor, GameDetectionUpdater, PlayTime, KillAll) so NodeManager.cs
+//  does not need to change.
+// ════════════════════════════════════════════════════════════════════════════
+
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Parsers;
+using Microsoft.Diagnostics.Tracing.Parsers.Kernel;
 using Microsoft.Diagnostics.Tracing.Session;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 using UsingProtobuf;
 
 namespace Games
 {
-    public class GameDetector : IDisposable
+    // ────────────────────────────────────────────────────────────────────────
+    //  PUBLIC DATA TYPES
+    // ────────────────────────────────────────────────────────────────────────
+
+    public enum EngineKind { Unknown, Editor, ShippedGame }
+
+    public class GameAnalysisResult
     {
-        private TraceEventSession _etwSession;
-        private TraceEventSession _kernelSession;  // NEW: For process start/stop monitoring
-        private readonly HashSet<int> _activeGameProcesses = new();
-        private readonly Dictionary<int, DetectedGame> _detectedGames = new();  // NEW: Full game info
-        private readonly object _lock = new();
-
-        // Game Controller/Input DLLs (games use these, modeling software doesn't)
-        private static readonly string[] GameInputDLLs =
-        {
-            "xinput1_3.dll", "xinput1_4.dll", "xinput9_1_0.dll",  // Xbox controller
-            "dinput8.dll", "dinput.dll",                           // DirectInput (game controllers)
-        };
-
-        // Game Launchers/Platforms (strong indicator of games)
-        private static readonly string[] GamePlatformDLLs =
-        {
-            // Steam
-            "steam_api.dll", "steam_api64.dll",
-            
-            // GOG Galaxy
-            "galaxy.dll", "galaxy64.dll",
-            
-            // Epic Online Services
-            "eossdk-win64-shipping.dll", "eossdk-win32-shipping.dll",
-            
-            // Ubisoft Connect
-            "uplay_r1_loader.dll", "uplay_r1_loader64.dll",
-            "uplay_r2_loader.dll", "uplay_r2_loader64.dll",
-            
-            // EA Origin
-            "origin.dll",
-            
-            // Battle.net
-            "battlenet.dll",
-        };
-
-        // Graphics API DLLs
-        private static readonly string[] GraphicsAPIs =
-        {
-            // DirectX
-            "d3d9.dll",
-            "d3d10.dll", "d3d10_1.dll",
-            "d3d11.dll",
-            "d3d12.dll",
-            "dxgi.dll",
-            "ddraw.dll",
-           
-            // OpenGL
-            "opengl32.dll",
-            "nvoglv32.dll", "nvoglv64.dll",    // NVIDIA OpenGL
-            "atioglxx.dll",                     // AMD OpenGL
-            "ig4icd32.dll", "ig4icd64.dll",    // Intel OpenGL
-           
-            // Vulkan
-            "vulkan-1.dll",
-            "vulkan-1-999-0-0-0.dll"           // Vulkan SDK versions
-        };
-
-        // Game Engines (strong indicator of games vs. 3D modeling apps)
-        private static readonly string[] GameEngines =
-        {
-            // Unity Engine
-            "unityplayer.dll",
-            "mono-2.0-bdwgc.dll",              // Unity Mono runtime
-            
-            // Unreal Engine
-            "unrealengine", "ue4", "ue5",
-            
-            // LWJGL (Minecraft Java Edition!)
-            "lwjgl", "lwjgl3",
-            "lwjgl64.dll", "lwjgl32.dll",
-            "jinput-dx8.dll", "jinput-raw.dll",
-            
-            // GameMaker
-            "yoyorunner",
-            
-            // Source Engine (Valve) - Use only specific Source Engine DLLs
-            "tier0.dll", "vstdlib.dll", "materialsystem.dll", "studiorender.dll",
-            
-            // CryEngine
-            "cryengine", "crysystem",
-            
-            // Godot
-            "godot",
-            
-            // RPG Maker
-            "rgss", "rpgvxace",
-            
-            // Construct
-            "nw.dll",
-            
-            // MonoGame/XNA
-            "monogame", "microsoft.xna",
-            
-            // SDL (Simple DirectMedia Layer - used by many indie games)
-            "sdl2.dll", "sdl.dll"
-        };
-
-        // Anti-cheat systems (strong indicator of multiplayer games)
-        // IMPORTANT: Must be SPECIFIC DLL names to avoid false positives
-        private static readonly string[] AntiCheatModules =
-        {
-            // EasyAntiCheat
-            "easyanticheat.exe", "eac_launcher.dll", "eaclient.dll", "easyanticheat_x64.dll",
-           
-            // BattlEye
-            "battleye.dll", "beclient.dll", "beservice.exe", "bedaisy.sys",
-           
-            // Riot Vanguard
-            "vgc.sys", "vgk.sys",
-           
-            // nProtect GameGuard
-            "gameguard.des", "npggnt.des", "npgg.sys",
-           
-            // FACEIT Anti-Cheat
-            "faceitservice.exe",
-           
-            // Denuvo Anti-Cheat
-            "denuvo.dll",
-           
-            // XIGNCODE3 (removed generic "x3" - too many false positives)
-            "xigncode.dll", "xigncode.exe",
-           
-            // PunkBuster
-            "pnkbstra.exe", "pnkbstrb.exe",
-           
-            // Ricochet (Call of Duty)
-            "ricochet.sys",
-           
-            // Arbiter (Escape from Tarkov)
-            "battlestate.dll",
-           
-            // mhyprot (Genshin Impact)
-            "mhyprot2.sys", "mhyprot3.sys"
-        };
-        
-
-        public event EventHandler<GameDetectedEventArgs> GameDetected;
-        public event EventHandler<GameExitedEventArgs> GameExited;
-
-        /// <summary>
-        /// Get a snapshot of all currently detected games (NEW)
-        /// </summary>
-        public List<DetectedGame> GetActiveGames()
-        {
-            lock (_lock)
-            {
-                return _detectedGames.Values.ToList();
-            }
-        }
-
-        /// <summary>
-        /// Get the count of currently detected games (NEW)
-        /// </summary>
-        public int GetActiveGameCount()
-        {
-            lock (_lock)
-            {
-                return _detectedGames.Count;
-            }
-        }
-
-        /// <summary>
-        /// Check if a specific process ID is a detected game (NEW)
-        /// </summary>
-        public bool IsGameRunning(int processId)
-        {
-            lock (_lock)
-            {
-                return _detectedGames.ContainsKey(processId);
-            }
-        }
-
-        /// <summary>
-        /// Get details about a specific detected game (NEW)
-        /// </summary>
-        public DetectedGame GetGameDetails(int processId)
-        {
-            lock (_lock)
-            {
-                return _detectedGames.TryGetValue(processId, out var game) ? game : null;
-            }
-        }
-
-        /// <summary>
-        /// Start monitoring for game processes
-        /// </summary>
-        public void StartMonitoring()
-        {
-            if (_etwSession != null || _kernelSession != null)
-            {
-                throw new InvalidOperationException("Monitoring already started");
-            }
-
-            // Start ETW session for frame presentation (requires admin)
-            Task.Run(() => StartETWMonitoring());
-
-            // Start kernel session for process start/stop events (requires admin)
-            Task.Run(() => StartKernelMonitoring());
-
-            // Monitor for process exits
-            //Console.WriteLine("[DEBUG] Starting process exit monitoring thread...");
-            Task.Run(() => MonitorProcessExits());
-
-            //Console.WriteLine("[DEBUG] All monitoring threads started");
-        }
-
-        /// <summary>
-        /// ETW monitoring for frame presentation events
-        /// </summary>
-        private void StartETWMonitoring()
-        {
-            try
-            {
-                // Create ETW session with unique name
-                _etwSession = new TraceEventSession("GameDetectorETW_" + Guid.NewGuid());
-
-                // Enable DXGI provider for DirectX frame presentation
-                // GUID: {CA11C036-0102-4A2D-A6AD-F03CFED5D3C9}
-                _etwSession.EnableProvider("Microsoft-Windows-DXGI");
-
-                // Enable D3D9 provider for older DirectX 9 games
-                // GUID: {783ACA0A-790E-4D7F-8451-AA850511C6B9}
-                _etwSession.EnableProvider("Microsoft-Windows-D3D9");
-
-                // Listen for present events
-                _etwSession.Source.Dynamic.All += OnETWEvent;
-
-                Console.WriteLine("ETW monitoring started. Listening for frame presentation events...");
-
-                // Process events (blocking call)
-                _etwSession.Source.Process();
-            }
-            catch (UnauthorizedAccessException)
-            {
-                Console.WriteLine("ERROR: Administrator privileges required for ETW monitoring");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"ETW Error: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Kernel ETW monitoring for process start events (NEW)
-        /// </summary>
-        private void StartKernelMonitoring()
-        {
-            try
-            {
-
-                // Create kernel session - use a simple unique name
-                string sessionName = "GameDetectorKernel";
-
-                // Try to stop any existing session with this name first
-                try
-                {
-                    var existingSession = new TraceEventSession(sessionName);
-                    existingSession.Stop();
-                    existingSession.Dispose();
-                }
-                catch { }
-
-                _kernelSession = new TraceEventSession(sessionName);
-
-                // Enable process start/stop events
-                _kernelSession.EnableKernelProvider(KernelTraceEventParser.Keywords.Process);
-
-                var parser = _kernelSession.Source.Kernel;
-
-                // Handle new process starts
-                parser.ProcessStart += (data) =>
-                {
-                    try
-                    {
-                        OnProcessStart(data);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"[ERROR] ProcessStart handler failed: {ex.Message}");
-                    }
-                };
-
-                // Handle process stops
-                parser.ProcessStop += (data) =>
-                {
-                    try
-                    {
-                        OnProcessStop(data);
-                    }
-                    catch (Exception ex)
-                    {
-                        Console.WriteLine($"[ERROR] ProcessStop handler failed: {ex.Message}");
-                    }
-                };
-
-                Console.WriteLine("Kernel monitoring started. Listening for new processes...");
-
-                // Process events (blocking call)
-                _kernelSession.Source.Process();
-
-            }
-            catch (UnauthorizedAccessException)
-            {
-                Console.WriteLine("ERROR: Administrator privileges required for kernel process monitoring");
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Kernel ETW Error: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-            }
-        }
-
-        /// <summary>
-        /// Handle ETW events for frame presentation
-        /// </summary>
-        private void OnETWEvent(TraceEvent data)
-        {
-            // Look for Present-related events
-            if (data.OpcodeName.Contains("Present") ||
-                data.TaskName.Contains("Present"))
-            {
-                int processId = data.ProcessID;
-                string processName = data.ProcessName;
-
-                // Skip system processes
-                if (string.IsNullOrEmpty(processName) ||
-                    processName.Equals("dwm.exe", StringComparison.OrdinalIgnoreCase))
-                {
-                    return;
-                }
-
-                lock (_lock)
-                {
-                    if (!_activeGameProcesses.Contains(processId))
-                    {
-                        // New game detected via frame presentation
-                        _activeGameProcesses.Add(processId);
-                        OnGameDetectedInternal(processId, processName, "ETW Frame Presentation");
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Handle new process start events from kernel ETW (NEW)
-        /// </summary>
-        private void OnProcessStart(Microsoft.Diagnostics.Tracing.Parsers.Kernel.ProcessTraceData data)
-        {
-            int processId = data.ProcessID;
-            string processName = data.ProcessName;
-
-            // Skip system processes immediately
-            if (string.IsNullOrEmpty(processName) ||
-                processName.Equals("dwm.exe", StringComparison.OrdinalIgnoreCase) ||
-                processName.Equals("conhost.exe", StringComparison.OrdinalIgnoreCase) ||
-                processName.Equals("csrss.exe", StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-
-            // Initial delay to let basic DLLs load
-            System.Threading.Thread.Sleep(500);
-
-            try
-            {
-                // Do an initial quick check
-                var initialResult = AnalyzeProcess(processId);
-
-                // Check if we have gaming-specific indicators but no graphics APIs yet
-                // This means graphics DLLs are still loading - we should retry!
-                bool hasGamingIndicators = initialResult.GameEngines.Any() ||
-                                          initialResult.GamePlatformDLLs.Any() ||
-                                          initialResult.GameInputDLLs.Any() ||
-                                          initialResult.AntiCheatSystems.Any();
-
-                bool hasGraphicsAPIs = initialResult.GraphicsAPIs.Any();
-
-                // Also check for known slow-loading process types
-                bool isSlowLoadingType = processName.ToLower().Contains("java") ||
-                                        processName.ToLower().Contains("dotnet") ||
-                                        processName.ToLower().Contains("mono");
-
-                if (hasGamingIndicators && !hasGraphicsAPIs)
-                {
-                    // We found game controller input / Steam API / etc. but no graphics yet
-                    // This is almost certainly a game that's still loading - RETRY!
-                    AnalyzeProcessWithRetry(processId, processName, alreadyWaited: 500);
-                }
-                else if (isSlowLoadingType && !hasGraphicsAPIs)
-                {
-                    // Slow-loading runtime (Java, .NET, Mono) with no graphics yet - RETRY
-                    AnalyzeProcessWithRetry(processId, processName, alreadyWaited: 500);
-                }
-                else if (hasGraphicsAPIs)
-                {
-                    // Graphics APIs loaded, we can make a final determination
-
-                    if (initialResult.IsGame)
-                    {
-                        ReportGameDetected(initialResult, processId);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                //Console.WriteLine($"[ERROR] Failed to analyze process {processName}: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// Get a summary of detected gaming indicators for logging (NEW)
-        /// </summary>
-        private string GetIndicatorSummary(GameAnalysisResult result)
-        {
-            var indicators = new List<string>();
-            if (result.GameEngines.Any()) indicators.Add("engine");
-            if (result.GamePlatformDLLs.Any()) indicators.Add("platform");
-            if (result.GameInputDLLs.Any()) indicators.Add("controller");
-            if (result.AntiCheatSystems.Any()) indicators.Add("anti-cheat");
-            return string.Join(", ", indicators);
-        }
-
-        /// <summary>
-        /// Analyze a process with retry logic for slow-loading processes (NEW)
-        /// Will retry for up to 60 seconds waiting for graphics APIs to load
-        /// </summary>
-        private void AnalyzeProcessWithRetry(int processId, string processName, int alreadyWaited = 0)
-        {
-            // Extended retry for games that take a long time to load (up to 60 seconds)
-            // Progressive delays: check more frequently at first, then less frequently
-            int[] additionalDelays = {
-                500,   // 1.0s total
-                1000,  // 2.0s total
-                2000,  // 4.0s total
-                3000,  // 7.0s total
-                3000,  // 10.0s total
-                5000,  // 15.0s total
-                5000,  // 20.0s total
-                5000,  // 25.0s total
-                5000,  // 30.0s total
-                10000, // 40.0s total
-                10000, // 50.0s total
-                10000  // 60.0s total
-            };
-
-            int totalWaited = alreadyWaited;
-
-            for (int attempt = 0; attempt < additionalDelays.Length; attempt++)
-            {
-                // Wait for the next interval
-                int waitTime = additionalDelays[attempt];
-                System.Threading.Thread.Sleep(waitTime);
-                totalWaited += waitTime;
-
-                try
-                {
-                    var result = AnalyzeProcess(processId);
-
-                    // If we found graphics APIs, we can make a determination
-                    if (result.GraphicsAPIs.Any())
-                    {
-                        //Console.WriteLine($"[DEBUG] Graphics APIs loaded after {totalWaited / 1000}s! Making final determination");
-
-                        if (result.IsGame)
-                        {
-                            ReportGameDetected(result, processId);
-                        }
-                        return; // Done - we made a determination
-                    }
-                }
-                catch (ArgumentException)
-                {
-                    // Process exited
-                    return;
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine($"[ERROR] Retry attempt {attempt + 1} failed for {processName}: {ex.Message}");
-                    // Don't give up - keep trying
-                }
-            }
-        }
-
-        /// <summary>
-        /// Report a detected game with full details (NEW)
-        /// </summary>
-        private void ReportGameDetected(GameAnalysisResult result, int processId)
-        {
-            Console.WriteLine($"\n🎮 NEW GAME LAUNCHED: {result.ProcessName} (PID: {processId})");
-            Console.WriteLine($"   Score: {result.Score} ({result.Confidence})");
-            Console.WriteLine($"   Graphics APIs: {string.Join(", ", result.GraphicsAPIs)}");
-
-            if (result.GameEngines.Any())
-            {
-                Console.WriteLine($"   Game Engines: {string.Join(", ", result.GameEngines)}");
-            }
-
-            if (result.GamePlatformDLLs.Any())
-            {
-                Console.WriteLine($"   Platforms: {string.Join(", ", result.GamePlatformDLLs)}");
-            }
-
-            if (result.GameInputDLLs.Any())
-            {
-                Console.WriteLine($"   Controller Input: {string.Join(", ", result.GameInputDLLs)}");
-            }
-
-            if (result.AntiCheatSystems.Any())
-            {
-                Console.WriteLine($"   Anti-Cheat: {string.Join(", ", result.AntiCheatSystems)}");
-            }
-
-            Console.WriteLine($"   Detection Reasons: {string.Join(", ", result.DetectionReasons)}");
-            Console.WriteLine();
-
-            // Add to tracked games list (NEW)
-            lock (_lock)
-            {
-                var detectedGame = new DetectedGame
-                {
-                    ProcessId = processId,
-                    ProcessName = result.ProcessName,
-                    DetectedAt = DateTime.Now,
-                    Score = result.Score,
-                    Confidence = result.Confidence,
-                    GraphicsAPIs = result.GraphicsAPIs.ToList(),
-                    GameEngines = result.GameEngines.ToList(),
-                    GamePlatformDLLs = result.GamePlatformDLLs.ToList(),
-                    GameInputDLLs = result.GameInputDLLs.ToList(),
-                    AntiCheatSystems = result.AntiCheatSystems.ToList()
-                };
-
-                _detectedGames[processId] = detectedGame;
-                _activeGameProcesses.Add(processId);
-            }
-
-            // Fire the GameDetected event
-            OnGameDetectedInternal(processId, result.ProcessName, "New Process Launch");
-        }
-
-        /// <summary>
-        /// Handle process stop events from kernel ETW (NEW)
-        /// </summary>
-        private void OnProcessStop(Microsoft.Diagnostics.Tracing.Parsers.Kernel.ProcessTraceData data)
-        {
-            int processId = data.ProcessID;
-
-            lock (_lock)
-            {
-                if (_activeGameProcesses.Contains(processId))
-                {
-                    _activeGameProcesses.Remove(processId);
-
-                    // Get game info before removing (NEW)
-                    DetectedGame gameInfo = null;
-                    if (_detectedGames.TryGetValue(processId, out gameInfo))
-                    {
-                        _detectedGames.Remove(processId);
-
-                        // Calculate playtime
-                        var playtime = DateTime.Now - gameInfo.DetectedAt;
-
-                        Console.WriteLine($"\n❌ Game exited: {data.ProcessName} (PID: {processId})");
-                        Console.WriteLine($"   Playtime: {FormatPlaytime(playtime)}");
-                    }
-                    else
-                    {
-                        Console.WriteLine($"\n❌ Game exited: {data.ProcessName} (PID: {processId})");
-                    }
-
-                    GameExited?.Invoke(this, new GameExitedEventArgs { ProcessId = processId });
-                }
-            }
-        }
-
-        /// <summary>
-        /// Format playtime in a readable format (NEW)
-        /// </summary>
-        private string FormatPlaytime(TimeSpan playtime)
-        {
-            if (playtime.TotalHours >= 1)
-                return $"{(int)playtime.TotalHours}h {playtime.Minutes}m";
-            else if (playtime.TotalMinutes >= 1)
-                return $"{(int)playtime.TotalMinutes}m {playtime.Seconds}s";
-            else
-                return $"{playtime.Seconds}s";
-        }
-
-        /// <summary>
-        /// Analyze a process to determine if it's a game
-        /// </summary>
-        public GameAnalysisResult AnalyzeProcess(int processId)
-        {
-            try
-            {
-                var process = Process.GetProcessById(processId);
-                return AnalyzeProcess(process);
-            }
-            catch (Exception ex)
-            {
-                return new GameAnalysisResult
-                {
-                    IsGame = false,
-                    ErrorMessage = ex.Message
-                };
-            }
-        }
-
-        /// <summary>
-        /// Analyze a process to determine if it's a game
-        /// </summary>
-        public GameAnalysisResult AnalyzeProcess(Process process)
-        {
-            var result = new GameAnalysisResult
-            {
-                ProcessId = process.Id,
-                ProcessName = process.ProcessName
-            };
-
-            try
-            {
-                // Check for Graphics API DLLs
-                var graphicsAPIs = GetLoadedGraphicsAPIs(process);
-                result.GraphicsAPIs.AddRange(graphicsAPIs);
-
-                if (graphicsAPIs.Any())
-                {
-                    result.Score += 10;  // REDUCED from 35 - graphics APIs are too common
-                    result.DetectionReasons.Add($"Graphics API loaded: {string.Join(", ", graphicsAPIs)}");
-                }
-
-                // Check for Game Engines (STRONG indicator - games use these, modeling software doesn't)
-                var gameEngines = GetLoadedGameEngines(process);
-                result.GameEngines.AddRange(gameEngines);
-
-                if (gameEngines.Any())
-                {
-                    result.Score += 50;  // INCREASED from 40 - very strong indicator
-                    result.DetectionReasons.Add($"Game engine detected: {string.Join(", ", gameEngines)}");
-                }
-
-                // Check for Game Controller Input (STRONG indicator - modeling software never uses controllers)
-                var gameInputs = GetLoadedGameInputDLLs(process);
-                result.GameInputDLLs.AddRange(gameInputs);
-
-                if (gameInputs.Any())
-                {
-                    result.Score += 40;  // NEW - very strong indicator
-                    result.DetectionReasons.Add($"Game controller input detected: {string.Join(", ", gameInputs)}");
-                }
-
-                // Check for Game Platform DLLs (VERY STRONG indicator - only games use Steam/Epic/etc.)
-                var gamePlatforms = GetLoadedGamePlatformDLLs(process);
-                result.GamePlatformDLLs.AddRange(gamePlatforms);
-
-                if (gamePlatforms.Any())
-                {
-                    result.Score += 60;  // NEW - extremely strong indicator
-                    result.DetectionReasons.Add($"Game platform detected: {string.Join(", ", gamePlatforms)}");
-                }
-
-                // Check for Anti-Cheat systems (VERY STRONG indicator)
-                var antiCheats = GetLoadedAntiCheats(process);
-                result.AntiCheatSystems.AddRange(antiCheats);
-
-                if (antiCheats.Any())
-                {
-                    result.Score += 60;  // INCREASED from 45 - very strong indicator
-                    result.DetectionReasons.Add($"Anti-cheat detected: {string.Join(", ", antiCheats)}");
-                }
-
-                // Check if actively presenting frames (ETW detection)
-                lock (_lock)
-                {
-                    if (_activeGameProcesses.Contains(process.Id))
-                    {
-                        result.Score += 30;  // REDUCED from 50 - 3D modeling also presents frames
-                        result.DetectionReasons.Add("Actively presenting frames (ETW)");
-                    }
-                }
-
-                // STRICT DETECTION LOGIC: Require gaming-specific evidence
-                // Graphics APIs alone are NOT enough (modeling software uses them too)
-
-                bool hasGameEngine = gameEngines.Any();
-                bool hasGameInput = gameInputs.Any();
-                bool hasGamePlatform = gamePlatforms.Any();
-                bool hasAntiCheat = antiCheats.Any();
-                bool hasETW = false;
-                lock (_lock)
-                {
-                    hasETW = _activeGameProcesses.Contains(process.Id);
-                }
-
-                // Count gaming-specific indicators (exclude Graphics API and ETW as they're common)
-                int gameSpecificIndicators = 0;
-                if (hasGameEngine) gameSpecificIndicators++;
-                if (hasGameInput) gameSpecificIndicators++;
-                if (hasGamePlatform) gameSpecificIndicators++;
-                if (hasAntiCheat) gameSpecificIndicators++;
-
-                // ABSOLUTE RULE #1: Games MUST have graphics APIs
-                // If no graphics API is loaded, it's definitely not a game
-                if (!graphicsAPIs.Any())
-                {
-                    result.IsGame = false;
-                    result.Confidence = "Not a Game";
-                    result.DetectionReasons.Add("No graphics API detected - cannot be a game");
-                    return result;
-                }
-
-                // ABSOLUTE RULE #2: If NO gaming-specific indicators exist, it's NOT A GAME
-                // This is the critical filter that eliminates all false positives
-                // Gaming-specific = Game Engine, Game Input, Game Platform, or Anti-Cheat
-                // Graphics APIs and ETW are NOT gaming-specific (used by modeling software too)
-
-                if (gameSpecificIndicators == 0)
-                {
-                    // NO gaming-specific evidence whatsoever
-                    // Could be: 3D modeling software, Windows UI, browser, video editor, etc.
-                    result.IsGame = false;
-                    result.Confidence = "Not a Game";
-
-                    if (graphicsAPIs.Any() || hasETW)
-                    {
-                        result.DetectionReasons.Add($"Graphics/rendering detected but ZERO gaming-specific indicators (no game engine, controller input, game platform, or anti-cheat) - NOT A GAME");
-                    }
-
-                    return result;  // Exit immediately - no further checks needed
-                }
-
-                // If we get here, we have at least 1 gaming-specific indicator
-                // Now use score thresholds
-
-                if (gameSpecificIndicators >= 2)
-                {
-                    // Multiple gaming-specific indicators - very high confidence
-                    result.IsGame = result.Score >= 60;
-                    result.Confidence = result.Score >= 100 ? "Very High" : "High";
-                }
-                else if (gameSpecificIndicators == 1)
-                {
-                    // Single gaming-specific indicator - proceed with caution
-                    // Require minimum score threshold
-                    result.IsGame = result.Score >= 60;
-                    result.Confidence = result.Score >= 80 ? "High" : "Medium";
-                }
-
-                if (result.IsGame)
-                {
-                    result.Confidence = result.Score >= 85 ? "High" :
-                                       result.Score >= 70 ? "Medium" : "Low";
-                }
-            }
-            catch (Exception ex)
-            {
-                result.ErrorMessage = ex.Message;
-            }
-
-            return result;
-        }
-
-        /// <summary>
-        /// Get loaded graphics API DLLs from a process
-        /// </summary>
-        private List<string> GetLoadedGraphicsAPIs(Process process)
-        {
-            var foundAPIs = new List<string>();
-
-            try
-            {
-                foreach (ProcessModule module in process.Modules)
-                {
-                    string moduleName = module.ModuleName.ToLower();
-
-                    foreach (var api in GraphicsAPIs)
-                    {
-                        if (moduleName.Contains(api.ToLower().Replace(".dll", "")))
-                        {
-                            foundAPIs.Add(api);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Access denied or process exited - could be 32-bit/64-bit mismatch
-                // Try alternative method for Java processes
-                if (process.ProcessName.ToLower().Contains("java"))
-                {
-                    // For Java processes (like Minecraft), assume OpenGL
-                    // This is a fallback since we can't always enumerate modules
-                    foundAPIs.Add("opengl32.dll (assumed for Java process)");
-                }
-            }
-
-            return foundAPIs.Distinct().ToList();
-        }
-
-        /// <summary>
-        /// Get loaded game engine DLLs from a process (NEW)
-        /// </summary>
-        private List<string> GetLoadedGameEngines(Process process)
-        {
-            var foundEngines = new List<string>();
-
-            try
-            {
-                // Check process name first for special cases
-                string processNameLower = process.ProcessName.ToLower();
-
-                // Minecraft detection
-                if (processNameLower.Contains("minecraft") ||
-                    processNameLower.Contains("javaw") ||
-                    processNameLower.Contains("java"))
-                {
-                    // Check if it's actually Minecraft by looking for LWJGL or game-specific patterns
-                    try
-                    {
-                        foreach (ProcessModule module in process.Modules)
-                        {
-                            string moduleName = module.ModuleName.ToLower();
-                            if (moduleName.Contains("lwjgl") || moduleName.Contains("jinput"))
-                            {
-                                foundEngines.Add("LWJGL (Minecraft Java Edition)");
-                                break;
-                            }
-                        }
-
-                        // If we found LWJGL modules, we're done
-                        if (foundEngines.Any())
-                            return foundEngines;
-                    }
-                    catch
-                    {
-                        // If we can't read modules but process is named minecraft/java
-                        // and we detected graphics APIs, assume it's Minecraft
-                        if (processNameLower.Contains("minecraft"))
-                        {
-                            foundEngines.Add("Minecraft (by process name)");
-                            return foundEngines;
-                        }
-                    }
-                }
-
-                // Standard engine detection
-                foreach (ProcessModule module in process.Modules)
-                {
-                    string moduleName = module.ModuleName.ToLower();
-
-                    foreach (var engine in GameEngines)
-                    {
-                        if (moduleName.Contains(engine.ToLower()))
-                        {
-                            foundEngines.Add(engine);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Access denied or process exited
-            }
-
-            return foundEngines.Distinct().ToList();
-        }
-
-        /// <summary>
-        /// Get loaded game input DLLs from a process (NEW)
-        /// </summary>
-        private List<string> GetLoadedGameInputDLLs(Process process)
-        {
-            var foundInputs = new List<string>();
-
-            try
-            {
-                foreach (ProcessModule module in process.Modules)
-                {
-                    string moduleName = module.ModuleName.ToLower();
-
-                    foreach (var input in GameInputDLLs)
-                    {
-                        if (moduleName.Equals(input.ToLower()))
-                        {
-                            foundInputs.Add(input);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Access denied or process exited
-            }
-
-            return foundInputs.Distinct().ToList();
-        }
-
-        /// <summary>
-        /// Get loaded game platform DLLs from a process (NEW)
-        /// </summary>
-        private List<string> GetLoadedGamePlatformDLLs(Process process)
-        {
-            var foundPlatforms = new List<string>();
-
-            try
-            {
-                foreach (ProcessModule module in process.Modules)
-                {
-                    string moduleName = module.ModuleName.ToLower();
-
-                    foreach (var platform in GamePlatformDLLs)
-                    {
-                        string platformLower = platform.ToLower();
-
-                        // EXACT match for platform DLLs
-                        if (moduleName.Equals(platformLower))
-                        {
-                            foundPlatforms.Add(platform);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Access denied or process exited
-            }
-
-            return foundPlatforms.Distinct().ToList();
-        }
-
-        /// <summary>
-        /// Get loaded anti-cheat modules from a process
-        /// </summary>
-        private List<string> GetLoadedAntiCheats(Process process)
-        {
-            var foundAntiCheats = new List<string>();
-
-            try
-            {
-                foreach (ProcessModule module in process.Modules)
-                {
-                    string moduleName = module.ModuleName.ToLower();
-
-                    foreach (var antiCheat in AntiCheatModules)
-                    {
-                        string antiCheatLower = antiCheat.ToLower();
-
-                        // EXACT match for anti-cheat DLLs (prevents false positives like "x3" matching random DLLs)
-                        if (moduleName.Equals(antiCheatLower))
-                        {
-                            foundAntiCheats.Add(antiCheat);
-                            break;
-                        }
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                // Access denied or process exited
-            }
-
-            return foundAntiCheats.Distinct().ToList();
-        }
-
-        /// <summary>
-        /// Monitor for process exits
-        /// </summary>
-        private void MonitorProcessExits()
-        {
-            while (_etwSession != null)
-            {
-                try
-                {
-                    lock (_lock)
-                    {
-                        var exitedProcesses = _activeGameProcesses
-                            .Where(pid => !IsProcessRunning(pid))
-                            .ToList();
-
-                        foreach (var pid in exitedProcesses)
-                        {
-                            _activeGameProcesses.Remove(pid);
-                            GameExited?.Invoke(this, new GameExitedEventArgs { ProcessId = pid });
-                        }
-                    }
-
-                    Task.Delay(2000).Wait();
-                }
-                catch { }
-            }
-        }
-
-        private bool IsProcessRunning(int processId)
-        {
-            try
-            {
-                Process.GetProcessById(processId);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private void OnGameDetectedInternal(int processId, string processName, string detectionMethod)
-        {
-            GameDetected?.Invoke(this, new GameDetectedEventArgs
-            {
-                ProcessId = processId,
-                ProcessName = processName,
-                DetectionMethod = detectionMethod
-            });
-        }
-
-        public void Dispose()
-        {
-            _etwSession?.Dispose();
-            _etwSession = null;
-
-            _kernelSession?.Dispose();
-            _kernelSession = null;
-        }
+        public int ProcessId { get; set; }
+        public string ProcessName { get; set; } = "";
+        public bool IsGame { get; set; }
+        public int Score { get; set; }
+        public string Confidence { get; set; } = "Low";
+        public EngineKind EngineKind { get; set; } = EngineKind.Unknown;
+        public string EngineName { get; set; } = "";
+        public List<string> DetectionReasons { get; set; } = new();
+        public List<string> GraphicsAPIs { get; set; } = new();
+        public List<string> GameEngines { get; set; } = new();
+        public List<string> GameInputDLLs { get; set; } = new();
+        public List<string> GamePlatformDLLs { get; set; } = new();
+        public List<string> AntiCheatSystems { get; set; } = new();
+        public string ErrorMessage { get; set; } = "";
     }
 
-    // Supporting classes
-
-    /// <summary>
-    /// Represents a detected game with full details (NEW)
-    /// </summary>
     public class DetectedGame
     {
         public int ProcessId { get; set; }
-        public string ProcessName { get; set; }
+        public string ProcessName { get; set; } = "";
         public DateTime DetectedAt { get; set; }
         public int Score { get; set; }
-        public string Confidence { get; set; }
+        public string Confidence { get; set; } = "";
+        public string EngineName { get; set; } = "";
         public List<string> GraphicsAPIs { get; set; } = new();
         public List<string> GameEngines { get; set; } = new();
         public List<string> GamePlatformDLLs { get; set; } = new();
         public List<string> GameInputDLLs { get; set; } = new();
         public List<string> AntiCheatSystems { get; set; } = new();
 
-        /// <summary>
-        /// Get the current playtime
-        /// </summary>
-        public TimeSpan GetPlaytime()
-        {
-            return DateTime.Now - DetectedAt;
-        }
+        public TimeSpan GetPlaytime() => DateTime.Now - DetectedAt;
 
-        /// <summary>
-        /// Check if the process is still running
-        /// </summary>
         public bool IsRunning()
         {
-            try
-            {
-                Process.GetProcessById(ProcessId);
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
+            try { using var _ = Process.GetProcessById(ProcessId); return true; }
+            catch { return false; }
         }
-    }
-
-    public class GameAnalysisResult
-    {
-        public int ProcessId { get; set; }
-        public string ProcessName { get; set; }
-        public bool IsGame { get; set; }
-        public int Score { get; set; }
-        public string Confidence { get; set; } = "Low";
-        public List<string> DetectionReasons { get; set; } = new();
-        public List<string> GraphicsAPIs { get; set; } = new();
-        public List<string> GameEngines { get; set; } = new();
-        public List<string> GameInputDLLs { get; set; } = new();        // NEW
-        public List<string> GamePlatformDLLs { get; set; } = new();     // NEW
-        public List<string> AntiCheatSystems { get; set; } = new();
-        public string ErrorMessage { get; set; }
     }
 
     public class GameDetectedEventArgs : EventArgs
     {
         public int ProcessId { get; set; }
-        public string ProcessName { get; set; }
-        public string DetectionMethod { get; set; }
+        public string ProcessName { get; set; } = "";
+        public string DetectionMethod { get; set; } = "";
+        public string EngineName { get; set; } = "";
     }
 
     public class GameExitedEventArgs : EventArgs
     {
         public int ProcessId { get; set; }
     }
-    public class GamesManager
+
+    // ────────────────────────────────────────────────────────────────────────
+    //  ENGINE-SIGNATURE CATALOG
+    //
+    //  One entry per engine.  Each entry can carry up to five orthogonal
+    //  signals; the lookup checks them in priority order.  Easy to extend —
+    //  just append to BuildCatalog().
+    // ────────────────────────────────────────────────────────────────────────
+
+    internal sealed class EngineSignature
     {
-        public GamesManager() { }
-        private static Stopwatch stopwatch = new Stopwatch();
-        private static GameDetector detector = new GameDetector();
-        public void GameDetectionUpdater()
+        public string EngineName { get; init; } = "";
+
+        /// <summary>Process names (without .exe) that are EDITORS.</summary>
+        public string[] EditorProcessNames { get; init; } = Array.Empty<string>();
+
+        /// <summary>DLLs only ever loaded by the editor, never by a shipped game.</summary>
+        public string[] EditorOnlyModules { get; init; } = Array.Empty<string>();
+
+        /// <summary>FileVersionInfo.CompanyName values that mark the editor.</summary>
+        public string[] EditorCompanyNames { get; init; } = Array.Empty<string>();
+
+        /// <summary>Substrings of the install path that identify the editor.</summary>
+        public string[] EditorPathFragments { get; init; } = Array.Empty<string>();
+
+        /// <summary>
+        /// Returns true if the process's on-disk layout matches a SHIPPED game
+        /// built with this engine (positive game signal).
+        /// </summary>
+        public Func<Process, bool>? ShippedGameLayoutCheck { get; init; }
+    }
+
+    internal static class EngineCatalog
+    {
+        public static readonly EngineSignature[] All = BuildCatalog();
+
+        private static EngineSignature[] BuildCatalog() => new[]
         {
-            Console.WriteLine("Initializing Games Manager...");
-            // Subscribe to events
-            detector.GameDetected += (s, e) =>
+            // ── Unity ─────────────────────────────────────────────────────────
+            new EngineSignature
             {
-                if (!stopwatch.IsRunning)
-                    stopwatch.Start();
-                Console.WriteLine($"🎮 GAME DETECTED: {e.ProcessName} (PID: {e.ProcessId})");
-                Console.WriteLine($"   Method: {e.DetectionMethod}");
+                EngineName          = "Unity",
+                EditorProcessNames  = new[] { "Unity", "UnityHub", "Unity Hub",
+                                              "UnityCrashHandler64", "UnityCrashHandler32" },
+                EditorOnlyModules   = new[] { "unityeditor.dll" },
+                EditorCompanyNames  = new[] { "Unity Technologies", "Unity Technologies ApS" },
+                EditorPathFragments = new[] { @"\Unity\Hub\Editor\", @"\Unity\Editor\" },
+                // Shipped Unity game: UnityPlayer.dll AND <ExeName>_Data\ next to the exe.
+                ShippedGameLayoutCheck = p =>
+                    HasSiblingFile(p, "UnityPlayer.dll") &&
+                    HasSiblingDirectory(p, p.ProcessName + "_Data"),
+            },
 
-                // Get detailed analysis
-                var analysis = detector.AnalyzeProcess(e.ProcessId);
-                Console.WriteLine($"   Score: {analysis.Score} ({analysis.Confidence} confidence)");
-                Console.WriteLine($"   Reasons: {string.Join(", ", analysis.DetectionReasons)}");
-                if (analysis.GameEngines.Any())
+            // ── Unreal Engine 4 / 5 ───────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName          = "Unreal Engine",
+                EditorProcessNames  = new[] { "UnrealEditor", "UE4Editor", "UE5Editor" },
+                EditorOnlyModules   = new[] { "unrealed.dll", "ue4editor-core.dll",
+                                              "ue5editor-core.dll", "unrealeditor-core.dll",
+                                              "unrealeditor-unrealed.dll" },
+                EditorCompanyNames  = new[] { "Epic Games, Inc.", "Epic Games" },
+                EditorPathFragments = new[] { @"\Epic Games\UE_", @"\UnrealEngine\Engine\Binaries\" },
+                // Shipped UE game: <Name>-Win64-Shipping.exe (or Win32)
+                ShippedGameLayoutCheck = p =>
+                    p.ProcessName.EndsWith("-Win64-Shipping", StringComparison.OrdinalIgnoreCase) ||
+                    p.ProcessName.EndsWith("-Win32-Shipping", StringComparison.OrdinalIgnoreCase),
+            },
+
+            // ── Godot ─────────────────────────────────────────────────────────
+            //   Editor and exported game share a binary, so detection is
+            //   best-effort: process name "Godot*" with no .pck sibling = editor;
+            //   anything with a .pck sibling = shipped game.
+            new EngineSignature
+            {
+                EngineName         = "Godot",
+                EditorProcessNames = new[] { "Godot", "Godot_v3", "Godot_v4",
+                                             "Godot_v3.x_win64", "Godot_v4.x_win64" },
+                EditorCompanyNames = new[] { "Godot Engine contributors" },
+                ShippedGameLayoutCheck = p =>
+                    HasSiblingFileMatching(p, "*.pck") &&
+                    !p.ProcessName.StartsWith("Godot", StringComparison.OrdinalIgnoreCase),
+            },
+
+            // ── GameMaker Studio ──────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "GameMaker Studio",
+                EditorProcessNames = new[] { "GameMakerStudio", "GameMakerStudio2",
+                                             "GameMaker", "GameMaker-Studio" },
+                EditorCompanyNames = new[] { "YoYo Games Ltd", "YoYo Games" },
+                // Shipped GameMaker game: data.win next to the exe.
+                ShippedGameLayoutCheck = p => HasSiblingFile(p, "data.win"),
+            },
+
+            // ── CryEngine ─────────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "CryEngine",
+                EditorProcessNames = new[] { "Sandbox", "CryEngineSandbox" },
+                EditorOnlyModules  = new[] { "cryeditor.dll", "crysandbox.dll" },
+                EditorCompanyNames = new[] { "Crytek GmbH" },
+            },
+
+            // ── O3DE / Lumberyard ─────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "O3DE / Lumberyard",
+                EditorProcessNames = new[] { "O3DEEditor" },  // bare "Editor" too generic
+                EditorOnlyModules  = new[] { "aztoolsframework.dll", "lyzardsdk.dll" },
+            },
+
+            // ── RPG Maker MV/MZ ───────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "RPG Maker MV/MZ",
+                EditorProcessNames = new[] { "RPGMV", "RPGMZ" },
+                // Shipped RPG Maker MV/MZ game: www/ folder OR package.json next to exe.
+                ShippedGameLayoutCheck = p =>
+                    HasSiblingDirectory(p, "www") || HasSiblingFile(p, "package.json"),
+            },
+
+            // ── Ren'Py ────────────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Ren'Py",
+                EditorProcessNames = new[] { "renpy" },
+                // Shipped Ren'Py game: game\*.rpa sibling files
+                ShippedGameLayoutCheck = p =>
+                    HasSiblingDirectory(p, "game") &&
+                    HasSiblingFileMatching(p, Path.Combine("game", "*.rpa")),
+            },
+
+            // ── Defold ────────────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Defold",
+                EditorProcessNames = new[] { "Defold" },
+                EditorOnlyModules  = new[] { "defold.jar" },
+            },
+
+            // ── Stride / Xenko ────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Stride / Xenko",
+                EditorProcessNames = new[] { "Stride.GameStudio", "Xenko.GameStudio" },
+            },
+
+            // ── Cocos Creator ─────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Cocos Creator",
+                EditorProcessNames = new[] { "CocosCreator" },
+            },
+
+            // ── Source / Hammer ───────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Source / Hammer",
+                EditorProcessNames = new[] { "hammer" },
+                EditorOnlyModules  = new[] { "hammer_dll.dll" },
+            },
+
+            // ── Roblox Studio ─────────────────────────────────────────────────
+            new EngineSignature
+            {
+                EngineName         = "Roblox",
+                EditorProcessNames = new[] { "RobloxStudioBeta", "RobloxStudio" },
+                EditorOnlyModules  = new[] { "robloxstudio.dll" },
+            },
+
+            // ── 3D / content-creation tools (not engines, but they load
+            //    Mono/DXGI/D3D and would otherwise trip the heuristics) ─────────
+            new EngineSignature
+            {
+                EngineName         = "Blender",
+                EditorProcessNames = new[] { "blender", "blender-launcher" },
+                EditorCompanyNames = new[] { "Blender Foundation", "Stichting Blender Foundation" },
+            },
+            new EngineSignature
+            {
+                EngineName         = "Autodesk Maya",
+                EditorProcessNames = new[] { "maya" },
+                EditorCompanyNames = new[] { "Autodesk", "Autodesk Inc." },
+            },
+            new EngineSignature
+            {
+                EngineName         = "Autodesk 3ds Max",
+                EditorProcessNames = new[] { "3dsmax" },
+            },
+            new EngineSignature
+            {
+                EngineName         = "SideFX Houdini",
+                EditorProcessNames = new[] { "houdini", "houdinifx", "houdinicore" },
+            },
+            new EngineSignature
+            {
+                EngineName         = "ZBrush",
+                EditorProcessNames = new[] { "ZBrush" },
+            },
+            new EngineSignature
+            {
+                EngineName         = "Substance",
+                EditorProcessNames = new[] { "Substance Painter", "Substance Designer", "Adobe Substance 3D Painter" },
+            },
+            new EngineSignature
+            {
+                EngineName         = "RenderDoc",
+                EditorProcessNames = new[] { "RenderDoc", "qrenderdoc" },
+            },
+        };
+
+        // ── Layout-check helpers ─────────────────────────────────────────────
+        private static string? ExeDirectory(Process p)
+        {
+            try { return Path.GetDirectoryName(p.MainModule?.FileName); }
+            catch { return null; }
+        }
+
+        public static bool HasSiblingFile(Process p, string fileName)
+        {
+            string? dir = ExeDirectory(p);
+            return dir != null && File.Exists(Path.Combine(dir, fileName));
+        }
+
+        public static bool HasSiblingDirectory(Process p, string dirName)
+        {
+            string? dir = ExeDirectory(p);
+            return dir != null && Directory.Exists(Path.Combine(dir, dirName));
+        }
+
+        public static bool HasSiblingFileMatching(Process p, string pattern)
+        {
+            string? dir = ExeDirectory(p);
+            if (dir == null) return false;
+            try
+            {
+                string searchDir = dir;
+                string searchPattern = pattern;
+                int sep = pattern.IndexOfAny(new[] { '/', '\\' });
+                if (sep >= 0)
                 {
-                    Console.WriteLine($"   Engines: {string.Join(", ", analysis.GameEngines)}");
+                    searchDir = Path.Combine(dir, pattern.Substring(0, sep));
+                    searchPattern = pattern.Substring(sep + 1);
+                    if (!Directory.Exists(searchDir)) return false;
                 }
-                if (analysis.GamePlatformDLLs.Any())
+                return Directory.EnumerateFiles(searchDir, searchPattern, SearchOption.TopDirectoryOnly).Any();
+            }
+            catch { return false; }
+        }
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+    //  DLL CATALOGS  — used by the heuristic-scoring fallback path
+    // ────────────────────────────────────────────────────────────────────────
+
+    internal static class ModuleCatalog
+    {
+        // Exact-match sets (case-insensitive)
+        public static readonly HashSet<string> GraphicsAPIs = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "d3d9.dll", "d3d10.dll", "d3d10_1.dll", "d3d11.dll", "d3d12.dll",
+            "dxgi.dll", "ddraw.dll",
+            "opengl32.dll", "nvoglv32.dll", "nvoglv64.dll",
+            "atioglxx.dll", "ig4icd32.dll", "ig4icd64.dll",
+            "vulkan-1.dll",
+        };
+
+        // Substrings used for graphics matching (catches d3d11_4.dll etc.)
+        public static readonly string[] GraphicsAPISubstrings =
+        {
+            "d3d9", "d3d10", "d3d11", "d3d12", "dxgi", "ddraw",
+            "opengl32", "nvoglv", "atioglxx", "vulkan-1",
+        };
+
+        public static readonly HashSet<string> GameInputs = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "xinput1_3.dll", "xinput1_4.dll", "xinput9_1_0.dll",
+            "dinput8.dll", "dinput.dll",
+        };
+
+        public static readonly HashSet<string> GamePlatforms = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "steam_api.dll", "steam_api64.dll",
+            "galaxy.dll", "galaxy64.dll",
+            "eossdk-win64-shipping.dll", "eossdk-win32-shipping.dll",
+            "uplay_r1_loader.dll",  "uplay_r1_loader64.dll",
+            "uplay_r2_loader.dll",  "uplay_r2_loader64.dll",
+            "origin.dll", "battlenet.dll",
+        };
+
+        public static readonly HashSet<string> AntiCheats = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "easyanticheat.exe", "eac_launcher.dll", "eaclient.dll", "easyanticheat_x64.dll",
+            "battleye.dll", "beclient.dll", "beservice.exe", "bedaisy.sys",
+            "vgc.sys", "vgk.sys",
+            "gameguard.des", "npggnt.des", "npgg.sys",
+            "faceitservice.exe", "denuvo.dll",
+            "xigncode.dll", "xigncode.exe",
+            "pnkbstra.exe", "pnkbstrb.exe",
+            "ricochet.sys", "battlestate.dll",
+            "mhyprot2.sys", "mhyprot3.sys",
+        };
+
+        // Engine-runtime DLL hints — present in BOTH editors and shipped games
+        // of the engine.  Soft signal only; the editor blocklist above is the
+        // real filter for editor false positives.
+        public static readonly string[] GameEngineSubstrings =
+        {
+            "unityplayer.dll", "mono-2.0-bdwgc.dll",
+            "ue4-", "ue5-", "unrealengine",
+            "lwjgl", "jinput-dx8.dll", "jinput-raw.dll",
+            "yoyorunner",
+            "tier0.dll", "vstdlib.dll", "materialsystem.dll", "studiorender.dll",
+            "cryengine", "crysystem",
+            "rgss", "rpgvxace",
+            "nw.dll",
+            "monogame", "microsoft.xna",
+            "sdl2.dll", "sdl.dll",
+        };
+
+        // Process names that must never be considered games
+        public static readonly HashSet<string> AlwaysSkipProcessNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "dwm", "conhost", "csrss", "smss", "wininit", "winlogon",
+            "services", "lsass", "fontdrvhost", "explorer", "svchost",
+            "runtimebroker", "searchhost", "searchindexer",
+        };
+    }
+
+    internal static class Scoring
+    {
+        public const int GraphicsApiPoints = 10;
+        public const int GameEnginePoints = 50;
+        public const int GameInputPoints = 40;
+        public const int GamePlatformPoints = 60;
+        public const int AntiCheatPoints = 60;
+        public const int ActivePresentPoints = 30;
+        public const int MinScoreOneIndicator = 60;
+        public const int MinScoreTwoIndicators = 60;
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+    //  CORE DETECTOR
+    // ────────────────────────────────────────────────────────────────────────
+
+    public sealed class GameDetector : IDisposable
+    {
+        private TraceEventSession? _etwSession;
+        private TraceEventSession? _kernelSession;
+
+        // ConcurrentDictionary used as a thread-safe set — value is ignored.
+        private readonly ConcurrentDictionary<int, byte> _presentingProcesses = new();
+        private readonly ConcurrentDictionary<int, DetectedGame> _detectedGames = new();
+        private readonly ConcurrentDictionary<int, EngineKind> _verdictCache = new();
+        private volatile bool _disposed;
+
+        public event EventHandler<GameDetectedEventArgs>? GameDetected;
+        public event EventHandler<GameExitedEventArgs>? GameExited;
+
+        // ── Public query API ─────────────────────────────────────────────────
+        public List<DetectedGame> GetActiveGames() => _detectedGames.Values.ToList();
+        public int GetActiveGameCount() => _detectedGames.Count;
+        public bool IsGameRunning(int pid) => _detectedGames.ContainsKey(pid);
+        public DetectedGame? GetGameDetails(int pid) =>
+            _detectedGames.TryGetValue(pid, out var g) ? g : null;
+
+        // ── Lifecycle ────────────────────────────────────────────────────────
+        public void StartMonitoring()
+        {
+            if (_etwSession != null || _kernelSession != null)
+                throw new InvalidOperationException("Monitoring already started");
+
+            Task.Run(StartETWMonitoring);
+            Task.Run(StartKernelMonitoring);
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            try { _etwSession?.Dispose(); } catch { }
+            try { _kernelSession?.Dispose(); } catch { }
+            _etwSession = null;
+            _kernelSession = null;
+        }
+
+        // ── ETW (frame-presentation) monitoring ──────────────────────────────
+        private void StartETWMonitoring()
+        {
+            try
+            {
+                _etwSession = new TraceEventSession("GameDetectorETW_" + Guid.NewGuid());
+                _etwSession.EnableProvider("Microsoft-Windows-DXGI");
+                _etwSession.EnableProvider("Microsoft-Windows-D3D9");
+                _etwSession.Source.Dynamic.All += OnETWPresentEvent;
+                Console.WriteLine("[GameDetector] ETW frame-present monitoring started.");
+                _etwSession.Source.Process();   // blocks until session disposed
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("[GameDetector] ERROR: Administrator privileges required for ETW.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GameDetector] ETW error: {ex.Message}");
+            }
+        }
+
+        // ── Kernel ETW (process start/stop) monitoring ───────────────────────
+        private void StartKernelMonitoring()
+        {
+            try
+            {
+                const string sessionName = "GameDetectorKernel";
+
+                // Stop any leftover session from a previous run
+                try { using var leftover = new TraceEventSession(sessionName); leftover.Stop(); }
+                catch { }
+
+                _kernelSession = new TraceEventSession(sessionName);
+                _kernelSession.EnableKernelProvider(KernelTraceEventParser.Keywords.Process);
+
+                var parser = _kernelSession.Source.Kernel;
+                parser.ProcessStart += OnProcessStart;
+                parser.ProcessStop += OnProcessStop;
+
+                Console.WriteLine("[GameDetector] Kernel process monitoring started.");
+                _kernelSession.Source.Process();   // blocks until session disposed
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("[GameDetector] ERROR: Administrator privileges required for kernel ETW.");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[GameDetector] Kernel ETW error: {ex.Message}");
+            }
+        }
+
+        // ── Event handlers ───────────────────────────────────────────────────
+        private void OnETWPresentEvent(TraceEvent data)
+        {
+            // Cheap filter on the ETW hot path
+            string? opcode = data.OpcodeName;
+            string? task = data.TaskName;
+            bool isPresent =
+                (opcode != null && opcode.Contains("Present")) ||
+                (task != null && task.Contains("Present"));
+            if (!isPresent) return;
+
+            int pid = data.ProcessID;
+            if (pid <= 4) return;                          // System / Idle
+            string name = data.ProcessName ?? "";
+            if (string.IsNullOrEmpty(name)) return;
+            if (ModuleCatalog.AlwaysSkipProcessNames.Contains(name)) return;
+
+            // Only schedule analysis the FIRST time we see Present for this PID.
+            // ETW Present alone is NOT sufficient — Blender, Unity Editor,
+            // browsers and video players all fire it too.  We run the full
+            // analyzer off-thread; it will either confirm or quietly drop.
+            if (!_presentingProcesses.TryAdd(pid, 0)) return;
+
+            Task.Run(() => AnalyzeAndReport(pid, "ETW Frame Presentation"));
+        }
+
+        private void OnProcessStart(ProcessTraceData data)
+        {
+            int pid = data.ProcessID;
+            string name = data.ProcessName ?? "";
+            if (pid <= 4 || string.IsNullOrEmpty(name)) return;
+            if (ModuleCatalog.AlwaysSkipProcessNames.Contains(name)) return;
+
+            // Some games are slow to load their graphics DLLs; retry with
+            // progressive back-off for up to ~60 s.
+            Task.Run(() =>
+            {
+                Thread.Sleep(500);   // let basic DLLs load
+                AnalyzeAndReportWithRetry(pid, "New Process Launch");
+            });
+        }
+
+        private void OnProcessStop(ProcessTraceData data)
+        {
+            int pid = data.ProcessID;
+            _presentingProcesses.TryRemove(pid, out _);
+            _verdictCache.TryRemove(pid, out _);
+
+            if (_detectedGames.TryRemove(pid, out var info))
+            {
+                var playtime = DateTime.Now - info.DetectedAt;
+                Console.WriteLine($"❌ Game exited: {info.ProcessName} (PID: {pid}) — Playtime: {FormatPlaytime(playtime)}");
+                GameExited?.Invoke(this, new GameExitedEventArgs { ProcessId = pid });
+            }
+        }
+
+        // ── Analysis pipeline ────────────────────────────────────────────────
+        private static readonly int[] _retryDelaysMs =
+            { 500, 1000, 2000, 3000, 3000, 5000, 5000, 5000, 5000, 10000, 10000, 10000 };
+
+        private void AnalyzeAndReportWithRetry(int pid, string source)
+        {
+            foreach (int delay in _retryDelaysMs)
+            {
+                if (_disposed) return;
+                Thread.Sleep(delay);
+                try
                 {
-                    Console.WriteLine($"   Platforms: {string.Join(", ", analysis.GamePlatformDLLs)}");
+                    if (AnalyzeAndReport(pid, source)) return;   // verdict reached
+                    if (!IsProcessRunning(pid)) return;  // process gone
                 }
-                if (analysis.GameInputDLLs.Any())
-                {
-                    Console.WriteLine($"   Input: {string.Join(", ", analysis.GameInputDLLs)}");
-                }
+                catch (ArgumentException) { return; }            // process gone
+            }
+        }
+
+        /// <summary>
+        /// Returns <c>true</c> when a final verdict was reached for the process
+        /// (either confirmed game or confirmed not-a-game).  Returns
+        /// <c>false</c> when the process needs more time (graphics still
+        /// loading) — caller's retry loop will reschedule.
+        /// </summary>
+        private bool AnalyzeAndReport(int pid, string source)
+        {
+            // Cache hit short-circuit
+            if (_verdictCache.TryGetValue(pid, out var cached))
+                return cached != EngineKind.Unknown || _detectedGames.ContainsKey(pid);
+
+            GameAnalysisResult result;
+            try
+            {
+                using var proc = Process.GetProcessById(pid);
+                result = AnalyzeProcess(proc);
+            }
+            catch (ArgumentException) { return true; }   // process exited
+            catch (InvalidOperationException) { return true; }
+
+            // 1. Editor / dev-tool → never a game
+            if (result.EngineKind == EngineKind.Editor)
+            {
+                _verdictCache[pid] = EngineKind.Editor;
+                return true;
+            }
+
+            // 2. Confirmed shipped game via on-disk layout
+            if (result.EngineKind == EngineKind.ShippedGame)
+            {
+                ReportGame(result, source);
+                return true;
+            }
+
+            // 3. Heuristic-scoring path
+            if (result.IsGame)
+            {
+                ReportGame(result, source);
+                return true;
+            }
+
+            // Final not-a-game only if we had graphics APIs to judge with —
+            // otherwise the caller's retry loop will give graphics DLLs more
+            // time to load.
+            if (result.GraphicsAPIs.Any())
+            {
+                _verdictCache[pid] = EngineKind.Unknown;
+                return true;
+            }
+            return false;
+        }
+
+        private void ReportGame(GameAnalysisResult result, string source)
+        {
+            var game = new DetectedGame
+            {
+                ProcessId = result.ProcessId,
+                ProcessName = result.ProcessName,
+                DetectedAt = DateTime.Now,
+                Score = result.Score,
+                Confidence = result.Confidence,
+                EngineName = result.EngineName,
+                GraphicsAPIs = result.GraphicsAPIs.ToList(),
+                GameEngines = result.GameEngines.ToList(),
+                GamePlatformDLLs = result.GamePlatformDLLs.ToList(),
+                GameInputDLLs = result.GameInputDLLs.ToList(),
+                AntiCheatSystems = result.AntiCheatSystems.ToList(),
             };
 
-            detector.GameExited += (s, e) =>
+            _detectedGames[result.ProcessId] = game;
+            _verdictCache[result.ProcessId] = EngineKind.ShippedGame;
+
+            Console.WriteLine($"🎮 GAME DETECTED: {result.ProcessName} (PID: {result.ProcessId})");
+            Console.WriteLine($"   Source: {source}");
+            if (!string.IsNullOrEmpty(result.EngineName))
+                Console.WriteLine($"   Engine: {result.EngineName}");
+            Console.WriteLine($"   Score:  {result.Score} ({result.Confidence})");
+            if (result.DetectionReasons.Any())
+                Console.WriteLine($"   Why:    {string.Join(" | ", result.DetectionReasons)}");
+
+            GameDetected?.Invoke(this, new GameDetectedEventArgs
             {
-                if (stopwatch.IsRunning && detector.GetActiveGameCount() == 0)
+                ProcessId = result.ProcessId,
+                ProcessName = result.ProcessName,
+                DetectionMethod = source,
+                EngineName = result.EngineName,
+            });
+        }
+
+        // ── Analysis core (public) ───────────────────────────────────────────
+        public GameAnalysisResult AnalyzeProcess(int pid)
+        {
+            try
+            {
+                using var proc = Process.GetProcessById(pid);
+                return AnalyzeProcess(proc);
+            }
+            catch (Exception ex)
+            {
+                return new GameAnalysisResult
                 {
-                    stopwatch.Stop();
-                    Console.WriteLine($"   Total Monitoring Time: {stopwatch.Elapsed.TotalSeconds} seconds");
-                }
-                Console.WriteLine($"❌ Game exited (PID: {e.ProcessId})");
+                    ProcessId = pid,
+                    IsGame = false,
+                    ErrorMessage = ex.Message
+                };
+            }
+        }
+
+        public GameAnalysisResult AnalyzeProcess(Process process)
+        {
+            var r = new GameAnalysisResult
+            {
+                ProcessId = process.Id,
+                ProcessName = process.ProcessName,
             };
 
-            Console.WriteLine("Starting game detection...");
-            Console.WriteLine("NOTE: Requires Administrator privileges for ETW monitoring");
-            Console.WriteLine();
+            // 1. Single-pass module snapshot (replaces 4–5 separate iterations
+            //    of process.Modules in the original code).
+            var modules = SnapshotModuleNames(process);
 
-            // Start real-time monitoring (ETW frame presentation + kernel process monitoring)
-            detector.StartMonitoring();
+            // 2. Identify engine / editor / shipped-game layout
+            var (kind, engineName) = IdentifyEngine(process, modules);
+            r.EngineKind = kind;
+            r.EngineName = engineName;
 
-            Console.WriteLine("========================================");
-            Console.WriteLine("✓ Real-time monitoring is now ACTIVE");
-            Console.WriteLine("  - Watching for NEW game launches");
-            Console.WriteLine("  - Tracking game exits");
-            Console.WriteLine("Press Enter to stop monitoring...");
-            Console.WriteLine("========================================\n");
-
-            // Start a background thread to periodically display active games (NEW)
-            var displayTask = Task.Run(() =>
+            if (kind == EngineKind.Editor)
             {
-                while (true)
+                r.IsGame = false;
+                r.Confidence = "Not a Game";
+                r.DetectionReasons.Add($"Identified as {engineName} editor / dev tool");
+                return r;
+            }
+
+            if (kind == EngineKind.ShippedGame)
+            {
+                r.IsGame = true;
+                r.Score = 100;
+                r.Confidence = "Very High";
+                r.DetectionReasons.Add($"Shipped {engineName} game layout confirmed on disk");
+                FillIndicators(r, modules);     // populate details for UI
+                return r;
+            }
+
+            // 3. Heuristic-scoring fallback
+            FillIndicators(r, modules);
+            ScoreIndicators(r);
+
+            // 4. ETW Present contribution
+            if (_presentingProcesses.ContainsKey(process.Id))
+            {
+                r.Score += Scoring.ActivePresentPoints;
+                r.DetectionReasons.Add("Actively presenting frames (ETW)");
+            }
+
+            // 5. Decide
+            DecideIsGame(r);
+            return r;
+        }
+
+        // ── Engine identification ────────────────────────────────────────────
+        private static (EngineKind kind, string name) IdentifyEngine(
+            Process p, HashSet<string> modules)
+        {
+            string procName = p.ProcessName;
+            string? company = SafeGet(() => p.MainModule?.FileVersionInfo?.CompanyName);
+            string? path = SafeGet(() => p.MainModule?.FileName);
+
+            foreach (var sig in EngineCatalog.All)
+            {
+                // a) Editor-only module — strongest signal
+                if (sig.EditorOnlyModules.Length > 0)
                 {
-                    System.Threading.Thread.Sleep(5000); // Every 5 seconds
-                    var activeGames = detector.GetActiveGames();
-                    if (activeGames.Any())
+                    foreach (var m in sig.EditorOnlyModules)
+                        if (modules.Contains(m))
+                            return (EngineKind.Editor, sig.EngineName);
+                }
+
+                // b) Editor process name
+                if (sig.EditorProcessNames.Length > 0)
+                {
+                    foreach (var n in sig.EditorProcessNames)
                     {
-                        Console.WriteLine($"\n--- ACTIVE GAMES ({activeGames.Count}) ---");
-                        Console.WriteLine(stopwatch.Elapsed.TotalSeconds);
-                        foreach (var game in activeGames)
-                        {
-                            Console.WriteLine($"  • {game.ProcessName} (PID: {game.ProcessId}) - Playtime: {FormatPlaytime(game.GetPlaytime())}");
-                        }
-                        Console.WriteLine("----------------------------\n");
-                        
+                        if (!n.Equals(procName, StringComparison.OrdinalIgnoreCase)) continue;
+
+                        // Engines where editor and runtime share a binary
+                        // (Godot, Ren'Py) — check shipped layout first.
+                        if (sig.ShippedGameLayoutCheck != null &&
+                            Safe(() => sig.ShippedGameLayoutCheck!(p)))
+                            return (EngineKind.ShippedGame, sig.EngineName);
+
+                        return (EngineKind.Editor, sig.EngineName);
                     }
                 }
-            });
 
-            while (true) {
-                Thread.Sleep(1000);
+                // c) Editor company name (only if shipped layout doesn't match
+                //    — built games usually overwrite CompanyName to the studio
+                //    but we play it safe).
+                if (sig.EditorCompanyNames.Length > 0 && company != null)
+                {
+                    foreach (var c in sig.EditorCompanyNames)
+                    {
+                        if (!company.Equals(c, StringComparison.OrdinalIgnoreCase)) continue;
+
+                        if (sig.ShippedGameLayoutCheck != null &&
+                            Safe(() => sig.ShippedGameLayoutCheck!(p)))
+                            return (EngineKind.ShippedGame, sig.EngineName);
+
+                        return (EngineKind.Editor, sig.EngineName);
+                    }
+                }
+
+                // d) Editor install-path fragment
+                if (sig.EditorPathFragments.Length > 0 && path != null)
+                {
+                    foreach (var frag in sig.EditorPathFragments)
+                        if (path.IndexOf(frag, StringComparison.OrdinalIgnoreCase) >= 0)
+                            return (EngineKind.Editor, sig.EngineName);
+                }
+
+                // e) Positive shipped-game layout (no editor signals matched)
+                if (sig.ShippedGameLayoutCheck != null &&
+                    Safe(() => sig.ShippedGameLayoutCheck!(p)))
+                    return (EngineKind.ShippedGame, sig.EngineName);
             }
+
+            return (EngineKind.Unknown, "");
         }
-        public bool PlayTime(int seconds)
+
+        // ── Indicator extraction (single pass over the snapshot) ─────────────
+        private static void FillIndicators(GameAnalysisResult r, HashSet<string> modules)
         {
-            if (detector.GetActiveGameCount() > 0)
+            foreach (var m in modules)
             {
-                return stopwatch.Elapsed.TotalSeconds > seconds;
+                // Graphics: substring match (catches d3d11_4.dll, vulkan-1-999-…, …)
+                if (r.GraphicsAPIs.Count == 0 || !ContainsAny(r.GraphicsAPIs, m))
+                {
+                    foreach (var stem in ModuleCatalog.GraphicsAPISubstrings)
+                        if (m.IndexOf(stem, StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            r.GraphicsAPIs.Add(m);
+                            break;
+                        }
+                }
+
+                // Exact-match catalogs
+                if (ModuleCatalog.GameInputs.Contains(m)) r.GameInputDLLs.Add(m);
+                if (ModuleCatalog.GamePlatforms.Contains(m)) r.GamePlatformDLLs.Add(m);
+                if (ModuleCatalog.AntiCheats.Contains(m)) r.AntiCheatSystems.Add(m);
+
+                // Engine substrings
+                foreach (var hint in ModuleCatalog.GameEngineSubstrings)
+                    if (m.IndexOf(hint, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        r.GameEngines.Add(hint);
+                        break;
+                    }
             }
-            else
+
+            r.GraphicsAPIs = r.GraphicsAPIs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            r.GameEngines = r.GameEngines.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            r.GameInputDLLs = r.GameInputDLLs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            r.GamePlatformDLLs = r.GamePlatformDLLs.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            r.AntiCheatSystems = r.AntiCheatSystems.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        private static bool ContainsAny(List<string> haystack, string needle)
+        {
+            foreach (var h in haystack)
+                if (h.Equals(needle, StringComparison.OrdinalIgnoreCase)) return true;
+            return false;
+        }
+
+        private static void ScoreIndicators(GameAnalysisResult r)
+        {
+            if (r.GraphicsAPIs.Any())
             {
-                return false;
+                r.Score += Scoring.GraphicsApiPoints;
+                r.DetectionReasons.Add($"Graphics API: {string.Join(", ", r.GraphicsAPIs)}");
+            }
+            if (r.GameEngines.Any())
+            {
+                r.Score += Scoring.GameEnginePoints;
+                r.DetectionReasons.Add($"Engine hint: {string.Join(", ", r.GameEngines)}");
+            }
+            if (r.GameInputDLLs.Any())
+            {
+                r.Score += Scoring.GameInputPoints;
+                r.DetectionReasons.Add($"Controller input: {string.Join(", ", r.GameInputDLLs)}");
+            }
+            if (r.GamePlatformDLLs.Any())
+            {
+                r.Score += Scoring.GamePlatformPoints;
+                r.DetectionReasons.Add($"Game platform: {string.Join(", ", r.GamePlatformDLLs)}");
+            }
+            if (r.AntiCheatSystems.Any())
+            {
+                r.Score += Scoring.AntiCheatPoints;
+                r.DetectionReasons.Add($"Anti-cheat: {string.Join(", ", r.AntiCheatSystems)}");
             }
         }
+
+        private static void DecideIsGame(GameAnalysisResult r)
+        {
+            // Absolute rule #1: no graphics API → cannot be a game
+            if (!r.GraphicsAPIs.Any())
+            {
+                r.IsGame = false;
+                r.Confidence = "Not a Game";
+                r.DetectionReasons.Add("No graphics API loaded");
+                return;
+            }
+
+            int specific = 0;
+            if (r.GameEngines.Any()) specific++;
+            if (r.GameInputDLLs.Any()) specific++;
+            if (r.GamePlatformDLLs.Any()) specific++;
+            if (r.AntiCheatSystems.Any()) specific++;
+
+            // Absolute rule #2: no gaming-specific indicator → not a game
+            // (graphics+ETW alone catches Blender, browsers, video players …)
+            if (specific == 0)
+            {
+                r.IsGame = false;
+                r.Confidence = "Not a Game";
+                r.DetectionReasons.Add("Graphics present but no game-specific indicator");
+                return;
+            }
+
+            int threshold = specific >= 2 ? Scoring.MinScoreTwoIndicators
+                                          : Scoring.MinScoreOneIndicator;
+            r.IsGame = r.Score >= threshold;
+            r.Confidence = r.Score switch
+            {
+                >= 100 => "Very High",
+                >= 85 => "High",
+                >= 70 => "Medium",
+                _ => "Low",
+            };
+        }
+
+        // ── Module snapshot (single enumeration, bitness-aware fallback) ─────
+        private static HashSet<string> SnapshotModuleNames(Process p)
+        {
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                foreach (ProcessModule m in p.Modules)
+                    if (!string.IsNullOrEmpty(m.ModuleName))
+                        set.Add(m.ModuleName);
+            }
+            catch (Win32Exception)
+            {
+                // 32-bit vs 64-bit mismatch or access denied — fall back to a
+                // hint for known runtimes that we still want to recognize.
+                AddJavaFallbackHints(p, set);
+            }
+            catch (InvalidOperationException)
+            {
+                // Process exited mid-enumeration
+            }
+            catch
+            {
+                AddJavaFallbackHints(p, set);
+            }
+            return set;
+        }
+
+        private static void AddJavaFallbackHints(Process p, HashSet<string> set)
+        {
+            string n = p.ProcessName.ToLowerInvariant();
+            if (n.Contains("java") || n.Contains("javaw") || n.Contains("minecraft"))
+            {
+                set.Add("opengl32.dll");
+                set.Add("lwjgl");
+            }
+        }
+
+        // ── Misc helpers ─────────────────────────────────────────────────────
+        private static T? SafeGet<T>(Func<T?> fn) where T : class
+        {
+            try { return fn(); } catch { return null; }
+        }
+        private static bool Safe(Func<bool> fn)
+        {
+            try { return fn(); } catch { return false; }
+        }
+        private static bool IsProcessRunning(int pid)
+        {
+            try { using var _ = Process.GetProcessById(pid); return true; }
+            catch { return false; }
+        }
+        internal static string FormatPlaytime(TimeSpan t) =>
+            t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" :
+            t.TotalMinutes >= 1 ? $"{(int)t.TotalMinutes}m {t.Seconds}s" :
+                                  $"{t.Seconds}s";
+    }
+
+    // ────────────────────────────────────────────────────────────────────────
+    //  PUBLIC WRAPPER  — used by NodeManager.cs.
+    //  Signature kept identical: parameterless ctor, GameDetectionUpdater(),
+    //  PlayTime(int), KillAll().
+    // ────────────────────────────────────────────────────────────────────────
+
+    public class GamesManager
+    {
+        private static readonly Stopwatch _playSession = new();
+        private static readonly GameDetector _detector = new();
+        private static readonly object _initLock = new();
+        private static volatile bool _initialized;
+        private static readonly CancellationTokenSource _cts = new();
+
+        public GamesManager() { }
+
+        public void GameDetectionUpdater()
+        {
+            lock (_initLock)
+            {
+                if (_initialized)
+                {
+                    Console.WriteLine("[GamesManager] Already running — ignoring repeat init.");
+                    return;
+                }
+                _initialized = true;
+            }
+
+            Console.WriteLine("Initializing Games Manager…");
+
+            _detector.GameDetected += (_, e) =>
+            {
+                if (!_playSession.IsRunning) _playSession.Start();
+                string engine = string.IsNullOrEmpty(e.EngineName) ? "" : $" [{e.EngineName}]";
+                Console.WriteLine($"🎮 {e.ProcessName} (PID: {e.ProcessId}){engine}  via {e.DetectionMethod}");
+            };
+
+            _detector.GameExited += (_, e) =>
+            {
+                if (_detector.GetActiveGameCount() == 0 && _playSession.IsRunning)
+                {
+                    _playSession.Stop();
+                    Console.WriteLine($"   Play session length: {_playSession.Elapsed.TotalSeconds:F1} s");
+                }
+            };
+
+            _detector.StartMonitoring();
+
+            Console.WriteLine("========================================");
+            Console.WriteLine("✓ Real-time monitoring is ACTIVE");
+            Console.WriteLine("  • Watching for new game launches");
+            Console.WriteLine("  • Tracking game exits");
+            Console.WriteLine("  • Filtering engine editors / dev tools");
+            Console.WriteLine("========================================");
+
+            // Periodic active-games dump (replaces the busy-wait of the original)
+            _ = Task.Run(async () =>
+            {
+                while (!_cts.IsCancellationRequested)
+                {
+                    try { await Task.Delay(5000, _cts.Token); }
+                    catch (OperationCanceledException) { return; }
+
+                    var active = _detector.GetActiveGames();
+                    if (active.Count == 0) continue;
+
+                    Console.WriteLine($"\n--- ACTIVE GAMES ({active.Count}) ---");
+                    foreach (var g in active)
+                    {
+                        string engine = string.IsNullOrEmpty(g.EngineName) ? "" : $" — {g.EngineName}";
+                        Console.WriteLine($"  • {g.ProcessName} (PID: {g.ProcessId}){engine} — {GameDetector.FormatPlaytime(g.GetPlaytime())}");
+                    }
+                    Console.WriteLine("----------------------------\n");
+                }
+            }, _cts.Token);
+
+            // Block this thread.  NodeManager calls GameDetectionUpdater on a
+            // dedicated thread that is supposed to never return.
+            try { _cts.Token.WaitHandle.WaitOne(); }
+            catch (OperationCanceledException) { }
+        }
+
+        public bool PlayTime(int seconds) =>
+            _detector.GetActiveGameCount() > 0 &&
+            _playSession.Elapsed.TotalSeconds > seconds;
 
         public ProtobufMessage KillAll()
         {
-            if (detector.GetActiveGameCount() > 0)
+            foreach (var g in _detector.GetActiveGames())
             {
-                var list = detector.GetActiveGames();
-                foreach (var game in list)
+                try
                 {
-                    Console.WriteLine($"Killing {game.ProcessName} (PID: {game.ProcessId})");
-                    Process.GetProcessById(game.ProcessId).Kill();
+                    Console.WriteLine($"Killing {g.ProcessName} (PID: {g.ProcessId})");
+                    using var p = Process.GetProcessById(g.ProcessId);
+                    p.Kill(entireProcessTree: true);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"   Kill failed for PID {g.ProcessId}: {ex.Message}");
                 }
             }
             return new ProtobufMessage { ProtobufType = "null", ProtobufData = null };
-        }
-        
-        string FormatPlaytime(TimeSpan playtime)
-        {
-            if (playtime.TotalHours >= 1)
-                return $"{(int)playtime.TotalHours}h {playtime.Minutes}m";
-            else if (playtime.TotalMinutes >= 1)
-                return $"{(int)playtime.TotalMinutes}m {playtime.Seconds}s";
-            else
-                return $"{playtime.Seconds}s";
         }
     }
 }

@@ -127,11 +127,6 @@ namespace InterruptAgent
                                 protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
                                 break;
                         }
-                        if (AgentAction == "GetBrowserHistory".ToUpper())
-                        {
-                            Console.WriteLine("Here");
-                            protobufMessages.Add(browser.BrowserHistoryDump("Admin Request"));
-                        }
                         break;
                     case Protocol.FunctionalMessages.HandleInterrupt.Interrupts.MessageValid:
                         Console.WriteLine("VALID INTERRUPT");
