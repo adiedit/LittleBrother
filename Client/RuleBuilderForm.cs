@@ -69,7 +69,7 @@ namespace Client
             "System.IsWindowOpened(ProcessName)",
             "System.IsProcessRunning(Browsers)",
             "System.IsProcessRunning(ProcessName)",
-            "Browser.IsPrivateMode",
+            "Browser.IsPrivateMode()",
             "Browser.CurrentSite == \"Site\"",
             "Games.PlayTime(Seconds)",
         };
@@ -100,6 +100,10 @@ namespace Client
 
             new BlockDef { Id="action", Label="ACTION", Category=BlockCategory.Action, BlockColor=Color.FromArgb(30,160,75), SnapSide=ConnectSide.Bottom,
                 SlotDefs=new[]{ new SlotDef { Label="action", Type=SlotType.ActionDropdown, Options=ActionOptions } } },
+
+            // Every — repeat an action on a timer (e.g. every 60 seconds), snaps inside IF like actions
+            new BlockDef { Id="every", Label="EVERY", Category=BlockCategory.Action, BlockColor=Color.FromArgb(60,80,200), SnapSide=ConnectSide.Bottom,
+                SlotDefs=new[]{ new SlotDef { Label="seconds", Type=SlotType.Text, Options=Array.Empty<string>() } } },
 
             new BlockDef { Id="comment", Label="# comment", Category=BlockCategory.Logic, BlockColor=Color.FromArgb(75,75,75), SnapSide=ConnectSide.Bottom,
                 SlotDefs=new[]{ new SlotDef { Label="text", Type=SlotType.Text, Options=Array.Empty<string>() } } },
@@ -523,9 +527,9 @@ namespace Client
                     _dragging.Location = new Point(_snapTarget.Location.X + _snapTarget.Width + BlockGap, _snapTarget.Location.Y);
                 else
                 {
-                    bool intoIf = _snapTarget.Def.Id == "if";
+                    bool intoIndented = _snapTarget.Def.Id == "if" || _snapTarget.Def.Id == "every";
                     _dragging.Location = new Point(
-                        intoIf ? _snapTarget.Location.X + CIndent : _snapTarget.Location.X,
+                        intoIndented ? _snapTarget.Location.X + CIndent : _snapTarget.Location.X,
                         _snapTarget.Location.Y + _snapTarget.Height + CChildGap);
                 }
                 _snapTarget = null;
@@ -571,7 +575,7 @@ namespace Client
                 .Where(b => b.ConnectedTo == root && b.Side == ConnectSide.Bottom)
                 .OrderBy(b => b.Location.Y)
                 .ToList();
-            bool isIfRoot = root.Def.Id == "if";
+            bool isIfRoot = root.Def.Id == "if" || root.Def.Id == "every";
             int childX = isIfRoot ? root.Location.X + CIndent : root.Location.X;
             int childY = root.Location.Y + root.Height + CChildGap;
             foreach (var b in bottomChildren)
@@ -661,6 +665,8 @@ namespace Client
             g.SmoothingMode = SmoothingMode.AntiAlias;
             foreach (var root in _canvas.Where(b => b.Def.Id == "if"))
                 DrawGroupHug(g, root);
+            foreach (var root in _canvas.Where(b => b.Def.Id == "every"))
+                DrawEveryHug(g, root);
             g.SmoothingMode = SmoothingMode.None;
 
             foreach (var inst in _canvas.Where(b => b != _dragging).OrderBy(b => b.Location.Y))
@@ -717,6 +723,62 @@ namespace Client
                 int lx = headerX + sideW - 1;
                 g.DrawLine(indentPen, lx, childTop, lx, childBottom);
             }
+        }
+
+        // Draws a smaller C-shape around an EVERY block and its action children
+        private void DrawEveryHug(Graphics g, BlockInstance everyRoot)
+        {
+            var descendants = _canvas
+                .Where(b => b != everyRoot && IsDirectBottomDescendantChain(b, everyRoot))
+                .ToList();
+
+            if (descendants.Count == 0) return;
+
+            Color blockColor = everyRoot.Def.BlockColor;
+            int headerX = everyRoot.Location.X;
+            int headerY = everyRoot.Location.Y;
+            int headerH = everyRoot.Height;
+            int headerW = everyRoot.Width;
+
+            int childTop = headerY + headerH + CChildGap;
+            int childBottom = descendants.Max(b => b.Location.Y + b.Height) + CChildGap;
+            int childRight = descendants.Max(b => b.Location.X + b.Width);
+            int innerW = Math.Max(headerW, childRight - headerX + 8);
+            int sideW = CIndent, botH = CBottomH, r = 6;
+
+            using (var fill = new SolidBrush(Color.FromArgb(22, blockColor.R, blockColor.G, blockColor.B)))
+            {
+                var path = BuildCPath(headerX, headerY, headerW, headerH, childTop, childBottom, innerW, sideW, botH, r);
+                g.FillPath(fill, path);
+            }
+            using (var glow = new Pen(Color.FromArgb(30, blockColor.R, blockColor.G, blockColor.B), 4f))
+            {
+                var path = BuildCPath(headerX - 1, headerY - 1, headerW + 2, headerH + 2, childTop, childBottom, innerW + 2, sideW, botH, r + 1);
+                g.DrawPath(glow, path);
+            }
+            using (var border = new Pen(Color.FromArgb(140, blockColor.R, blockColor.G, blockColor.B), 1.5f))
+            {
+                var path = BuildCPath(headerX, headerY, headerW, headerH, childTop, childBottom, innerW, sideW, botH, r);
+                g.DrawPath(border, path);
+            }
+            using var indentPen = new Pen(Color.FromArgb(60, blockColor.R, blockColor.G, blockColor.B), 2f);
+            g.DrawLine(indentPen, headerX + sideW - 1, childTop, headerX + sideW - 1, childBottom);
+        }
+
+        // Returns true if block is a direct bottom-chain descendant of ancestor
+        // (stops if a non-action/non-every block is encountered)
+        private bool IsDirectBottomDescendantChain(BlockInstance block, BlockInstance ancestor)
+        {
+            var cur = block;
+            while (cur.ConnectedTo != null)
+            {
+                if (cur.Side != ConnectSide.Bottom) return false;
+                if (cur.ConnectedTo == ancestor) return true;
+                // Only traverse through action blocks — stop at EVERY or IF boundaries
+                if (cur.ConnectedTo.Def.Id != "every" && cur.ConnectedTo.Def.Category != BlockCategory.Action) return false;
+                cur = cur.ConnectedTo;
+            }
+            return false;
         }
 
         private bool IsBottomDescendantOf(BlockInstance block, BlockInstance ancestor)
@@ -1112,10 +1174,36 @@ namespace Client
 
                 var actions = new List<string>();
                 var downCur = sorted.FirstOrDefault(b => b.ConnectedTo == root && b.Side == ConnectSide.Bottom);
+                // Track blocks owned by EVERY so we don't emit them as top-level actions
+                var ownedByEvery = new HashSet<BlockInstance>();
                 while (downCur != null)
                 {
-                    if (downCur.Def.Category == BlockCategory.Action)
+                    if (ownedByEvery.Contains(downCur))
+                    {
+                        downCur = sorted.FirstOrDefault(b => b.ConnectedTo == downCur && b.Side == ConnectSide.Bottom);
+                        continue;
+                    }
+
+                    if (downCur.Def.Id == "every")
+                    {
+                        string seconds = downCur.Values.Length > 0 && !string.IsNullOrWhiteSpace(downCur.Values[0])
+                            ? downCur.Values[0] : "60";
+                        var everyActions = new List<string>();
+                        var evChild = sorted.FirstOrDefault(b => b.ConnectedTo == downCur && b.Side == ConnectSide.Bottom);
+                        while (evChild != null)
+                        {
+                            if (evChild.Def.Category == BlockCategory.Action)
+                                everyActions.Add(GetActionStr(evChild));
+                            ownedByEvery.Add(evChild);
+                            evChild = sorted.FirstOrDefault(b => b.ConnectedTo == evChild && b.Side == ConnectSide.Bottom);
+                        }
+                        if (everyActions.Count > 0)
+                            actions.Add($"<every>[{seconds}]{{{string.Join("; ", everyActions)}}}</every>");
+                    }
+                    else if (downCur.Def.Category == BlockCategory.Action)
+                    {
                         actions.Add(GetActionStr(downCur));
+                    }
                     downCur = sorted.FirstOrDefault(b => b.ConnectedTo == downCur && b.Side == ConnectSide.Bottom);
                 }
 
@@ -1182,15 +1270,47 @@ namespace Client
                 BlockInstance? prevDown = ifInst;
                 foreach (var act in actionList)
                 {
-                    var def = GetDef("action")!;
-                    var inst = CreateInstance(def, new Point(30, ay));
-                    // Normalise old rules that stored parameterless actions without ()
-                    inst.Values = new[] { NormalizeAction(act) };
-                    inst.ConnectedTo = prevDown;
-                    inst.Side = ConnectSide.Bottom;
-                    _canvas.Add(inst);
-                    prevDown = inst;
-                    ay += inst.Height + 2;
+                    if (act.TrimStart().StartsWith("<every>["))
+                    {
+                        // Parse <every>[N]{action1; action2}</every>
+                        int nb = act.IndexOf('['), ne = act.IndexOf(']');
+                        int ab2 = act.IndexOf('{'), ae2 = act.LastIndexOf('}');
+                        string seconds = (nb >= 0 && ne > nb) ? act[(nb + 1)..ne].Trim() : "60";
+                        string innerActs = (ab2 >= 0 && ae2 > ab2) ? act[(ab2 + 1)..ae2] : "";
+
+                        var evDef = GetDef("every")!;
+                        var evInst = CreateInstance(evDef, new Point(30, ay));
+                        evInst.Values = new[] { seconds };
+                        evInst.ConnectedTo = prevDown;
+                        evInst.Side = ConnectSide.Bottom;
+                        _canvas.Add(evInst);
+                        prevDown = evInst;
+                        ay += evInst.Height + 2;
+
+                        BlockInstance? evPrev = evInst;
+                        foreach (var innerAct in innerActs.Split(';').Select(s => s.Trim()).Where(s => s.Length > 0))
+                        {
+                            var aDef = GetDef("action")!;
+                            var aInst = CreateInstance(aDef, new Point(30 + CIndent, ay));
+                            aInst.Values = new[] { NormalizeAction(innerAct) };
+                            aInst.ConnectedTo = evPrev;
+                            aInst.Side = ConnectSide.Bottom;
+                            _canvas.Add(aInst);
+                            evPrev = aInst;
+                            ay += aInst.Height + 2;
+                        }
+                    }
+                    else
+                    {
+                        var def = GetDef("action")!;
+                        var inst = CreateInstance(def, new Point(30, ay));
+                        inst.Values = new[] { NormalizeAction(act) };
+                        inst.ConnectedTo = prevDown;
+                        inst.Side = ConnectSide.Bottom;
+                        _canvas.Add(inst);
+                        prevDown = inst;
+                        ay += inst.Height + 2;
+                    }
                 }
 
                 y = ay + 20;
